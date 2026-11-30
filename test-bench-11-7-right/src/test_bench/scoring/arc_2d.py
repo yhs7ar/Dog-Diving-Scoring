@@ -33,7 +33,8 @@ from . import contract
 
 METHOD = "arc_2d"
 SELECTIONS = ("all", "last_n", "top_kp_conf_n", "flight_run_only",
-              "flight_run_drop", "ransac_inliers")
+              "flight_run_drop", "ransac_inliers", "flight_arc_ransac",
+              "linear_flight_inliers", "poly_t_inliers")
 DEFAULT_SELECTION = "flight_run_drop"
 DEFAULT_N_POINTS = 20
 #: Degree-2 fit needs >= 3 points.  Deliberately lower than the fork's 6-point
@@ -87,6 +88,85 @@ def _flight_run(pts: list[dict], heuristic: str) -> tuple[int, int]:
     raise ValueError(f"flight-run heuristic {heuristic!r} not recognised")
 
 
+def _flight_arc_ransac(points: list[dict]) -> list[dict]:
+    """Select flight-arc points across frame gaps while rejecting dock/splash outliers."""
+    if len(points) < MIN_POINTS:
+        return points
+    t = np.asarray([float(p["frame"]) for p in points], dtype=float)
+    x = np.asarray([float(p["x"]) for p in points], dtype=float)
+    y = np.asarray([float(p["y"]) for p in points], dtype=float)
+    fit = _trajectory.robust_parabola(t, x, y, RANSAC_THR_PX)
+    if fit is None or fit.get("inliers") is None:
+        return points
+    inliers = [p for p, keep in zip(points, fit["inliers"]) if keep]
+    if len(inliers) < MIN_POINTS:
+        return points
+    # Reject trailing post-splash reversals where y moves back upward significantly.
+    peak_y = float(inliers[0]["y"])
+    cleaned: list[dict] = []
+    for p in inliers:
+        py = float(p["y"])
+        if cleaned and py < peak_y - RANSAC_THR_PX:
+            continue
+        if py > peak_y:
+            peak_y = py
+        cleaned.append(p)
+    return cleaned if len(cleaned) >= MIN_POINTS else inliers
+
+
+def _linear_flight_inliers(points: list[dict]) -> list[dict]:
+    """Linear-regression selector in (t, x, y) with asymmetric downward gating."""
+    if len(points) < MIN_POINTS:
+        return points
+    t = np.asarray([float(p["frame"]) for p in points], dtype=float)
+    x = np.asarray([float(p["x"]) for p in points], dtype=float)
+    y = np.asarray([float(p["y"]) for p in points], dtype=float)
+    if np.ptp(t) < 1e-6:
+        return points
+    mx, cx = np.polyfit(t, x, 1)
+    my, cy = np.polyfit(t, y, 1)
+    dx = np.abs(x - (mx * t + cx))
+    dy = y - (my * t + cy)  # positive = below line (downward curve)
+    thr_x = max(RANSAC_THR_PX, 2.0 * float(np.median(dx)))
+    thr_y_up = max(RANSAC_THR_PX, 2.0 * float(np.median(np.abs(dy))))
+    thr_y_down = max(2.5 * RANSAC_THR_PX, 3.5 * float(np.median(np.abs(dy))))
+    keep = (dx <= thr_x) & (dy >= -thr_y_up) & (dy <= thr_y_down)
+    if int(np.sum(keep)) >= MIN_POINTS:
+        mx, cx = np.polyfit(t[keep], x[keep], 1)
+        my, cy = np.polyfit(t[keep], y[keep], 1)
+        dx = np.abs(x - (mx * t + cx))
+        dy = y - (my * t + cy)
+        thr_x = max(RANSAC_THR_PX, 2.0 * float(np.median(dx[keep])))
+        thr_y_up = max(RANSAC_THR_PX, 2.0 * float(np.median(np.abs(dy[keep]))))
+        thr_y_down = max(2.5 * RANSAC_THR_PX, 3.5 * float(np.median(np.abs(dy[keep]))))
+        keep = (dx <= thr_x) & (dy >= -thr_y_up) & (dy <= thr_y_down)
+    sel = [p for p, k in zip(points, keep) if k]
+    return sel if len(sel) >= MIN_POINTS else points
+
+
+def _poly_t_inliers(points: list[dict]) -> list[dict]:
+    """Polynomial linear-regression selector: x(t) linear, y(t) quadratic."""
+    if len(points) < MIN_POINTS:
+        return points
+    t = np.asarray([float(p["frame"]) for p in points], dtype=float)
+    x = np.asarray([float(p["x"]) for p in points], dtype=float)
+    y = np.asarray([float(p["y"]) for p in points], dtype=float)
+    if np.ptp(t) < 1e-6 or len(np.unique(t)) < 3:
+        return points
+    mx, cx = np.polyfit(t, x, 1)
+    ay, by, cy = np.polyfit(t, y, 2)
+    resid = np.hypot(x - (mx * t + cx), y - (ay * t * t + by * t + cy))
+    thr = max(RANSAC_THR_PX, 2.0 * float(np.median(resid)))
+    keep = resid <= thr
+    if int(np.sum(keep)) >= MIN_POINTS and len(np.unique(t[keep])) >= 3:
+        mx, cx = np.polyfit(t[keep], x[keep], 1)
+        ay, by, cy = np.polyfit(t[keep], y[keep], 2)
+        resid = np.hypot(x - (mx * t + cx), y - (ay * t * t + by * t + cy))
+        keep = resid <= max(RANSAC_THR_PX, 2.0 * float(np.median(resid[keep])))
+    sel = [p for p, k in zip(points, keep) if k]
+    return sel if len(sel) >= MIN_POINTS else points
+
+
 def _select(points: list[dict], selection: str, n_points: Any) -> list[dict]:
     pts = list(points)
     if not pts:
@@ -104,6 +184,12 @@ def _select(points: list[dict], selection: str, n_points: Any) -> list[dict]:
         sel = pts[i0:i1]
     elif selection == "ransac_inliers":
         sel = _ransac_inliers(pts)
+    elif selection == "flight_arc_ransac":
+        sel = _flight_arc_ransac(pts)
+    elif selection == "linear_flight_inliers":
+        sel = _linear_flight_inliers(pts)
+    elif selection == "poly_t_inliers":
+        sel = _poly_t_inliers(pts)
     else:
         raise ValueError(f"selection {selection!r} not in {SELECTIONS}")
     if n_points not in ("all", None):

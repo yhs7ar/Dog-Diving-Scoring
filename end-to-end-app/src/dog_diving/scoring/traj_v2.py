@@ -1,4 +1,4 @@
-"""``traj_1_2`` — centerline scoring on unconstrained 1.0 fit, refusing concave-up arcs."""
+"""``traj_v2`` — centerline scoring on unconstrained 1.0 fit, refusing concave-up arcs."""
 from __future__ import annotations
 
 from typing import Any, Sequence
@@ -10,7 +10,7 @@ from .arc_2d import DEFAULT_N_POINTS, DEFAULT_SELECTION, _select
 from .arc_2d_centerline import arc_2d_centerline
 from .takeoff_prior import apply_takeoff_prior
 
-METHOD = "traj_1_2"
+METHOD = "traj_v2"
 _PARABOLA_MIN_POINTS = 6
 _FRAG_MAX_GAP = 5
 
@@ -89,7 +89,7 @@ def classify_postfit_failure(
         "Check plane calibration or partner camera")
 
 
-def traj_1_2(points: Sequence[dict], plane_doc: dict | None,
+def traj_v2(points: Sequence[dict], plane_doc: dict | None,
              config: dict[str, Any]) -> dict[str, Any]:
     """Score with the unconstrained 1.0 fit and centerline entry; refuse concave-up fits."""
     res = arc_2d_centerline(points, plane_doc, {**dict(config), "traj_version": _v11.VERSION_1_0})

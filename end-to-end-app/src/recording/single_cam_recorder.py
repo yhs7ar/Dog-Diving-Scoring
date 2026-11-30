@@ -36,6 +36,7 @@ def main():
     parser.add_argument("--serial", type=int, required=True, help="Camera serial number")
     parser.add_argument("--output", type=str, required=True, help="Output SVO2 file path")
     parser.add_argument("--duration", type=int, default=10, help="Recording duration in seconds (0 = continuous)")
+    parser.add_argument("--resolution", type=str, default="SVGA", help="ZED resolution (e.g. SVGA, HD1080, HD1200)")
     args = parser.parse_args()
 
     signal.signal(signal.SIGINT, signal_handler)
@@ -45,7 +46,7 @@ def main():
     zed = sl.Camera()
 
     init_params = sl.InitParameters()
-    init_params.camera_resolution = sl.RESOLUTION.SVGA # 1200x720 native SVGA
+    init_params.camera_resolution = getattr(sl.RESOLUTION, args.resolution.upper(), sl.RESOLUTION.SVGA)
     init_params.camera_fps = 30                        # 30 FPS native sensor rate
     init_params.depth_mode = sl.DEPTH_MODE.NONE       # Disable depth for maximum throughput
     init_params.input.set_from_serial_number(args.serial)

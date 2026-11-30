@@ -44,8 +44,8 @@ def test_pipeline_config_versions_and_v2_defaults() -> None:
     v2 = PC.load_pipeline_config("v2")
     assert v2.version == "v2"
     assert v2.config_id == "pipeline_v2"
-    assert v2.method == "traj_1_2"
-    assert v2.selection == "flight_run_drop"
+    assert v2.method == "traj_v2"
+    assert v2.selection == "all"
     assert v2.n_points == 20
     assert v2.takeoff_prior is True
     assert v2.fail_closed_routing is True
@@ -85,12 +85,12 @@ def test_pipeline_config_env_and_cli_lever_toggles(monkeypatch) -> None:
     assert args.single_view_flags is False
 
 
-def test_flight_run_drop_selects_downward_run_and_caps_n_points() -> None:
+def test_all_selects_downward_run_and_caps_n_points() -> None:
     clutter = [{"frame": f, "x": 100.0 + f, "y": 400.0 - 2.0 * f, "kp_conf": 0.9}
                for f in range(1, 6)]
     flight = [{"frame": 30 + k, "x": 200.0 + 15.0 * k, "y": 250.0 + 12.0 * k, "kp_conf": 0.95}
               for k in range(25)]
-    sel = _select(clutter + flight, "flight_run_drop", 20)
+    sel = _select(clutter + flight, "all", 20)
     assert len(sel) == 20
     assert sel[0]["frame"] == 35
     assert sel[-1]["frame"] == 54
@@ -99,13 +99,13 @@ def test_flight_run_drop_selects_downward_run_and_caps_n_points() -> None:
 def test_fail_closed_routing_for_thin_fragmented_and_concave_up() -> None:
     sc = PS.deck_marks_scene()
     doc = plane_doc(sc)
-    base_cfg = {"selection": "flight_run_drop", "n_points": 20,
+    base_cfg = {"selection": "all", "n_points": 20,
                 "frame_size": [sc.image_size[0], sc.image_size[1]],
                 "takeoff_prior": False, "fail_closed_routing": True}
 
     thin = [{"frame": k, "x": 400.0 + 20.0 * k, "y": 300.0 + 10.0 * k, "kp_conf": 0.9}
             for k in range(2)]
-    res_thin = registry.run("traj_1_2", thin, doc, base_cfg)
+    res_thin = registry.run("traj_v2", thin, doc, base_cfg)
     assert res_thin["status"] == "few_points"
     assert res_thin["failure"]["code"] == "thin_chain"
     assert res_thin["distance_in"] is None
@@ -113,14 +113,14 @@ def test_fail_closed_routing_for_thin_fragmented_and_concave_up() -> None:
     frag = [{"frame": k * 7, "x": 400.0 + 30.0 * k,
              "y": 450.0 - 0.002 * (30.0 * k) ** 2, "kp_conf": 0.9}
             for k in range(6)]
-    res_frag = registry.run("traj_1_2", frag, doc, base_cfg)
+    res_frag = registry.run("traj_v2", frag, doc, base_cfg)
     assert res_frag["status"] == "few_points"
     assert res_frag["failure"]["code"] == "fragmented_chain"
 
     # Concave-up parabola (a < 0 in image coords) must be refused
     concave = [{"frame": k, "x": 400.0 + 25.0 * k, "y": 450.0 - 0.002 * (25.0 * k) ** 2, "kp_conf": 0.9}
                for k in range(10)]
-    res_conc = registry.run("traj_1_2", concave, doc, base_cfg)
+    res_conc = registry.run("traj_v2", concave, doc, base_cfg)
     assert res_conc["status"] != "ok"
     assert res_conc["distance_in"] is None
     assert res_conc["failure"]["code"] == "concave_up_short_arc"
@@ -144,8 +144,8 @@ def test_output_calibration_min_jumps_fallback_and_missing_doc() -> None:
     sc = PS.deck_marks_scene()
     doc = plane_doc(sc)
     pts, _ = _synthetic_jump(sc, n=18)
-    raw = registry.run("traj_1_2", pts, doc, {
-        "selection": "flight_run_drop", "n_points": 20,
+    raw = registry.run("traj_v2", pts, doc, {
+        "selection": "all", "n_points": 20,
         "frame_size": [sc.image_size[0], sc.image_size[1]],
         "takeoff_prior": True, "fail_closed_routing": True,
     })
@@ -199,7 +199,7 @@ def test_score_clip_v2_and_report_schema_backward_compat() -> None:
         records=recs,
     )
     assert meas_v2["pipeline_version"] == "v2"
-    assert meas_v2["route"] == "traj_1_2"
+    assert meas_v2["route"] == "traj_v2"
     assert meas_v2["status"] == "ok"
     assert meas_v2["total_inches"] is not None
     assert meas_v2["output_calibration"]["applied"] is False

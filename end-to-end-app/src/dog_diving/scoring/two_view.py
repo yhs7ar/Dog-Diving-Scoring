@@ -170,7 +170,7 @@ def _fail_closed_result(
     policy: str,
 ) -> dict[str, Any]:
     template = cam0_res if cam0_res is not None else cam1_res
-    out = copy.deepcopy(template) if template is not None else contract.new_result("traj_1_2", {})
+    out = copy.deepcopy(template) if template is not None else contract.new_result("traj_v2", {})
     if out.get("status") == "ok":
         out["status"] = "few_points"
     for key in ("entry_px", "entry_frame", "distance_in", "distance_ft", "x_px", "y_px"):

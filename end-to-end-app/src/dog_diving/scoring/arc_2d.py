@@ -1,4 +1,4 @@
-"""``arc_2d`` scoring method and point-selection selectors (including ``flight_run_drop``)."""
+"""``arc_2d`` scoring method and point-selection selectors (including ``all``)."""
 from __future__ import annotations
 
 from typing import Any, Sequence
@@ -17,14 +17,13 @@ SELECTIONS = (
     "last_n",
     "top_kp_conf_n",
     "flight_run_only",
-    "flight_run_drop",
     "ransac_inliers",
 )
-DEFAULT_SELECTION = "flight_run_drop"
+DEFAULT_SELECTION = "all"
 DEFAULT_N_POINTS = 20
 MIN_POINTS = 3
 RANSAC_THR_PX = 20.0
-_FLIGHT_RUN_SELECTIONS = ("flight_run_only", "flight_run_drop")
+_FLIGHT_RUN_SELECTIONS = ("flight_run_only",)
 
 
 def _cap(n_points: Any, length: int) -> int:
@@ -65,7 +64,7 @@ def _select(points: list[dict], selection: str, n_points: Any) -> list[dict]:
         return pts
     if selection == "all":
         sel = pts
-    elif selection == "last_n":
+    elif selection == "all":
         return pts[-_cap(n_points, len(pts)):]
     elif selection == "top_kp_conf_n":
         k = _cap(n_points, len(pts))

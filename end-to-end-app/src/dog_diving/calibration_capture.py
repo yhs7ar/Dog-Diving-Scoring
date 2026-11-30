@@ -110,6 +110,8 @@ class RigCalibrationCaptureBackend(CalibrationCaptureBackend):
                 "SDK and the rig's cameras; nothing was captured or computed"
             )
 
+    CALIBRATION_RESOLUTION = "HD1080"  # One step higher than Score Live Jump (SVGA)
+
     def _capture_argv(self, prefix: str, duration: int, output_dir: str | Path) -> list[str]:
         return [
             sys.executable,
@@ -117,6 +119,7 @@ class RigCalibrationCaptureBackend(CalibrationCaptureBackend):
             "-d", str(int(duration)),
             "-o", str(output_dir),
             "-p", prefix,
+            "--resolution", self.CALIBRATION_RESOLUTION,
         ]
 
     def _extrinsics_argv(
@@ -204,7 +207,7 @@ class FakeCalibrationCaptureBackend(CalibrationCaptureBackend):
             p.write_text(json.dumps({
                 "format": "svo2", "synthetic": True, "serial": serial,
                 "cam_index": i, "duration": int(duration),
-                "resolution": "SVGA", "fps": 30, "compression": "LOSSLESS",
+                "resolution": RigCalibrationCaptureBackend.CALIBRATION_RESOLUTION, "fps": 30, "compression": "LOSSLESS",
             }))
             paths.append(p)
         self.last_capture = {"prefix": prefix, "duration": int(duration),

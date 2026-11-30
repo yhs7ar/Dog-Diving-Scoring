@@ -61,6 +61,7 @@ def main():
     parser.add_argument("-d", "--duration", type=int, default=10, help="Recording duration in seconds (0 = continuous)")
     parser.add_argument("-o", "--output-dir", type=str, default="/home/dogdiving/Desktop/src/recording", help="Output directory")
     parser.add_argument("-p", "--prefix", type=str, default="py_svga", help="Filename prefix")
+    parser.add_argument("--resolution", type=str, default="SVGA", help="ZED resolution (e.g. SVGA, HD1080, HD1200)")
     args = parser.parse_args()
 
     signal.signal(signal.SIGINT, signal_handler)
@@ -97,7 +98,8 @@ def main():
             sys.executable, worker_script,
             "--serial", str(sn),
             "--output", out_file,
-            "--duration", str(args.duration)
+            "--duration", str(args.duration),
+            "--resolution", str(args.resolution),
         ]
 
         print(f"[LAUNCH] Starting worker process for S/N {sn} -> {out_file}")

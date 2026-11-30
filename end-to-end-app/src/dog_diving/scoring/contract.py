@@ -8,6 +8,7 @@ METHODS = (
     "arc_2d",
     "arc_2d_centerline",
     "traj_centerline_1_1",
+    "traj_v2",
     "traj_1_2",
     "traj_time_2d",
     "arc_3d",

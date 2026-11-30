@@ -4,7 +4,7 @@
   "version": "v1",
   "description": "Legacy v1 plane-distance scoring pipeline (final accepted tailset mapped through plane homography).",
   "method": "plane_distance",
-  "selection": "last_n",
+  "selection": "all",
   "n_points": 20,
   "takeoff_prior": false,
   "fail_closed_routing": false,

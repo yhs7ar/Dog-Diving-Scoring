@@ -764,7 +764,7 @@ class CheckGroup(ttk.Frame):
         self._btn.bind("<Button-1>", lambda e: self._toggle())
         self.body = ttk.Frame(self)
         self.body.pack(fill="x", padx=(14, 0))
-        self._items: list[tuple] = []   # (value, BooleanVar)
+        self._items: list[tuple] = []   # (value, BooleanVar, ttk.Checkbutton, bool)
         checked = set(default_checked or ())
         for label, value, enabled in options:
             var = tk.BooleanVar(value=(value in checked))
@@ -774,7 +774,7 @@ class CheckGroup(ttk.Frame):
                 cb.state(["disabled"])
                 var.set(False)
             cb.pack(anchor="w")
-            self._items.append((value, var))
+            self._items.append((value, var, cb, bool(enabled)))
 
     def _changed(self):
         if self.on_change is not None:
@@ -789,7 +789,19 @@ class CheckGroup(ttk.Frame):
             self._btn.config(text=f"▾ {self.title}")
 
     def selected(self) -> list:
-        return [value for value, var in self._items if var.get()]
+        return [value for value, var, _, _ in self._items if var.get()]
+
+    def set_selected(self, values) -> None:
+        wanted = set(values)
+        for value, var, _, enabled in self._items:
+            var.set(enabled and (value in wanted))
+
+    def set_locked(self, locked: bool) -> None:
+        for _, _, cb, enabled in self._items:
+            if locked or not enabled:
+                cb.state(["disabled"])
+            else:
+                cb.state(["!disabled"])
 
 
 class RunSuitePane(ttk.Frame):
@@ -804,40 +816,62 @@ class RunSuitePane(ttk.Frame):
         self.summary.pack(fill="x", pady=(4, 0))
         right = ttk.Frame(self); right.pack(side="left", fill="y", padx=8, pady=8)
 
+        self.v4_bundle_var = tk.BooleanVar(value=True)
+        ttk.Checkbutton(right, text="v4 bundle", variable=self.v4_bundle_var,
+                        command=self._apply_v4_bundle).pack(anchor="w", pady=(0, 4))
+
         from test_bench.scoring import contract, registry
         from test_bench.scoring.arc_2d import DEFAULT_N_POINTS, DEFAULT_SELECTION, SELECTIONS
         implemented = set(registry.list_methods())
         methods = [(f"{m} (not implemented)" if m not in implemented else m, m, m in implemented)
                    for m in contract.METHODS]
         self.method_group = CheckGroup(right, "methods", methods,
-                                       default_checked=list(implemented))
+                                       default_checked=["traj_1_2"])
         n_opts = [(str(v), v, True) for v in (4, 6, 8, 12, 20, "all")]
         self.n_group = CheckGroup(right, "n_points", n_opts,
-                                  default_checked=(DEFAULT_N_POINTS,))
+                                  default_checked=[20])
         sel_opts = [(s, s, True) for s in SELECTIONS]
         self.sel_group = CheckGroup(right, "selections", sel_opts,
-                                    default_checked=(DEFAULT_SELECTION, "last_n", "all", "ransac_inliers"))
+                                    default_checked=["flight_run_drop"])
         self.method_group.pack(fill="x", pady=2)
         self.n_group.pack(fill="x", pady=2)
         self.sel_group.pack(fill="x", pady=2)
 
         levers = ttk.LabelFrame(right, text="levers")
         self.takeoff_prior_var = tk.BooleanVar(value=True)
-        self.triangulate_y_var = tk.BooleanVar(value=False)
-        self.sv_flags_var = tk.BooleanVar(value=False)
-        self.out_cal_var = tk.StringVar(value="off")
-        ttk.Checkbutton(levers, text="M1: takeoff_prior", variable=self.takeoff_prior_var).pack(anchor="w")
-        ttk.Checkbutton(levers, text="I1: triangulate_y", variable=self.triangulate_y_var).pack(anchor="w")
-        ttk.Checkbutton(levers, text="I15b: single_view_flags", variable=self.sv_flags_var).pack(anchor="w")
+        self.sv_flags_var = tk.BooleanVar(value=True)
+        self.out_cal_var = tk.StringVar(value="scale")
+        self._tp_cb = ttk.Checkbutton(levers, text="M1: takeoff_prior", variable=self.takeoff_prior_var)
+        self._tp_cb.pack(anchor="w")
+        self._sv_cb = ttk.Checkbutton(levers, text="I15b: single_view_flags", variable=self.sv_flags_var)
+        self._sv_cb.pack(anchor="w")
         cal_row = ttk.Frame(levers); cal_row.pack(fill="x", pady=(2, 0))
         ttk.Label(cal_row, text="I10 cal (gt_in):").pack(side="left")
-        ttk.Combobox(cal_row, textvariable=self.out_cal_var, state="readonly", width=8,
-                     values=("off", "scale", "offset", "affine")).pack(side="right")
+        self._cal_cb = ttk.Combobox(cal_row, textvariable=self.out_cal_var, state="readonly", width=8,
+                                    values=("off", "scale", "offset", "affine"))
+        self._cal_cb.pack(side="right")
         levers.pack(fill="x", pady=2)
 
         ttk.Button(right, text="Run suite", command=self._run).pack(fill="x", pady=8)
         self.status = ttk.Label(right, text="", wraplength=200)
         self.status.pack()
+        self._apply_v4_bundle()
+
+    def _apply_v4_bundle(self):
+        locked = bool(self.v4_bundle_var.get())
+        if locked:
+            self.method_group.set_selected(["traj_1_2"])
+            self.n_group.set_selected([20])
+            self.sel_group.set_selected(["flight_run_drop"])
+            self.takeoff_prior_var.set(True)
+            self.sv_flags_var.set(True)
+            self.out_cal_var.set("scale")
+        self.method_group.set_locked(locked)
+        self.n_group.set_locked(locked)
+        self.sel_group.set_locked(locked)
+        for cb in (self._tp_cb, self._sv_cb):
+            cb.state(["disabled"] if locked else ["!disabled"])
+        self._cal_cb.configure(state="disabled" if locked else "readonly")
 
     def refresh(self):
         if not self._visible():
@@ -931,7 +965,7 @@ class RunSuitePane(ttk.Frame):
         try:
             res = suite_mod.run_suite(
                 clips, configs,
-                triangulate_y=bool(self.triangulate_y_var.get()),
+                triangulate_y=False,
                 output_calibration=self.out_cal_var.get(),
                 single_view_flags=sv_on,
                 records_by_clip=records_by_clip,
@@ -1033,6 +1067,8 @@ class ComparePane(_FramePane):
 
     def __init__(self, parent, app):
         super().__init__(parent, app)
+        ttk.Button(self.clip_bar, text="Previous Clip", command=lambda: self._step_clip(-1)).pack(side="left", padx=2)
+        ttk.Button(self.clip_bar, text="Next Clip", command=lambda: self._step_clip(1)).pack(side="left", padx=2)
         self.runs = []          # [(run_dict, colour)] from the active run
         self.gt = None
         self.plane_doc = None
@@ -1060,12 +1096,15 @@ class ComparePane(_FramePane):
         self.show_vec = tk.BooleanVar(value=True)
         self.show_grid = tk.BooleanVar(value=True)
         self.show_cone = tk.BooleanVar(value=True)
+        self.show_opp_cam = tk.BooleanVar(value=False)
         for text, var in (("detections", self.show_det), ("error vectors", self.show_vec),
                           ("grid", self.show_grid)):
             ttk.Checkbutton(op, text=text, variable=var,
                             command=self._redraw).pack(side="left", padx=(12, 0))
         ttk.Checkbutton(op, text="accuracy cone", variable=self.show_cone,
                         command=self._on_cone_toggle).pack(side="left", padx=(12, 0))
+        ttk.Checkbutton(op, text="opposite camera", variable=self.show_opp_cam,
+                        command=self._redraw).pack(side="left", padx=(12, 0))
 
     # -- loading ------------------------------------------------------------
     def load_clip(self, clip_id):
@@ -1383,8 +1422,58 @@ class ComparePane(_FramePane):
                              self.CONE_OUT_COLOUR))
         return overlays
 
+    def _opp_cam_overlays(self):
+        """Single line from launch point to the opposite camera's score intersection."""
+        if not self.show_opp_cam.get() or not self.plane_doc or not self._run_doc:
+            return []
+        cid = self.clip_var.get()
+        if cid.endswith("_camera0"):
+            opp_cid, opp_cam = cid[:-1] + "1", "cam1"
+        elif cid.endswith("_camera1"):
+            opp_cid, opp_cam = cid[:-1] + "0", "cam0"
+        else:
+            return []
+        visible = [r for r, _ in self.runs if self._run_visible(r)]
+        if not visible:
+            return []
+        r0 = visible[0]
+        fit = (r0.get("score") or {}).get("fit") or {}
+        curve = fit.get("curve")
+        H = self.plane_doc.get("homography")
+        if not curve or H is None:
+            return []
+        opp_dist = None
+        for row in self._run_doc.get("rows") or []:
+            if (row.get("clip_id") == opp_cid
+                    and row.get("method") == r0.get("method")
+                    and row.get("n_points") == r0.get("n_points")
+                    and row.get("selection") == r0.get("selection")
+                    and bool(row.get("takeoff_prior")) == bool(r0.get("takeoff_prior"))):
+                sc = row.get("score") or {}
+                if sc.get("status") == "ok" and sc.get("distance_in") is not None:
+                    opp_dist = float(sc["distance_in"])
+                    break
+        if opp_dist is None:
+            return []
+        try:
+            Hm = np.asarray(H, dtype=float).reshape(3, 3)
+            yc = float(fit.get("centerline_yc_ft") or 0.0)
+            p = Hm @ np.array([opp_dist / 12.0, yc, 1.0], dtype=float)
+            if abs(float(p[2])) <= 1e-12:
+                return []
+            ox, oy = float(p[0] / p[2]), float(p[1] / p[2])
+        except Exception:  # noqa: BLE001
+            return []
+        lx, ly = float(curve[0][0]), float(curve[0][1])
+        col = "#9b59b6"
+        return [
+            ("segment", (lx, ly, ox, oy), col),
+            ("marker", (ox, oy, 1.8), col),
+            ("label", (ox, oy, f"{opp_cam} {opp_dist:.1f}in"), col),
+        ]
+
     def _build_overlays(self):
-        overlays = list(self._cone_overlays())
+        overlays = list(self._cone_overlays()) + list(self._opp_cam_overlays())
         if self.gt and self.gt.get("x_px") is not None:
             overlays.append(("marker", (self.gt["x_px"], self.gt["y_px"], 2.2), "red"))
         judge = self._judge_line()

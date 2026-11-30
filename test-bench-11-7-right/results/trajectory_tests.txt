@@ -1,0 +1,132 @@
+================================================================================
+TRAJECTORY POINT-SELECTION & CALIBRATION BENCHMARK RESULTS
+Dataset: 89 v4 clips (46 camera0, 43 camera1; 46 jumps)
+Scorer: traj_1_2 (takeoff_prior=True, triangulate_y=True)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. METHOD DESCRIPTIONS
+--------------------------------------------------------------------------------
+* all
+  Passes all accepted detections directly to traj_1_2 without filtering.
+
+* last_n (n=20)
+  Keeps only the trailing n_points accepted detections. Vulnerable to
+  post-splash/false detections or pre-takeoff dock points.
+
+* flight_run_drop (n=20, all)
+  Splits accepted detections into contiguous temporal_runs (no frame gaps) and
+  keeps only the single run (>= 3 points) with the largest downward y
+  displacement. Drops valid late detections separated by a frame gap.
+
+* flight_arc_ransac (n=20, all)
+  Uses robust_parabola RANSAC in (t, x, y) with RANSAC_THR_PX=20.0 to bridge
+  frame gaps along the parabolic flight arc, then rejects trailing post-splash
+  upward reversals (y < peak_y - 20 px).
+
+* linear_flight_inliers (n=20, all)
+  2-pass linear regression in (t, x, y) with asymmetric downward residual
+  gating: rejects upward/sideways outliers (> max(20 px, 2*median)) while
+  allowing larger downward (+y) residuals (max(50 px, 3.5*median)) so curved
+  end-of-jump points are preserved.
+
+* poly_t_inliers (n=8, 10, 12, 15, 20, all)
+  2-pass polynomial linear regression: x(t) = m*t + c (linear) and
+  y(t) = a*t^2 + b*t + c (quadratic), keeping points within
+  max(20 px, 2*median) residual. Bridges frame gaps and models downward
+  acceleration naturally.
+
+* output_calibration="scale" vs "off" (raw)
+  "off" (raw) uses uncalibrated traj_1_2 distance_in.
+  "scale" fits a single multiplicative scalar `a` per camera
+  (calibrated_distance_in = a * raw_distance_in).
+
+* Ridge / OLS / ElasticNet / Huber Calibration (5-fold GroupKFold by jump_id)
+  Trained on 9 trajectory features from linear_flight_inliers (raw_distance_in,
+  n_selected, span_frames, normalized last_x, last_y, vx, vy, coeffs["a"],
+  coeffs["b"]) to predict residual correction (gt_in - raw_distance_in).
+
+* Online Cross-Camera Self-Calibration
+  Runs clips in chronological order with camera0 uncalibrated (raw) and
+  camera1's scale factor `a_cam1` updated on-the-go after each shared jump
+  (a_cam1 = sum(d1 * d0) / sum(d1^2)), using zero ground-truth labels.
+
+--------------------------------------------------------------------------------
+2. BASELINE & SELECTOR A/B BENCHMARK (89 CLIPS, output_calibration="scale")
+--------------------------------------------------------------------------------
+Method                    | M1 n_ok | M1 MAE | M1 Med | <=3 | <=6 | Jmp n | Jmp MAE | Jmp Med | <=3 | <=6
+--------------------------+---------+--------+--------+-----+-----+-------+---------+---------+-----+----
+flight_run_drop (n=20)    | 88/89   | 10.86  | 7.86   | 20  | 33  | 46/46 | 7.49    | 6.78    | 12  | 19
+flight_run_drop (all)     | 88/89   | 10.79  | 7.82   | 22  | 33  | 46/46 | 7.43    | 6.81    | 14  | 20
+last_n (n=20)             | 88/89   | 10.83  | 7.65   | 19  | 33  | 46/46 | 7.49    | 6.78    | 12  | 19
+all                       | 88/89   | 10.76  | 7.75   | 20  | 34  | 46/46 | 7.44    | 6.78    | 13  | 20
+flight_arc_ransac (n=20)  | 88/89   | 10.82  | 7.80   | 20  | 34  | 46/46 | 7.52    | 6.78    | 11  | 20
+flight_arc_ransac (all)   | 88/89   | 10.83  | 7.80   | 20  | 34  | 46/46 | 7.52    | 6.78    | 12  | 20
+linear_flight_inliers(20) | 88/89   | 10.62  | 7.46   | 23  | 34  | 46/46 | 7.49    | 6.33    | 10  | 21
+linear_flight_inliers(all)| 88/89   | 10.63  | 7.45   | 23  | 34  | 46/46 | 7.47    | 6.33    | 11  | 22
+poly_t_inliers (n=20)     | 87/89   | 10.60  | 7.40   | 24  | 33  | 46/46 | 7.57    | 6.34    |  9  | 21
+poly_t_inliers (all)      | 87/89   | 10.60  | 7.39   | 23  | 33  | 46/46 | 7.55    | 6.34    | 10  | 22
+
+--------------------------------------------------------------------------------
+3. POLY_T_INLIERS N_POINTS SWEEP (89 CLIPS, output_calibration="scale")
+--------------------------------------------------------------------------------
+n_points | M1 n_ok | M1 MAE | M1 Med | <=3 | <=6 | Jmp n | Jmp MAE | Jmp Med | <=3 | <=6
+---------+---------+--------+--------+-----+-----+-------+---------+---------+-----+----
+8        | 83/89   | 12.21  | 9.20   | 13  | 31  | 45/46 | 8.62    | 6.63    |  9  | 21
+10       | 87/89   | 11.61  | 8.53   | 18  | 32  | 46/46 | 8.06    | 6.79    |  6  | 21
+12       | 87/89   | 11.17  | 7.89   | 17  | 31  | 46/46 | 7.75    | 6.41    |  9  | 22
+15       | 87/89   | 10.91  | 7.66   | 22  | 33  | 46/46 | 7.76    | 6.59    | 10  | 22
+20       | 87/89   | 10.60  | 7.40   | 24  | 33  | 46/46 | 7.57    | 6.34    |  9  | 21
+all      | 87/89   | 10.60  | 7.39   | 23  | 33  | 46/46 | 7.55    | 6.34    | 10  | 22
+
+--------------------------------------------------------------------------------
+4. PER-CAMERA BREAKDOWN (M1, camera0, camera1)
+--------------------------------------------------------------------------------
+Method                    | M1 (89)                   | camera0 (46)              | camera1 (43)
+--------------------------+---------------------------+---------------------------+---------------------------
+raw (linear, no cal)      | 88/89 MAE=13.94 med=9.48  | 46/46 MAE=6.53 med=3.39   | 42/43 MAE=22.06 med=18.27
+flight_run_drop (all)     | 88/89 MAE=10.79 med=7.82  | 46/46 MAE=6.80 med=6.32   | 42/43 MAE=15.15 med=13.14
+poly_t_inliers (all)      | 87/89 MAE=10.60 med=7.39  | 46/46 MAE=6.26 med=5.88   | 41/43 MAE=15.47 med=12.83
+linear_flight_inliers(all)| 88/89 MAE=10.63 med=7.45  | 46/46 MAE=6.27 med=5.86   | 42/43 MAE=15.40 med=12.57
+last_n (n=20)             | 88/89 MAE=10.83 med=7.65  | 46/46 MAE=6.88 med=6.14   | 42/43 MAE=15.15 med=13.14
+flight_arc_ransac (all)   | 88/89 MAE=10.83 med=7.80  | 46/46 MAE=6.76 med=5.99   | 42/43 MAE=15.27 med=12.73
+
+--------------------------------------------------------------------------------
+5. COLAB CLI REGRESSION CALIBRATION SWEEP (5-FOLD GroupKFold, n=88)
+--------------------------------------------------------------------------------
+Model                     | M1 MAE | M1 Med | <=3 | <=6
+--------------------------+--------+--------+-----+----
+raw (no cal)              | 13.94  | 9.48   | 24  | 34
+cv_scale (1-param)        | 14.04  | 9.21   | 13  | 29
+OLS (deg=1)               | 10.46  | 7.87   | 18  | 34
+Ridge (deg=1, a=1.0)      | 10.39  | 7.48   | 22  | 34
+Ridge (deg=1, a=5.0)      | 10.18  | 6.52   | 24  | 41
+Ridge (deg=1, a=10.0)     | 10.05  | 5.77   | 28  | 45
+Ridge (deg=1, a=25.0)     | 10.14  | 5.96   | 28  | 44
+Ridge (deg=1, a=50.0)     | 10.53  | 6.87   | 27  | 41
+Ridge (deg=2, a=10..500)  | 12.08-13.14 | 7.42-9.62 | 14-20 | 32-35
+Huber (deg=1)             | 10.65  | 7.99   | 19  | 35
+ElasticNet (deg=1, a=0.5) |  9.96  | 5.84   | 29  | 45
+
+--------------------------------------------------------------------------------
+6. CAMERA0-ONLY REGRESSION CALIBRATION (5-FOLD KFold, n=46)
+--------------------------------------------------------------------------------
+Model                     | MAE  | Med  | <=3 | <=6
+--------------------------+------+------+-----+----
+raw (no cal)              | 6.53 | 3.39 | 22  | 30
+OLS (deg=1)               | 8.71 | 6.62 | 10  | 21
+Ridge (deg=1, a=10.0)     | 6.66 | 6.86 | 13  | 21
+Ridge (deg=1, a=25.0)     | 6.48 | 5.59 | 10  | 25
+Ridge (deg=1, a=50.0)     | 6.36 | 5.20 | 12  | 26
+ElasticNet (deg=1, a=0.5) | 6.56 | 6.02 | 12  | 23
+Huber (deg=1)             | 9.44 | 6.92 |  9  | 18
+
+--------------------------------------------------------------------------------
+7. ONLINE CROSS-CAMERA SELF-CALIBRATION (CHRONOLOGICAL, 42 SHARED JUMPS)
+--------------------------------------------------------------------------------
+Subset                    | n_ok  | MAE   | Med   | <=3 | <=6
+--------------------------+-------+-------+-------+-----+----
+M1 (all)                  | 88/89 | 11.76 |  7.36 | 25  | 39
+camera0 (raw)             | 46/46 |  6.53 |  3.39 | 22  | 30
+camera1 (online self-cal) | 42/43 | 17.50 | 18.76 |  3  |  9
+(Final learned a_cam1 = 0.9095; zero ground-truth labels used.)

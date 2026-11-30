@@ -975,7 +975,6 @@ class FrameView:
         H, W = self._src.shape[:2]
         z = self.zoom
         cw, ch = self._viewport()
-        self.canvas.delete("all")
 
         # visible region in image coordinates, plus a small pad so panning is smooth
         x0, y0 = self.canvas.canvasx(0) / z, self.canvas.canvasy(0) / z
@@ -993,7 +992,13 @@ class FrameView:
             resample,
         )
         self._photo = ImageTk.PhotoImage(img)
-        self.canvas.create_image(cx0 * z, cy0 * z, anchor="nw", image=self._photo)
+        img_item = getattr(self, "_img_item", None)
+        if img_item is None or not self.canvas.type(img_item):
+            self.canvas.delete("all")
+            self._img_item = self.canvas.create_image(cx0 * z, cy0 * z, anchor="nw", image=self._photo)
+        else:
+            self.canvas.coords(img_item, cx0 * z, cy0 * z)
+            self.canvas.itemconfigure(img_item, image=self._photo)
         self.redraw_overlay()
         self._notify()
 
@@ -1637,8 +1642,7 @@ class App:
         ctrl_row = ttk.Frame(f)
         ctrl_row.pack(fill="x", pady=2)
 
-        ttk.Button(ctrl_row, text="last detection", command=self.on_jump_last_detection).pack(side="left", padx=(0, 2))
-        for txt, delta in (("<<", -10), ("<", -5), ("prev", -1), ("next", +1), ("+5", +5), (">>", +10)):
+        for txt, delta in (("<<", -10), ("<", -5), ("prev", -1), ("next", +1), (">", +5), (">>", +10)):
             ttk.Button(ctrl_row, text=txt, width=5, command=lambda d=delta: self.on_nudge(d)).pack(side="left", padx=1)
 
         self.play_btn = ttk.Button(ctrl_row, text="\u25b6 Play 0.25\u00d7", width=12, command=self.on_play_toggle)
@@ -1646,28 +1650,35 @@ class App:
 
         ttk.Separator(ctrl_row, orient="vertical").pack(side="left", fill="y", padx=6)
 
-        ttk.Button(ctrl_row, text="Set entry frame", command=self.on_set_entry).pack(side="left", padx=2)
-        self.entry_live_var = tk.BooleanVar(value=False)
-        ttk.Checkbutton(ctrl_row, text="entry = slider", variable=self.entry_live_var, command=self.on_entry_live).pack(side="left", padx=2)
-        ttk.Button(ctrl_row, text="Auto entry", command=self.on_clear_entry).pack(side="left", padx=2)
-        
-        self.marquee_btn = ttk.Button(ctrl_row, text="Deselect points", command=self.on_toggle_marquee)
+        self.marquee_btn = self._blue_button(ctrl_row, "Manual Deselection", self.on_toggle_marquee)
         self.marquee_btn.pack(side="left", padx=(6, 2))
-        self.correct_btn = ttk.Button(ctrl_row, text="Correct Entry", command=self.on_toggle_correct)
+        self.correct_btn = self._blue_button(ctrl_row, "Manual Entry Correction", self.on_toggle_correct)
         self.correct_btn.pack(side="left", padx=2)
+        ttk.Button(ctrl_row, text="Reset Entry", command=self.on_clear_entry).pack(side="left", padx=2)
 
-        # Row 3: Method Switcher & Frame Slider
-        meth_row = ttk.Frame(f)
-        meth_row.pack(fill="x", pady=(2, 0))
-        ttk.Label(meth_row, text="method:").pack(side="left", padx=(2, 4))
+        # Row 3: Camera View Selector (locked to v4 scoring pipeline)
         self.space_var = tk.StringVar(value=measure_mod.SPACE_ARC)
-        for value, text in ((measure_mod.SPACE_ARC, "Trajectory arc (2-D)"), (measure_mod.SPACE_PLANE, "Trajectory plane (3-D)")):
-            ttk.Radiobutton(meth_row, text=text, value=value, variable=self.space_var, command=self.on_trajectory_space).pack(side="left", padx=(0, 8))
-        self.space_note = ttk.Label(meth_row, text="", font=("", 8))
+        view_row = ttk.Frame(f)
+        view_row.pack(fill="x", pady=(2, 0))
+        ttk.Label(view_row, text="View:").pack(side="left", padx=(2, 4))
+        self.camera_view_var = tk.StringVar(value="camera0")
+        for cam_val, cam_lbl in (("camera0", "camera0"), ("camera1", "camera1")):
+            ttk.Radiobutton(view_row, text=cam_lbl, value=cam_val, variable=self.camera_view_var, command=self.on_camera_view_change).pack(side="left", padx=(0, 8))
+        self.space_note = ttk.Label(view_row, text="", font=("", 8))
         self.space_note.pack(side="left", padx=4)
 
-        self.slider = tk.Scale(f, from_=0, to=1, orient="horizontal", length=880, label="frame scrubber", command=self.on_slider)
+        # Dynamic FIRST, numbered intermediate, and LAST detection buttons above the slider
+        self.last_btn_strip = ttk.Frame(f, height=26)
+        self.last_btn_strip.pack(fill="x", pady=(2, 0))
+        self.last_btn_strip.pack_propagate(False)
+        self.first_btn = ttk.Button(self.last_btn_strip, text="FIRST", width=6, command=self.on_jump_first_detection)
+        self.last_btn = ttk.Button(self.last_btn_strip, text="LAST", width=6, command=self.on_jump_last_detection)
+        self.entry_est_btn = ttk.Button(self.last_btn_strip, text="ENTRY (Estimated)", width=16, command=self.on_jump_landing_frame)
+        self._det_jump_btns: list[ttk.Button] = []
+
+        self.slider = tk.Scale(f, from_=0, to=1, orient="horizontal", length=880, command=self.on_slider)
         self.slider.pack(fill="x", pady=2)
+        self.slider.bind("<Configure>", lambda _e: self._position_last_button())
 
         # Row 4: Main Split View (Video on Left, Side Dock on Right)
         body = ttk.Frame(f)
@@ -1862,6 +1873,7 @@ class App:
         """Jump to the last accepted detection — the fork's ``jump_last``, ported."""
         if self.review is None:
             return
+        self._position_last_button()
         pts = list(getattr(self.review.traj, "points", []) or [])
         if not pts:
             self.log("no accepted detections in this clip's trajectory")
@@ -1870,6 +1882,150 @@ class App:
         self.review.choose(frame, "jump-last")
         self.log(f"jumped to the last accepted detection: frame {frame}")
         self._after_review_change()
+
+    def on_jump_first_detection(self) -> None:
+        """Jump to the first accepted detection."""
+        if self.review is None:
+            return
+        self._position_last_button()
+        pts = list(getattr(self.review.traj, "points", []) or [])
+        if not pts:
+            self.log("no accepted detections in this clip's trajectory")
+            return
+        frame = int(pts[0]["frame"])
+        self.review.choose(frame, "jump-first")
+        self.log(f"jumped to the first accepted detection: frame {frame}")
+        self._after_review_change()
+
+    def on_jump_detection_frame(self, frame: int, idx: int) -> None:
+        """Jump to an intermediate accepted detection frame."""
+        if self.review is None:
+            return
+        self._position_last_button()
+        self.review.choose(int(frame), f"jump-det-{idx}")
+        self.log(f"jumped to detection #{idx}: frame {int(frame)}")
+        self._after_review_change()
+
+    def _position_last_button(self) -> None:
+        """Place FIRST, numbered intermediate detection buttons, and LAST above self.slider."""
+        first_btn = getattr(self, "first_btn", None)
+        last_btn = getattr(self, "last_btn", None)
+        strip = getattr(self, "last_btn_strip", None)
+        slider = getattr(self, "slider", None)
+        if last_btn is None or strip is None or slider is None or self.review is None:
+            return
+        for b in getattr(self, "_det_jump_btns", []):
+            b.destroy()
+        self._det_jump_btns = []
+
+        pts = list(getattr(self.review.traj, "points", []) or [])
+        if not pts:
+            if first_btn is not None:
+                first_btn.place_forget()
+            last_btn.place_forget()
+            return
+
+        lo = int(float(slider.cget("from")))
+        hi = int(float(slider.cget("to")))
+        w = max(1, slider.winfo_width())
+        pad = 15
+
+        def _x_for(frame_val: int, bw: int) -> int:
+            frac = 0.0 if hi <= lo else max(0.0, min(1.0, (frame_val - lo) / float(hi - lo)))
+            x = int(round(pad + frac * max(1, w - 2 * pad) - bw / 2))
+            return max(0, min(max(0, w - bw), x))
+
+        first_f = int(pts[0]["frame"])
+        last_f = int(pts[-1]["frame"])
+        bw_edge = 48
+        fx = _x_for(first_f, bw_edge)
+        lx = _x_for(last_f, bw_edge)
+        if first_btn is not None:
+            first_btn.place(x=fx, y=1)
+        last_btn.place(x=lx, y=1)
+        entry_est_btn = getattr(self, "entry_est_btn", None)
+        if entry_est_btn is not None:
+            bw_est = 116
+            ex = min(max(0, w - bw_est), lx + bw_edge + 4)
+            entry_est_btn.place(x=ex, y=1)
+
+        # Place numbered intermediate buttons (2..N-1), nudging right if needed so none are skipped
+        occupied = [(fx, fx + bw_edge), (lx, lx + bw_edge)]
+        bw_mid = 22
+        for idx, pt in enumerate(pts[1:-1], start=2):
+            f_i = int(pt["frame"])
+            mx = _x_for(f_i, bw_mid)
+            for ox0, ox1 in sorted(occupied):
+                if not (mx + bw_mid + 1 <= ox0 or mx >= ox1 + 1):
+                    mx = ox1 + 1
+            if mx + bw_mid > lx - 1:
+                continue
+            btn = self.ttk.Button(
+                strip, text=str(idx), width=2,
+                command=lambda fr=f_i, n=idx: self.on_jump_detection_frame(fr, n),
+            )
+            btn.place(x=mx, y=1)
+            self._det_jump_btns.append(btn)
+            occupied.append((mx, mx + bw_mid))
+
+    @staticmethod
+    def estimate_landing_frame(pts: list[dict], entry_xy: tuple[float, float] | None, max_frame: int | None = None) -> int | None:
+        """Estimate the landing/water-entry frame by measuring frame-to-frame speed along detections."""
+        if not pts or len(pts) < 2:
+            return None
+        ordered = sorted(pts, key=lambda p: int(p["frame"]))
+        speeds: list[float] = []
+        for a, b in zip(ordered[-6:], ordered[-5:]):
+            dt = int(b["frame"]) - int(a["frame"])
+            if dt <= 0:
+                continue
+            xa, ya = float(a["tailset"][0]), float(a["tailset"][1])
+            xb, yb = float(b["tailset"][0]), float(b["tailset"][1])
+            speeds.append(float(((xb - xa) ** 2 + (yb - ya) ** 2) ** 0.5) / dt)
+        if not speeds:
+            return None
+        speed = float(sorted(speeds)[len(speeds) // 2])  # median px/frame
+        if speed <= 1e-3:
+            return int(ordered[-1]["frame"])
+        last_pt = ordered[-1]
+        last_frame = int(last_pt["frame"])
+        if entry_xy is None:
+            return last_frame
+        lx, ly = float(last_pt["tailset"][0]), float(last_pt["tailset"][1])
+        dist = float(((float(entry_xy[0]) - lx) ** 2 + (float(entry_xy[1]) - ly) ** 2) ** 0.5)
+        extra_frames = int(round(dist / speed))
+        est = last_frame + max(0, extra_frames)
+        if max_frame is not None:
+            est = min(int(max_frame), est)
+        return est
+
+    def on_jump_landing_frame(self) -> None:
+        """Extrapolate forward from the last detection to the estimated landing frame and jump there."""
+        if self.review is None:
+            return
+        self._position_last_button()
+        pts = list(getattr(self.review.traj, "points", []) or [])
+        if len(pts) < 2:
+            self.log("need at least 2 accepted detections to estimate landing frame")
+            return
+        meas_attr = getattr(self.review, "measurement", None)
+        meas = (meas_attr() if callable(meas_attr) else meas_attr) or {}
+        entry_xy = meas.get("water_crossing_px") or meas.get("entry_px")
+        max_f = int(float(self.slider.cget("to"))) if hasattr(self, "slider") else None
+        est = self.estimate_landing_frame(pts, entry_xy, max_frame=max_f)
+        if est is None:
+            self.log("could not estimate landing frame from trajectory")
+            return
+        self.review.choose(est, "landing-est")
+        self.log(f"jumped to estimated landing frame: {est}")
+        self._after_review_change()
+
+    def on_camera_view_change(self) -> None:
+        """Switch the 2 Scoring tab between camera0 and camera1."""
+        cam = self.camera_view_var.get() if hasattr(self, "camera_view_var") else "camera0"
+        self.log(f"camera view switched to {cam}")
+        if hasattr(self, "review_view") and self.review_view is not None:
+            self.review_view.redraw_overlay()
     """
     def _build_review(self) -> None:
         tk, ttk = self.tk, self.ttk
@@ -1998,6 +2154,9 @@ class App:
         # readable.
         op = ttk.Frame(right)
         op.pack(fill="x", pady=(6, 0))
+        self.review_element_var = tk.BooleanVar(value=True)
+        ttk.Checkbutton(op, text="element", variable=self.review_element_var,
+                        command=lambda: self.review_view.redraw_overlay() if self.review is not None else None).pack(side="left", padx=(0, 6))
         ttk.Label(op, text="element opacity:").pack(side="left")
         self.entry_opacity = tk.DoubleVar(value=OPACITY_DEFAULT_PCT)
         self.opacity_scale = tk.Scale(op, from_=0, to=100, orient="horizontal",
@@ -3782,7 +3941,8 @@ class App:
         if not model_path.is_file():
             self.log(f"pose model not found: {model_path} — pick one before running")
             return
-        self.model_status.configure(text=model_path.name)
+        if hasattr(self, "model_status"):
+            self.model_status.configure(text=model_path.name)
         self.log(f"weights: {model_path.name}")
 
         def work() -> None:
@@ -3932,6 +4092,7 @@ class App:
     def on_nudge(self, delta: int) -> None:
         if self.review is None:
             return
+        self._position_last_button()
         self.review.nudge(delta)
         self._after_review_change()
 
@@ -4187,7 +4348,25 @@ class App:
         # otherwise recurse through _after_review_change -> slider.set -> here.
         if self.review is None or getattr(self, "_syncing", False):
             return
-        self.review.choose(int(float(value)), "manual")
+        target_frame = int(float(value))
+        self._pending_slider_frame = target_frame
+        job = getattr(self, "_slider_job", None)
+        if job is not None:
+            try:
+                self.root.after_cancel(job)
+            except Exception:
+                pass
+        self._slider_job = self.root.after(16, self._flush_slider)
+
+    def _flush_slider(self) -> None:
+        self._slider_job = None
+        if self.review is None:
+            return
+        self._position_last_button()
+        frame = getattr(self, "_pending_slider_frame", None)
+        if frame is None or frame == self.review.frame:
+            return
+        self.review.choose(frame, "manual")
         self._after_review_change(redraw=True)
 
 
@@ -4200,12 +4379,14 @@ class App:
         """
         if self.review is None:
             return
+        self._position_last_button()
         asked = self.review.frame
         if asked is None:
             self.log("no frame selected")
             return
         got = self.review.set_entry_frame(int(asked))
-        self.entry_live_var.set(False)
+        if hasattr(self, "entry_live_var"):
+            self.entry_live_var.set(False)
         self.review.entry_live = False
         if got is None:
             self.log("no accepted detection to use as the entry point")
@@ -4223,6 +4404,7 @@ class App:
         """
         if self.review is None:
             return
+        self._position_last_button()
         had_manual = self.review.manual_point is not None
         self.review.set_entry_frame(None)
         self.review.manual_point = None
@@ -4238,6 +4420,9 @@ class App:
         """Tie the measured point to the frame slider, so stepping frames shows the 3-D result."""
         if self.review is None:
             return
+        self._position_last_button()
+        if not hasattr(self, "entry_live_var"):
+            return
         self.review.entry_live = bool(self.entry_live_var.get())
         if self.review.entry_live:
             self.review.entry_frame = None
@@ -4250,7 +4435,8 @@ class App:
     def on_toggle_marquee(self) -> None:
         """Arm/disarm the group-deselect band (a mode: a click already toggles one point)."""
         self.marquee_mode = not getattr(self, "marquee_mode", False)
-        self.marquee_btn.configure(
+        if hasattr(self, "marquee_btn"):
+            self.marquee_btn.configure(
             text="Deselect points (ARMED — drag a box)" if self.marquee_mode else "Deselect points")
         self.log("drag a box over the points to take out of the trajectory"
                  if self.marquee_mode else "group deselect off")
@@ -4319,6 +4505,7 @@ class App:
     def on_review_click(self, event) -> None:
         if self.review is None:
             return
+        self._position_last_button()
         x, y = self.review_view.to_image(event.x, event.y)
         if getattr(self, "marquee_mode", False):
             # Arm the band.  The rectangle is drawn on the canvas; the points it covers are decided
@@ -4364,6 +4551,7 @@ class App:
     def on_review_drag(self, event) -> None:
         if self.review is None:
             return
+        self._position_last_button()
         if self._entry_drag is not None:
             # Dragging the tailset: move it with the pointer (the X is a dot while it travels).
             x, y = self.review_view.to_image(event.x, event.y)
@@ -4381,6 +4569,7 @@ class App:
         """Commit the dragged tailset, or take every detection inside the band out of the trajectory."""
         if self.review is None:
             return
+        self._position_last_button()
         if self._entry_drag is not None:
             self._finish_entry_drag(event)
             return
@@ -4473,7 +4662,8 @@ class App:
 
     def on_point_space(self, _event=None) -> str:
         if self.review is None:
-            return "break"
+            return
+        return "break"
         frames = [int(i) for i in self.pts_tree.selection()]
         if not frames:
             self.log("select one or more points first (Space toggles the selection)")
@@ -4489,6 +4679,7 @@ class App:
     def on_point_goto(self, event) -> None:
         if self.review is None:
             return
+        self._position_last_button()
         iid = self.pts_tree.identify_row(event.y)
         if not iid:
             return
@@ -4498,6 +4689,7 @@ class App:
     def on_exclude_selected(self) -> None:
         if self.review is None:
             return
+        self._position_last_button()
         frames = [int(i) for i in self.pts_tree.selection()]
         if not frames:
             self.log("select points in the list first, then Exclude selected")
@@ -4509,6 +4701,7 @@ class App:
     def on_include_all(self) -> None:
         if self.review is None:
             return
+        self._position_last_button()
         n = len(self.review.excluded)
         self.review.include_all()
         self.log(f"all points re-included ({n} restored)")
@@ -4526,6 +4719,7 @@ class App:
                 self.accept_btn.configure(state="disabled")
         if self.review is None:
             return
+        self._position_last_button()
         if self.review.frame is not None and not self.correct_point_mode:
             self._syncing = True
             try:
@@ -4686,22 +4880,133 @@ class App:
         if self.review_plane_on() and self._grid_opacity() > 0.0:
             self._draw_review_grid(c, P, self._grid_opacity(), None)
 
-        if alpha > 0.0:
-            traj_pts = [(float(p["x"]), float(p["y"])) for p in r.draw_points()]
-            self._ink_polyline(c, traj_pts, P, "#ffe14d", line_w, dash, alpha)
+        elem_on = bool(getattr(self, "review_element_var", None).get()) if hasattr(self, "review_element_var") else True
+        if elem_on and alpha > 0.0:
+            raw_pts = getattr(getattr(r, "traj", None), "points", None) or []
+            traj_pts = [
+                (float(p["tailset"][0]), float(p["tailset"][1]))
+                for p in raw_pts
+                if p.get("tailset") is not None
+            ]
+            if not traj_pts:
+                traj_pts = [(float(p["x"]), float(p["y"])) for p in r.draw_points()]
+            self._ink_polyline(c, traj_pts, P, "#ff5cff", line_w, dash, alpha)
+
+            # Opposite-camera trajectory overlay: single line from launch point to opposite camera's entry point
+            cam_view = self.camera_view_var.get() if hasattr(self, "camera_view_var") else "camera0"
+            opp_key = "camera1_entry_px" if cam_view == "camera0" else "camera0_entry_px"
+            meas_attr = getattr(r, "measurement", None)
+            meas = (meas_attr() if callable(meas_attr) else meas_attr) or {}
+            opp_entry = (meas.get(opp_key) if isinstance(meas, dict) else None) or getattr(r, opp_key, None)
+            if opp_entry is not None and traj_pts:
+                x0, y0 = traj_pts[0]
+                x1, y1 = float(opp_entry[0]), float(opp_entry[1])
+                # Build a smooth parabolic trajectory from launch point to opposite camera's entry point
+                xm = 0.5 * (x0 + x1)
+                ym = min(y0, y1) - 0.18 * max(40.0, abs(x1 - x0))
+                opp_traj = []
+                n_seg = 24
+                for i in range(n_seg + 1):
+                    t = i / float(n_seg)
+                    bx = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * xm + t ** 2 * x1
+                    by = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * ym + t ** 2 * y1
+                    opp_traj.append((bx, by))
+                self._ink_polyline(c, opp_traj, P, "#00e5ff", max(2, line_w), (6, 4), alpha)
 
             arc = r.arc()
             # The fork's parabola first: ``curve`` is what Final_pipeline_w_json.py draws — the
             # pixel-space y = Ax²+Bx+C walked to the bottom edge.  ``predict`` is the older
             # time-domain arc, kept only for trajectories built before this existed.
-            curve = [(float(p[0]), float(p[1])) for p in (arc.get("curve") or [])]
-            if not curve:
-                coeffs, span = arc.get("coeffs"), arc.get("frame_range")
-                if coeffs and span:
-                    curve = [(float(q[0]), float(q[1]))
-                             for q in (trajectory_mod.predict(coeffs, f)
-                                       for f in range(int(span[0]), int(span[1]) + 1))]
-            if curve:
+            fit_coeffs = ((meas.get("fit") or {}).get("coeffs") if isinstance(meas, dict) else None) or {}
+            has_yx_parabola = all(k in fit_coeffs for k in ("a", "b", "c")) and len(traj_pts) >= 2
+            if has_yx_parabola:
+                pa, pb, pc = float(fit_coeffs["a"]), float(fit_coeffs["b"]), float(fit_coeffs["c"])
+                x0, x_last = float(traj_pts[0][0]), float(traj_pts[-1][0])
+                curve = [
+                    (x0 + (x_last - x0) * i / 40.0,
+                     pa * (x0 + (x_last - x0) * i / 40.0) ** 2 + pb * (x0 + (x_last - x0) * i / 40.0) + pc)
+                    for i in range(41)
+                ]
+            else:
+                curve = [(float(p[0]), float(p[1])) for p in (arc.get("curve") or [])]
+                if not curve:
+                    coeffs, span = arc.get("coeffs"), arc.get("frame_range")
+                    if coeffs and span:
+                        curve = [(float(q[0]), float(q[1]))
+                                 for q in (trajectory_mod.predict(coeffs, f)
+                                           for f in range(int(span[0]), int(span[1]) + 1))]
+            entry_px = (
+                (meas.get("water_crossing_px") or meas.get("entry_px") or meas.get("crossing_px"))
+                if isinstance(meas, dict) else None
+            )
+            if entry_px is None and isinstance(meas, dict) and meas.get("x_px") is not None and meas.get("y_px") is not None:
+                entry_px = (meas["x_px"], meas["y_px"])
+            if entry_px is None and hasattr(r, "entry_point"):
+                try:
+                    ep = r.entry_point()
+                    if ep is not None:
+                        entry_px = (ep[0], ep[1])
+                except Exception:
+                    pass
+            doc = (self.review.pool_doc if self.review is not None else None) or getattr(self, "pool_calib", None)
+            x_ft = meas.get("distance_ft") if isinstance(meas, dict) else None
+            plane_p0 = plane_p1 = plane_center = None
+            if x_ft is not None and isinstance(doc, dict) and doc.get("homography") is not None:
+                try:
+                    from dog_diving.pool import homography as pool_h
+                    from dog_diving.pool.lens import distort_points
+                    H = np.asarray(doc["homography"], dtype=float).reshape(3, 3)
+                    width_ft = float((doc.get("plane") or {}).get("width_ft") or plane_mod.DEFAULT_WIDTH_FT)
+                    try:
+                        lens = pool_calib_mod.lens_from_document(doc)
+                    except Exception:
+                        lens = None
+
+                    def _proj(wx: float, wy: float) -> tuple[float, float] | None:
+                        pt = pool_h.apply_homography(H, np.array([[float(wx), float(wy)]]))[0]
+                        if not np.all(np.isfinite(pt)):
+                            return None
+                        if lens is not None:
+                            pt = distort_points(np.asarray([pt], dtype=float), lens)[0]
+                        if not np.all(np.isfinite(pt)):
+                            return None
+                        return float(pt[0]), float(pt[1])
+
+                    plane_p0 = _proj(float(x_ft), 0.0)
+                    plane_p1 = _proj(float(x_ft), width_ft)
+                    plane_center = _proj(float(x_ft), width_ft / 2.0)
+                except Exception:
+                    pass
+            if plane_center is not None:
+                entry_px = plane_center
+            if curve and entry_px is not None:
+                # Extend from the end of the trajectory curve to the estimated entry position on the centerline
+                ex, ey = float(entry_px[0]), float(entry_px[1])
+                lx, ly = curve[-1]
+                if has_yx_parabola:
+                    pa, pb, pc = float(fit_coeffs["a"]), float(fit_coeffs["b"]), float(fit_coeffs["c"])
+                    ext_curve = [
+                        (lx + (ex - lx) * i / 24.0,
+                         pa * (lx + (ex - lx) * i / 24.0) ** 2 + pb * (lx + (ex - lx) * i / 24.0) + pc)
+                        for i in range(25)
+                    ]
+                else:
+                    ext_curve = [(lx, ly), (ex, ey)]
+                self._ink_polyline(c, ext_curve, P, "#3cf03c", line_w, (6, 4), alpha)
+            if entry_px is not None:
+                ex, ey = float(entry_px[0]), float(entry_px[1])
+                # Draw entry line along the calibrated plane y-axis if calibration is available
+                if plane_p0 is not None and plane_p1 is not None:
+                    vx0, vy0 = P(plane_p0)
+                    vx1, vy1 = P(plane_p1)
+                    c.create_line(vx0, vy0, vx1, vy1, fill=self._blend("#00008b", (ex, ey), alpha), width=1, dash=(4, 4), tags=("overlay",))
+                else:
+                    img_h = int(view._src.shape[0]) if getattr(view, "_src", None) is not None else 720
+                    vx0, vy0 = P((ex, 0.0))
+                    vx1, vy1 = P((ex, float(img_h)))
+                    c.create_line(vx0, vy0, vx1, vy1, fill=self._blend("#00008b", (ex, ey), alpha), width=1, dash=(4, 4), tags=("overlay",))
+                cx_m, cy_m = P((ex, ey))
+                c.create_oval(cx_m - dot_r, cy_m - dot_r, cx_m + dot_r, cy_m + dot_r, fill="", outline=self._blend("#ff2222", (ex, ey), alpha), width=max(1, line_w - 1), tags=("overlay",))
                 self._ink_polyline(c, curve, P, "#3cf03c", max(1, line_w - 1), dash, alpha)
             contact = arc.get("contact")
             if contact:
@@ -4864,10 +5169,8 @@ class App:
             rr = max(2.5, float(dot_r) * 1.15)
             c.create_oval(x - rr, y - rr, x + rr, y + rr, fill=ink, outline=ink, tags="overlay")
             return
-        s = max(5.0, float(dot_r) * 3.0)          # half-diagonal, screen px
-        w = max(1, int(line_w))
-        c.create_line(x - s, y - s, x + s, y + s, fill=ink, width=w, tags="overlay")
-        c.create_line(x - s, y + s, x + s, y - s, fill=ink, width=w, tags="overlay")
+        s = float(dot_r)
+        c.create_oval(x - s, y - s, x + s, y + s, fill="", outline=self._blend("#ff5cff", at, a), tags="overlay")
         # One caption, carrying both facts the old baked label carried: which frame the entry is on
         # and where on the plane it lands, in feet.
         cut = self.review.cutoff() if self.review is not None else None
@@ -4894,6 +5197,7 @@ class App:
     def _redraw_review(self) -> None:
         if self.review is None:
             return
+        self._position_last_button()
         meas = self.review.measurement()
         # The frame carries the PHOTO only.  Everything the operator can fade or drag — the lattice,
         # the trajectory, the points and the tailset X — is a canvas item now, so the opacity slider
@@ -4919,6 +5223,22 @@ class App:
             rows = measurement_rows(meas)
             for k, v in rows:
                 self.res_tree.insert("", "end", values=(k, v))
+            def _xy(pt: dict) -> tuple[float, float] | None:
+                ts = pt.get("tailset")
+                if ts is not None and len(ts) >= 2:
+                    return float(ts[0]), float(ts[1])
+                if pt.get("x") is not None and pt.get("y") is not None:
+                    return float(pt["x"]), float(pt["y"])
+                return None
+
+            pts_xy = [xy for p in (getattr(self.review.traj, "points", None) or []) if (xy := _xy(p)) is not None]
+            if len(pts_xy) >= 2:
+                x0, y0 = pts_xy[0]
+                x1, y1 = pts_xy[1]
+                if abs(x1 - x0) > 1e-6 or abs(y1 - y0) > 1e-6:
+                    import math
+                    deg = math.degrees(math.atan2(-(y1 - y0), abs(x1 - x0)))
+                    self.res_tree.insert("", 0, values=("Takeoff Trajectory", f"{deg:.1f}\u00b0"))
             self.res_warn.delete("1.0", "end")
             for w in (meas.get("warnings") or []):
                 self.res_warn.insert("end", f"- {w}\n")
@@ -4988,7 +5308,8 @@ class App:
                       text="dock edge (X = 0) \u2192")
 
         meas = self.review.measurement() if self.review is not None else {}
-        X, Y = meas.get("distance_ft"), meas.get("transverse_ft")
+        X = meas.get("distance_ft")
+        Y = float(Wd) / 2.0 if X is not None else None
         if X is None or Y is None:
             c.create_text(ox + 6, oy - 14, anchor="sw", fill="#c8d0d8", width=160,
                           text="no landing point yet")
@@ -5226,6 +5547,8 @@ class App:
             except (TypeError, ValueError):
                 pass
 
+        if not hasattr(self, "timing_text"):
+            return
         self.timing_text.configure(state="normal")
         self.timing_text.delete("1.0", "end")
         self.timing_text.insert("1.0", "".join(lines))

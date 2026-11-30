@@ -1,4 +1,4 @@
-"""Pool-parallel takeoff angle & launch-speed ballistic prior for ``traj_1_2``."""
+"""Pool-parallel takeoff angle & launch-speed ballistic prior for ``traj_v2``."""
 from __future__ import annotations
 
 import math
@@ -104,7 +104,7 @@ def apply_takeoff_prior(
     config: dict[str, Any],
     base_res: dict[str, Any],
 ) -> dict[str, Any]:
-    """Apply takeoff-angle & curvature prior on sparse/short/failed ``traj_1_2`` fits."""
+    """Apply takeoff-angle & curvature prior on sparse/short/failed ``traj_v2`` fits."""
     if plane_doc is None or "homography" not in plane_doc:
         return base_res
     sel = _select(list(points), config.get("selection", DEFAULT_SELECTION),
@@ -148,7 +148,7 @@ def apply_takeoff_prior(
     entry = Imod.entry_coordinate(pose, water, entry_px, homography=H, extent=ext, lens=lens)
     if entry.get("X_ft") is None:
         return base_res
-    res = contract.new_result("traj_1_2", dict(config))
+    res = contract.new_result("traj_v2", dict(config))
     res["distance_in"], res["distance_ft"] = float(entry["distance_in"]), float(entry["X_ft"])
     res["entry_px"] = [float(entry_px[0]), float(entry_px[1])]
     res["x_px"], res["y_px"] = float(entry_px[0]), float(entry_px[1])
