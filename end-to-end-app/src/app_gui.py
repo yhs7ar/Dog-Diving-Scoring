@@ -2167,12 +2167,30 @@ class App:
             return
 
         prefix = default_prefix()
-        self.log(f"calibration capture ({prefix}): recording two SVO2, then extrinsics…")
+
+        # Release the live rolling-buffer recorder first: it holds both ZED X
+        # camera handles, and the calibration recorder opens the same two
+        # serials in separate subprocesses.  Leaving the live recorder running
+        # guarantees an Argus "already open/allocation" failure on the rig.
+        live = getattr(self, "zed_recorder", None)
+        if live is not None:
+            try:
+                live.stop_and_release()
+            except Exception as exc:  # noqa: BLE001
+                self.log(f"could not stop live recorder before calibration capture: {exc}")
+            self.zed_recorder = None
+            self.log("live recorder stopped — cameras released for calibration capture")
+
+        self.log(f"calibration capture ({prefix}): recording two 5-second SVO2, then extrinsics…")
         self.btn_calibrate.configure(state="disabled")
 
         def _run() -> None:
             try:
-                result = run_calibration_capture(RigCalibrationCaptureBackend(), prefix=prefix)
+                result = run_calibration_capture(
+                    RigCalibrationCaptureBackend(),
+                    prefix=prefix,
+                    duration=5,
+                )
                 self.q.put(("log",
                             f"calibration complete — Fusion JSON: {result['fusion_path']} "
                             f"(ref SN {result['reference_serial']}, method {result['method']}, "
@@ -2180,7 +2198,30 @@ class App:
             except Exception as exc:  # noqa: BLE001
                 self.q.put(("log", f"calibration capture FAILED: {type(exc).__name__}: {exc}"))
             finally:
+                # Re-enable the button immediately (calib_done), then attempt to
+                # bring the live recorder back up on this worker thread.
                 self.q.put(("calib_done", None))
+
+            # Restore the rolling buffer after calibration, so Score Live Jump
+            # keeps working without restarting the app.
+            try:
+                live_again = DualZEDXLiveBuffer(
+                    output_dir="data/svo_recordings",
+                    clips_dir="data/clips",
+                    chunk_seconds=CAPTURE_SECONDS,
+                    fps=30,
+                )
+                if live_again.start():
+                    self.zed_recorder = live_again
+                    self.q.put(("log",
+                                "live recorder restarted after calibration capture — Score Live Jump ready"))
+                else:
+                    self.zed_recorder = None
+                    self.q.put(("log",
+                                "calibration done, but live recorder failed to restart (cameras offline)"))
+            except Exception as exc:  # noqa: BLE001
+                self.zed_recorder = None
+                self.q.put(("log", f"calibration done, but live recorder restart failed: {exc}"))
 
         threading.Thread(target=_run, daemon=True).start()
 
@@ -3741,8 +3782,7 @@ class App:
         if not model_path.is_file():
             self.log(f"pose model not found: {model_path} — pick one before running")
             return
-        if hasattr(self, "model_status"):
-            self.model_status.configure(text=model_path.name)
+        self.model_status.configure(text=model_path.name)
         self.log(f"weights: {model_path.name}")
 
         def work() -> None:
@@ -5186,8 +5226,6 @@ class App:
             except (TypeError, ValueError):
                 pass
 
-        if not hasattr(self, "timing_text"):
-            return
         self.timing_text.configure(state="normal")
         self.timing_text.delete("1.0", "end")
         self.timing_text.insert("1.0", "".join(lines))
