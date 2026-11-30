@@ -32,7 +32,8 @@
   "trajectory": {},
   "ground_truth": {
     "path": "ground_truth.json",
-    "judge_present": false
+    "judge_present": true,
+    "gt_in": 159.45476851802738
   },
   "results": [],
   "labels": {
@@ -41,6 +42,9 @@
     "score_raw": "13'7\"",
     "csv_line": 58,
     "camera": "camera1",
-    "jump_time": "195014"
-  }
+    "jump_time": "195014",
+    "recording_error": true,
+    "recording_error_reason": "jump_cut_missing_frames"
+  },
+  "classification": "missing_frames"
 }

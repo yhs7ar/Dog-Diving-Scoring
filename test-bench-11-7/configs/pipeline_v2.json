@@ -1,0 +1,38 @@
+{
+  "config_id": "pipeline_v2",
+  "schema": "test_bench.pipeline_config/2",
+  "description": "Adopted v2 Pareto scoring pipeline defaults (S1-S6): traj_1_2 + flight_run_drop + n_points=20, post-fit fail-closed routing, and prefer_cam0 two-view handoff.",
+  "method": "traj_1_2",
+  "selection": "flight_run_drop",
+  "n_points": 20,
+  "takeoff_prior": true,
+  "triangulate_y": false,
+  "output_calibration": "scale",
+  "single_view_flags": true,
+  "deselection": {
+    "mode": "bigru_2r_adaptive",
+    "safety_mode": "adaptive",
+    "n_min": 8,
+    "model_path": "models/bigru_v2.pt",
+    "box_conf": 0.06,
+    "kp_conf": 0.30
+  },
+  "two_view": "prefer_cam0",
+  "fail_closed_routing": true,
+  "clips": "all",
+  "methods": [
+    {
+      "method": "traj_1_2",
+      "selection": "flight_run_drop",
+      "n_points": 20,
+      "takeoff_prior": true,
+      "fail_closed_routing": true
+    }
+  ],
+  "notes": {
+    "selection": "flight_run_drop selects the temporal run with largest downward y displacement and trims to tail n_points=20.",
+    "two_view": "prefer_cam0 uses camera0 when ok and falls back to camera1; opt-in X_0(Y)=X_1(Y) triangulation is available via two_view.select_jump_view(..., policy='prefer_cam0_or_i1_cam1', triangulate_y=True).",
+    "output_calibration": "Opt-in per-camera scale/offset/affine calibration lives in test_bench.scoring.calibrate_output (min_jumps=15 guard for affine).",
+    "legacy_control": "Explicitly setting selection='last_n' preserves 0.0 in backward-compatible parity with out/prebake/ab/e5_ctl.csv."
+  }
+}

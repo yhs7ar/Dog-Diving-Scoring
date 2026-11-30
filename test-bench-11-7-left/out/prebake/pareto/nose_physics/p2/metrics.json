@@ -1,0 +1,302 @@
+{
+  "baseline": {
+    "ok": 74,
+    "total": 83,
+    "mean_abs_gt": 14.1426,
+    "median_abs_gt": 9.6918,
+    "le_5": 22,
+    "le_6": 25,
+    "mean_abs_judge": 17.6804,
+    "paired": {
+      "n_clips": 74,
+      "n_jumps": 42,
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "p_lt0": 0.0
+    },
+    "lost_le5": [],
+    "gained_le5": [],
+    "new_dead": [],
+    "revived": [],
+    "twoview_ok": 42,
+    "twoview_total": 45,
+    "twoview_mean_abs_gt0": 8.8983
+  },
+  "m1_only": {
+    "ok": 82,
+    "total": 83,
+    "mean_abs_gt": 13.7282,
+    "median_abs_gt": 8.4441,
+    "le_5": 28,
+    "le_6": 31,
+    "mean_abs_judge": 16.4608,
+    "paired": {
+      "n_clips": 74,
+      "n_jumps": 42,
+      "delta": -1.4641695347815737,
+      "ci95": [
+        -3.757471968461118,
+        0.253716226094578
+      ],
+      "p_lt0": 0.94825
+    },
+    "lost_le5": [],
+    "gained_le5": [
+      "190401_camera0",
+      "190623_camera1",
+      "191843_camera0",
+      "194059_camera0",
+      "194148_camera1"
+    ],
+    "new_dead": [],
+    "revived": [
+      "190321_camera0",
+      "190832_camera0",
+      "190832_camera1",
+      "191507_camera1",
+      "191638_camera1",
+      "192503_camera1",
+      "194259_camera1",
+      "200306_camera0"
+    ],
+    "twoview_ok": 44,
+    "twoview_total": 45,
+    "twoview_mean_abs_gt0": 7.7377
+  },
+  "m5_only": {
+    "ok": 75,
+    "total": 83,
+    "mean_abs_gt": 14.0431,
+    "median_abs_gt": 9.6398,
+    "le_5": 22,
+    "le_6": 25,
+    "mean_abs_judge": 17.7034,
+    "paired": {
+      "n_clips": 74,
+      "n_jumps": 42,
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "p_lt0": 0.0
+    },
+    "lost_le5": [],
+    "gained_le5": [],
+    "new_dead": [],
+    "revived": [
+      "194259_camera1"
+    ],
+    "twoview_ok": 43,
+    "twoview_total": 45,
+    "twoview_mean_abs_gt0": 8.8467
+  },
+  "m1_then_m5_fallback": {
+    "ok": 82,
+    "total": 83,
+    "mean_abs_gt": 13.7282,
+    "median_abs_gt": 8.4441,
+    "le_5": 28,
+    "le_6": 31,
+    "mean_abs_judge": 16.4608,
+    "paired": {
+      "n_clips": 74,
+      "n_jumps": 42,
+      "delta": -1.4641695347815737,
+      "ci95": [
+        -3.757471968461118,
+        0.253716226094578
+      ],
+      "p_lt0": 0.94825
+    },
+    "lost_le5": [],
+    "gained_le5": [
+      "190401_camera0",
+      "190623_camera1",
+      "191843_camera0",
+      "194059_camera0",
+      "194148_camera1"
+    ],
+    "new_dead": [],
+    "revived": [
+      "190321_camera0",
+      "190832_camera0",
+      "190832_camera1",
+      "191507_camera1",
+      "191638_camera1",
+      "192503_camera1",
+      "194259_camera1",
+      "200306_camera0"
+    ],
+    "twoview_ok": 44,
+    "twoview_total": 45,
+    "twoview_mean_abs_gt0": 7.7377
+  },
+  "m5_then_m1_fallback": {
+    "ok": 82,
+    "total": 83,
+    "mean_abs_gt": 13.7836,
+    "median_abs_gt": 8.4441,
+    "le_5": 27,
+    "le_6": 30,
+    "mean_abs_judge": 16.5684,
+    "paired": {
+      "n_clips": 74,
+      "n_jumps": 42,
+      "delta": -1.4641695347815737,
+      "ci95": [
+        -3.757471968461118,
+        0.253716226094578
+      ],
+      "p_lt0": 0.94825
+    },
+    "lost_le5": [],
+    "gained_le5": [
+      "190401_camera0",
+      "190623_camera1",
+      "191843_camera0",
+      "194059_camera0",
+      "194148_camera1"
+    ],
+    "new_dead": [],
+    "revived": [
+      "190321_camera0",
+      "190832_camera0",
+      "190832_camera1",
+      "191507_camera1",
+      "191638_camera1",
+      "192503_camera1",
+      "194259_camera1",
+      "200306_camera0"
+    ],
+    "twoview_ok": 44,
+    "twoview_total": 45,
+    "twoview_mean_abs_gt0": 7.8409
+  },
+  "coupled_sp_w0.25": {
+    "ok": 82,
+    "total": 83,
+    "mean_abs_gt": 13.9108,
+    "median_abs_gt": 8.5225,
+    "le_5": 28,
+    "le_6": 31,
+    "mean_abs_judge": 16.6245,
+    "paired": {
+      "n_clips": 74,
+      "n_jumps": 42,
+      "delta": -1.4263161749363085,
+      "ci95": [
+        -3.6608896010087975,
+        0.25722144061671504
+      ],
+      "p_lt0": 0.947
+    },
+    "lost_le5": [],
+    "gained_le5": [
+      "190401_camera0",
+      "190623_camera1",
+      "191843_camera0",
+      "194059_camera0",
+      "194148_camera1"
+    ],
+    "new_dead": [],
+    "revived": [
+      "190321_camera0",
+      "190832_camera0",
+      "190832_camera1",
+      "191507_camera1",
+      "191638_camera1",
+      "192503_camera1",
+      "194259_camera1",
+      "200306_camera0"
+    ],
+    "twoview_ok": 44,
+    "twoview_total": 45,
+    "twoview_mean_abs_gt0": 7.8207
+  },
+  "coupled_sp_w0.5": {
+    "ok": 82,
+    "total": 83,
+    "mean_abs_gt": 14.1035,
+    "median_abs_gt": 8.7245,
+    "le_5": 28,
+    "le_6": 31,
+    "mean_abs_judge": 16.8193,
+    "paired": {
+      "n_clips": 74,
+      "n_jumps": 42,
+      "delta": -1.3803571925638403,
+      "ci95": [
+        -3.5820152152169964,
+        0.2712537837485802
+      ],
+      "p_lt0": 0.93975
+    },
+    "lost_le5": [],
+    "gained_le5": [
+      "190401_camera0",
+      "191843_camera0",
+      "193413_camera1",
+      "194059_camera0",
+      "194148_camera1"
+    ],
+    "new_dead": [],
+    "revived": [
+      "190321_camera0",
+      "190832_camera0",
+      "190832_camera1",
+      "191507_camera1",
+      "191638_camera1",
+      "192503_camera1",
+      "194259_camera1",
+      "200306_camera0"
+    ],
+    "twoview_ok": 44,
+    "twoview_total": 45,
+    "twoview_mean_abs_gt0": 7.939
+  },
+  "coupled_failed_w0.5": {
+    "ok": 82,
+    "total": 83,
+    "mean_abs_gt": 14.0279,
+    "median_abs_gt": 8.4441,
+    "le_5": 28,
+    "le_6": 31,
+    "mean_abs_judge": 16.7599,
+    "paired": {
+      "n_clips": 74,
+      "n_jumps": 42,
+      "delta": -1.4641695347815737,
+      "ci95": [
+        -3.757471968461118,
+        0.253716226094578
+      ],
+      "p_lt0": 0.94825
+    },
+    "lost_le5": [],
+    "gained_le5": [
+      "190401_camera0",
+      "190623_camera1",
+      "191843_camera0",
+      "194059_camera0",
+      "194148_camera1"
+    ],
+    "new_dead": [],
+    "revived": [
+      "190321_camera0",
+      "190832_camera0",
+      "190832_camera1",
+      "191507_camera1",
+      "191638_camera1",
+      "192503_camera1",
+      "194259_camera1",
+      "200306_camera0"
+    ],
+    "twoview_ok": 44,
+    "twoview_total": 45,
+    "twoview_mean_abs_gt0": 8.0675
+  }
+}

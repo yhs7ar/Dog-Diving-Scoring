@@ -1,0 +1,44 @@
+{
+  "schema": "test_bench.manifest/1",
+  "clip_id": "191952_camera1",
+  "source": {
+    "original_path": "C:\\Users\\harri\\Documents\\GitHub\\Dog-Diving-Scoring\\test-bench-11-7-left\\data\\clips_left\\live_jump_19691231_191952_cam2_left.mp4",
+    "sha256": "cf8b9501fd8f438c207f0f31218c810e2b03f278cdb8ee18f4ca5399eee7a500",
+    "kind": "mp4",
+    "filename": "live_jump_19691231_191952_cam2_left.mp4"
+  },
+  "meta": {
+    "width": 960,
+    "height": 600,
+    "fps": 30.0,
+    "codec": "h264",
+    "n_frames": 150,
+    "vfr": false,
+    "declared_vs_decoded": [
+      150,
+      150
+    ],
+    "duration_s": 5.0,
+    "backend": "ffprobe",
+    "probe_warnings": []
+  },
+  "plane": {
+    "setup_id": "camera1_stereo_left_2026-11-29_01-35-26",
+    "present": true
+  },
+  "detections": {},
+  "trajectory": {},
+  "ground_truth": {
+    "path": "ground_truth.json",
+    "judge_present": false
+  },
+  "results": [],
+  "labels": {
+    "dog": "joule",
+    "judge_score_in": 123,
+    "score_raw": "10'3\"",
+    "csv_line": 25,
+    "camera": "camera1",
+    "jump_time": "191952"
+  }
+}

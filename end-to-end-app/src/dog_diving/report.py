@@ -148,6 +148,7 @@ def build_result(
     excluded_frames: Sequence[int] | None = None,
     arc_after_exclusion: dict | None = None,
     entry_frame: int | None = None,
+    pipeline_config: dict | None = None,
 ) -> dict[str, Any]:
     """Assemble ``result.json``.  Deterministic: every field is a function of the inputs.
 
@@ -311,6 +312,15 @@ def build_result(
         # Present only when the operator deselected detections in Review (the other-dog case), for
         # the same key-set reason as the ladder block above.
         **({"review": review_block} if review_block is not None else {}),
+        # Present only for versioned pipeline_v2 runs so v1 result.json remains byte-identical.
+        **({"pipeline_config": pipeline_config} if pipeline_config is not None else {}),
+        **({"scoring": {"status": m.get("status"), "failure": m.get("failure"),
+                        "route": m.get("route")}}
+           if pipeline_config is not None and m.get("status") is not None else {}),
+        **({"output_calibration": m["output_calibration"]}
+           if pipeline_config is not None and m.get("output_calibration") is not None else {}),
+        **({"single_view_flags": m["single_view_flags"]}
+           if pipeline_config is not None and m.get("single_view_flags") is not None else {}),
     }
 
 
@@ -361,6 +371,12 @@ def build_report_text(result: dict) -> str:
     cfg = result.get("config") or {}
     L.append(f"config       imgsz={cfg.get('imgsz')} conf={cfg.get('conf')} "
              f"kp_conf={cfg.get('kp_conf')} clahe={cfg.get('clahe')}")
+    pcfg = result.get("pipeline_config") or None
+    if pcfg:
+        L.append(f"pipeline     {pcfg.get('version')} ({pcfg.get('config_id')}) "
+                 f"method={pcfg.get('method')} sel={pcfg.get('selection')} "
+                 f"n={pcfg.get('n_points')} takeoff_prior={pcfg.get('takeoff_prior')} "
+                 f"fail_closed={pcfg.get('fail_closed_routing')}")
     L.append("")
     L.append(_gates_line(result.get("calibration")))
     L.append("")

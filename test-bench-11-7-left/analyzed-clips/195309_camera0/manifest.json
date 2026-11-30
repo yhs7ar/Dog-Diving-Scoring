@@ -1,0 +1,44 @@
+{
+  "schema": "test_bench.manifest/1",
+  "clip_id": "195309_camera0",
+  "source": {
+    "original_path": "C:\\Users\\harri\\Documents\\GitHub\\Dog-Diving-Scoring\\test-bench-11-7-left\\data\\clips_left\\live_jump_19691231_195309_cam1_left.mp4",
+    "sha256": "eb08d4e2b9cfc98cbef881773fc67fefdf0d335dc2426f42607da44eb7efbc33",
+    "kind": "mp4",
+    "filename": "live_jump_19691231_195309_cam1_left.mp4"
+  },
+  "meta": {
+    "width": 960,
+    "height": 600,
+    "fps": 30.0,
+    "codec": "h264",
+    "n_frames": 150,
+    "vfr": false,
+    "declared_vs_decoded": [
+      150,
+      150
+    ],
+    "duration_s": 5.0,
+    "backend": "ffprobe",
+    "probe_warnings": []
+  },
+  "plane": {
+    "setup_id": "camera0_stereo_left_2026-11-29_01-24-34",
+    "present": true
+  },
+  "detections": {},
+  "trajectory": {},
+  "ground_truth": {
+    "path": "ground_truth.json",
+    "judge_present": false
+  },
+  "results": [],
+  "labels": {
+    "dog": "lucian",
+    "judge_score_in": 287,
+    "score_raw": "23'11\"",
+    "csv_line": 60,
+    "camera": "camera0",
+    "jump_time": "195309"
+  }
+}

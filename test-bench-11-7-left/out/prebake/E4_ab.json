@@ -1,0 +1,207 @@
+{
+ "control_e3": {
+  "n_cells": 348,
+  "n_scored": 288
+ },
+ "control_e3_raw_evidence": {
+  "n_cells": 348,
+  "n_scored": 288
+ },
+ "arms": {
+  "e4_r3w": {
+   "control": "e3_ctl",
+   "arm": "e4_r3w",
+   "n_cells": 348,
+   "n_scored": 288,
+   "stable_cells": 288,
+   "dead_cells": 0,
+   "new_cells": 0,
+   "dead_cell_list": [],
+   "new_cell_list": [],
+   "mean_control_stable": 15.950722,
+   "mean_arm_stable": 15.950722,
+   "paired_delta": 0.0,
+   "paired_sd": 0.0,
+   "paired_sem": 0.0,
+   "paired_ci95_analytic": [
+    0.0,
+    0.0
+   ],
+   "paired_bootstrap": {
+    "n_clips": 58,
+    "boot_mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_delta_lt0": 0.0
+   },
+   "lost_score_with_base_best_le_5": [],
+   "detections_changed_clips": 0,
+   "removals": {
+    "n_removed": 0,
+    "by_rule": {}
+   },
+   "harness_note": {
+    "mean_cf_unused": 15.950722,
+    "why": "prebake_ab.summarize carry-forward is the E0 defect; not read as a gate number"
+   }
+  },
+  "e4_r3": {
+   "control": "e3_ctl",
+   "arm": "e4_r3",
+   "n_cells": 348,
+   "n_scored": 288,
+   "stable_cells": 288,
+   "dead_cells": 0,
+   "new_cells": 0,
+   "dead_cell_list": [],
+   "new_cell_list": [],
+   "mean_control_stable": 15.950722,
+   "mean_arm_stable": 15.950722,
+   "paired_delta": 0.0,
+   "paired_sd": 0.0,
+   "paired_sem": 0.0,
+   "paired_ci95_analytic": [
+    0.0,
+    0.0
+   ],
+   "paired_bootstrap": {
+    "n_clips": 58,
+    "boot_mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_delta_lt0": 0.0
+   },
+   "lost_score_with_base_best_le_5": [],
+   "detections_changed_clips": 0,
+   "removals": {
+    "n_removed": 0,
+    "by_rule": {}
+   },
+   "harness_note": {
+    "mean_cf_unused": 15.950722,
+    "why": "prebake_ab.summarize carry-forward is the E0 defect; not read as a gate number"
+   }
+  },
+  "e4_ctl_raw": {
+   "control": "e3_ctl",
+   "arm": "e4_ctl_raw",
+   "n_cells": 348,
+   "n_scored": 288,
+   "stable_cells": 288,
+   "dead_cells": 0,
+   "new_cells": 0,
+   "dead_cell_list": [],
+   "new_cell_list": [],
+   "mean_control_stable": 15.950722,
+   "mean_arm_stable": 15.950722,
+   "paired_delta": 0.0,
+   "paired_sd": 0.0,
+   "paired_sem": 0.0,
+   "paired_ci95_analytic": [
+    0.0,
+    0.0
+   ],
+   "paired_bootstrap": {
+    "n_clips": 58,
+    "boot_mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_delta_lt0": 0.0
+   },
+   "lost_score_with_base_best_le_5": [],
+   "detections_changed_clips": 0,
+   "removals": {
+    "n_removed": 0,
+    "by_rule": {}
+   },
+   "harness_note": {
+    "mean_cf_unused": 15.950722,
+    "why": "prebake_ab.summarize carry-forward is the E0 defect; not read as a gate number"
+   }
+  },
+  "e4_r4": {
+   "control": "e4_ctl_raw",
+   "arm": "e4_r4",
+   "n_cells": 348,
+   "n_scored": 288,
+   "stable_cells": 288,
+   "dead_cells": 0,
+   "new_cells": 0,
+   "dead_cell_list": [],
+   "new_cell_list": [],
+   "mean_control_stable": 15.950722,
+   "mean_arm_stable": 15.950722,
+   "paired_delta": 0.0,
+   "paired_sd": 0.0,
+   "paired_sem": 0.0,
+   "paired_ci95_analytic": [
+    0.0,
+    0.0
+   ],
+   "paired_bootstrap": {
+    "n_clips": 58,
+    "boot_mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_delta_lt0": 0.0
+   },
+   "lost_score_with_base_best_le_5": [],
+   "detections_changed_clips": 0,
+   "removals": {
+    "n_removed": 0,
+    "by_rule": {}
+   },
+   "harness_note": {
+    "mean_cf_unused": 15.950722,
+    "why": "prebake_ab.summarize carry-forward is the E0 defect; not read as a gate number"
+   }
+  },
+  "e4_r4_vs_e3_ctl": {
+   "control": "e3_ctl",
+   "arm": "e4_r4",
+   "n_cells": 348,
+   "n_scored": 288,
+   "stable_cells": 288,
+   "dead_cells": 0,
+   "new_cells": 0,
+   "dead_cell_list": [],
+   "new_cell_list": [],
+   "mean_control_stable": 15.950722,
+   "mean_arm_stable": 15.950722,
+   "paired_delta": 0.0,
+   "paired_sd": 0.0,
+   "paired_sem": 0.0,
+   "paired_ci95_analytic": [
+    0.0,
+    0.0
+   ],
+   "paired_bootstrap": {
+    "n_clips": 58,
+    "boot_mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "p_delta_lt0": 0.0
+   },
+   "lost_score_with_base_best_le_5": [],
+   "detections_changed_clips": 0,
+   "removals": {
+    "n_removed": 0,
+    "by_rule": {}
+   },
+   "harness_note": {
+    "mean_cf_unused": 15.950722,
+    "why": "prebake_ab.summarize carry-forward is the E0 defect; not read as a gate number"
+   }
+  }
+ }
+}

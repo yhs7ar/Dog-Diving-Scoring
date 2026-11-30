@@ -107,13 +107,15 @@ def test_non_torch_flow_end_to_end(root, tmp_path):
         plane_dst.unlink(missing_ok=True)
 
 
-def test_compare_pane_builds_review_overlays(root):
+def test_compare_pane_builds_review_overlays(root, tmp_path, monkeypatch):
+    monkeypatch.setattr(app_gui, "DEFAULT_ROOT", tmp_path)
     app = app_gui.App(root)
     pane = app.compare
     # fake GT + one run with selected detections, a fitted curve and an entry point
     pane.gt = {"x_px": 500.0, "y_px": 300.0, "gt_in": 98.0, "judge_present": False}
     pane.plane_doc = None      # no plane -> grid overlay omitted
     pane.points = []
+    pane.method_group = pane.n_group = pane.sel_group = None
     run = {
         "method": "arc_2d", "n_points": 4, "selection": "last_n",
         "pixel_error_px": 3.2, "score_error_in": 1.1, "judge_error_in": None,
@@ -172,13 +174,19 @@ def test_run_suite_filters_expose_all_axes(root):
     app = app_gui.App(root)
     pane = app.run
     # methods: only implemented ones selectable; reserved slots listed but disabled
-    assert pane.method_group.selected() == ["arc_2d", "arc_2d_centerline"]
-    assert len(pane.method_group._items) == 4   # arc_2d + arc_2d_centerline + reserved arc_3d/pc_route
-    assert set(pane.n_group.selected()) == {4, 6, 8, 12, 20, "all"}
-    assert set(pane.sel_group.selected()) == {"last_n", "all", "ransac_inliers"}
+    assert pane.method_group.selected() == ["arc_2d", "arc_2d_centerline", "traj_centerline_1_1", "traj_1_2", "traj_time_2d"]
+    assert len(pane.method_group._items) == 7   # 5 implemented + reserved arc_3d/pc_route
+    assert {v for v, _ in pane.n_group._items} == {4, 6, 8, 12, 20, "all"}
+    assert set(pane.n_group.selected()) == {20}
+    assert "flight_run_drop" in set(pane.sel_group.selected())
+    assert set(pane.sel_group.selected()) == {"flight_run_drop", "last_n", "all", "ransac_inliers"}
     cfgs = suite_mod.grid_configs(pane.n_group.selected(), pane.sel_group.selected(),
                                   methods=pane.method_group.selected())
-    assert len(cfgs) == 6 * 3 * 2             # n_points x selections x methods
+    assert len(cfgs) == 1 * 4 * 5             # n_points x selections x methods
+    assert pane.takeoff_prior_var.get() is True
+    assert pane.triangulate_y_var.get() is False
+    assert pane.sv_flags_var.get() is False
+    assert pane.out_cal_var.get() == "off"
 
 
 def test_analyze_marquee_deselects_points_inside_rect(root):

@@ -15,7 +15,7 @@ contract is deliberately agnostic to (add a ``crossing`` config key + a new fit
 without touching the registry or the metrics).
 
 The three axes (ROADMAP §6.6) live in ``config``:
-  * ``selection``: ``all | last_n | top_kp_conf_n | flight_run_only | ransac_inliers``
+  * ``selection``: ``all | last_n | top_kp_conf_n | flight_run_only | flight_run_drop | ransac_inliers``
   * ``n_points``: an int cap, or ``"all"``
   * ``frame_size``: ``[width, height]`` in px (from the manifest ``meta``)
 """
@@ -32,7 +32,10 @@ from dog_diving.pool import intersection as _inter
 from . import contract
 
 METHOD = "arc_2d"
-SELECTIONS = ("all", "last_n", "top_kp_conf_n", "flight_run_only", "ransac_inliers")
+SELECTIONS = ("all", "last_n", "top_kp_conf_n", "flight_run_only",
+              "flight_run_drop", "ransac_inliers")
+DEFAULT_SELECTION = "flight_run_drop"
+DEFAULT_N_POINTS = 20
 #: Degree-2 fit needs >= 3 points.  Deliberately lower than the fork's 6-point
 #: gate because the bench's ``n_points`` axis sweeps down to 4.
 MIN_POINTS = 3
@@ -53,6 +56,37 @@ def _ransac_inliers(points: list[dict]) -> list[dict]:
     return [p for p, keep in zip(points, fit["inliers"]) if keep]
 
 
+#: Flight-run selectors are distinct ``selection`` values that differ only in WHICH
+#: temporal run of accepted points they feed the fit.  Image ``y`` grows DOWNWARD
+#: (the water is at larger ``y`` than the dock), so the jump — the one sustained
+#: monotonic move toward the water — is the run with the LARGEST ``y`` increase.
+_FLIGHT_RUN_SELECTIONS = ("flight_run_only", "flight_run_drop")
+
+
+def _run_dy(pts: list[dict], r: tuple[int, int]) -> float:
+    """Net image-y displacement of run ``r`` (``y_last - y_first``; + = downward)."""
+    return float(pts[r[1] - 1]["y"]) - float(pts[r[0]]["y"])
+
+
+def _flight_run(pts: list[dict], heuristic: str) -> tuple[int, int]:
+    """Pick a temporal run by ``heuristic``; ``(0, len(pts))`` (all points) when
+    the heuristic cannot decide, so a flight selector never drops a clip that the
+    plain ``all``/``last_n`` selection would score."""
+    runs = _trajectory.temporal_runs(pts)
+    if not runs:
+        return (0, len(pts))
+    if heuristic == "flight_run_only":
+        # longest run — the fork's rule ("most points").
+        return max(runs, key=lambda r: r[1] - r[0])
+    if heuristic == "flight_run_drop":
+        # largest sustained downward displacement, among runs fittable on their own
+        # (>= MIN_POINTS) so the selection always yields a fittable window; fall back
+        # to all points when no run is long enough (== last_n, never drops a clip).
+        cand = [r for r in runs if r[1] - r[0] >= MIN_POINTS]
+        return max(cand, key=lambda r: _run_dy(pts, r)) if cand else (0, len(pts))
+    raise ValueError(f"flight-run heuristic {heuristic!r} not recognised")
+
+
 def _select(points: list[dict], selection: str, n_points: Any) -> list[dict]:
     pts = list(points)
     if not pts:
@@ -65,9 +99,8 @@ def _select(points: list[dict], selection: str, n_points: Any) -> list[dict]:
         k = _cap(n_points, len(pts))
         sel = sorted(pts, key=lambda p: -float(p.get("kp_conf", 0.0)))[:k]
         sel.sort(key=lambda p: p["frame"])
-    elif selection == "flight_run_only":
-        runs = _trajectory.temporal_runs(pts)
-        i0, i1 = max(runs, key=lambda r: r[1] - r[0]) if runs else (0, len(pts))
+    elif selection in _FLIGHT_RUN_SELECTIONS:
+        i0, i1 = _flight_run(pts, selection)
         sel = pts[i0:i1]
     elif selection == "ransac_inliers":
         sel = _ransac_inliers(pts)
@@ -79,8 +112,8 @@ def _select(points: list[dict], selection: str, n_points: Any) -> list[dict]:
 
 
 def arc_2d(points: Sequence[dict], plane_doc: dict | None, config: dict[str, Any]) -> dict[str, Any]:
-    selection = config.get("selection", "all")
-    n_points = config.get("n_points", "all")
+    selection = config.get("selection", DEFAULT_SELECTION)
+    n_points = config.get("n_points", DEFAULT_N_POINTS)
     frame_size = config.get("frame_size")
     result = contract.new_result(METHOD, {
         "n_points": n_points, "selection": selection, "frame_size": frame_size})
@@ -103,8 +136,12 @@ def arc_2d(points: Sequence[dict], plane_doc: dict | None, config: dict[str, Any
         return result
 
     last_x = float(sel[-1]["x"])
-    curve, contact, coeffs = _trajectory.fit_parabolic_trajectory(
-        sel, w, h, min_points=MIN_POINTS, x_end=last_x)
+    # Which centerline algorithm draws/fits the arc: ``None`` -> the default (traj_centerline_1.1,
+    # the always-open-down fit).  A method that wants to pin an older one passes ``traj_version``.
+    traj_version = config.get("traj_version")
+    fit = _trajectory.fit_centerline(sel, w, h, min_points=MIN_POINTS, x_end=last_x,
+                                     version=traj_version)
+    curve, contact, coeffs = fit["curve"], fit["contact"], fit["coeffs"]
     if coeffs is None:
         result["status"] = "no_fit"
         result["warnings"].append("parabola fit rejected (insufficient x-span or fit failure)")
@@ -114,9 +151,15 @@ def arc_2d(points: Sequence[dict], plane_doc: dict | None, config: dict[str, Any
     entry_px = curve[-1] if curve else None
     xs = np.asarray([float(p["x"]) for p in sel])
     ys = np.asarray([float(p["y"]) for p in sel])
-    resid = coeffs["a"] * xs * xs + coeffs["b"] * xs + coeffs["c"] - ys
+    # Residuals against the RAW fit — the drawn parabola may be mirrored for display
+    # (traj_centerline_1.1 opens toward the bottom edge), and that must not change rms_px.
+    raw = fit["raw_coeffs"]
+    resid = raw["a"] * xs * xs + raw["b"] * xs + raw["c"] - ys
     result["fit"].update({
         "coeffs": coeffs,
+        "traj_version": fit["version"],
+        "parabola_flipped": bool(fit["flipped"]),
+        "parabola_linear": bool(fit["linear_fallback"]),
         "n_points_used": len(sel),
         "n_curve_points": len(curve),
         "curve": [[float(px), float(py)] for px, py in curve],

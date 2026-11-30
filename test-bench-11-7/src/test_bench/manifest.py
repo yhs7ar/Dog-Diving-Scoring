@@ -56,6 +56,70 @@ def clip_dir(analyzed_root: str | Path, clip_id: str) -> Path:
     return Path(analyzed_root) / clip_id
 
 
+def clip_roots() -> tuple[Path, ...]:
+    """Every directory on THIS machine that may hold a clip video, in priority order.
+
+    ``source.original_path`` names the *ingest* machine's absolute path and resolves
+    nowhere else (the bench is ingested on the Jetson, reviewed on Windows, and a
+    hand-copied clip set lands wherever the operator put it).  The fallback roots are
+    therefore DERIVED from the running machine — ``Path.home()`` plus the repo layout —
+    and filtered to those that actually exist.  Adding a machine means dropping the
+    clips on one of these paths, never adding a hostname check or a new literal.
+
+    Order: ``DD_CLIPS_DIR`` (env, ``os.pathsep``-separated — one or several
+    directories), the repo's ``end-to-end-app/data/clips`` (or that env value, as
+    ``config.SOURCE_CLIPS_DIR`` already resolves it), then the per-user clip libraries,
+    including every dataset folder one level under ``~/Videos/Dog-Diving-Videos``.
+    """
+    home = Path.home()
+    videos_root = home / "Videos" / "Dog-Diving-Videos"
+    raw = os.environ.get("DD_CLIPS_DIR", "").strip()
+    env_roots = [Path(p.strip()).expanduser() for p in raw.split(os.pathsep) if p.strip()]
+    candidates: list[Path] = [
+        *env_roots,                                                 # explicit beats implicit
+        Path(SOURCE_CLIPS_DIR),
+        videos_root,
+        videos_root / "Documents" / "Captstone-Repo" / "end-to-end-app" / "data" / "clips_11-7",
+        home / "Documents" / "Captstone-Repo" / "end-to-end-app" / "data" / "clips_11-7",
+        home / "Documents" / "Captstone-Repo" / "end-to-end-app" / "data" / "clips",
+        home / "Documents" / "GitHub" / "Dog-Diving-Scoring" / "end-to-end-app" / "data" / "clips",
+    ]
+    if videos_root.is_dir():
+        try:
+            candidates.extend(sorted(p for p in videos_root.iterdir() if p.is_dir()))
+        except OSError:
+            pass
+    seen: set[Path] = set()
+    roots: list[Path] = []
+    for cand in candidates:
+        if cand in seen or not cand.is_dir():
+            continue
+        seen.add(cand)
+        roots.append(cand)
+    return tuple(roots)
+
+
+#: The two feed-name conventions the rig writes for the same video: ``camera0``/
+#: ``camera1`` (what the 11-7 index and the manifests record) and ``right``/``left``
+#: (what the recorder names its files).  Verified byte-identical by sha256 on all 116
+#: 11-7 clips, so a clip is found under either spelling instead of being copied a
+#: second time or renamed on one machine only.
+_CAMERA_ALIASES = {"camera0": "right", "camera1": "left",
+                   "right": "camera0", "left": "camera1"}
+
+
+def clip_filename_aliases(filename: str) -> tuple[str, ...]:
+    """``filename`` first, then the same clip under the other feed naming (if any)."""
+    names = [filename]
+    for src, dst in _CAMERA_ALIASES.items():
+        for token in (f"_{src}_", f"_{src}"):
+            if token in filename:
+                alias = filename.replace(token, f"_{dst}_" if token.endswith("_") else f"_{dst}", 1)
+                if alias not in names:
+                    names.append(alias)
+    return tuple(names)
+
+
 def clip_video_path(manifest: dict[str, Any],
                     clip_dir: str | Path | None = None) -> Path | None:
     """Resolve a clip's video file on *this* machine — never a repo copy.
@@ -65,9 +129,9 @@ def clip_video_path(manifest: dict[str, Any],
     is ingested on the Jetson but reviewed on Windows).  Resolution order:
 
       1. ``original_path`` as recorded — still valid on the ingest machine;
-      2. ``source.filename`` under :data:`config.SOURCE_CLIPS_DIR` — the
-         machine-local clips root (default ``<repo>/end-to-end-app/data/clips``,
-         ``DD_CLIPS_DIR`` env overrides it);
+      2. ``source.filename`` under any of :func:`clip_roots` — every clip library this
+         machine actually has (repo clips root, per-user ``Videos/Dog-Diving-Videos``
+         sets, a ``DD_CLIPS_DIR`` override), searched in priority order;
       3. a pre-migration ``source.clip_file`` copy inside the clip directory.
 
     ``None`` = unreachable.
@@ -80,9 +144,11 @@ def clip_video_path(manifest: dict[str, Any],
             return p
     filename = source.get("filename")
     if filename:
-        p = Path(SOURCE_CLIPS_DIR) / filename
-        if p.is_file():
-            return p
+        for root in clip_roots():
+            for name in clip_filename_aliases(filename):
+                p = root / name
+                if p.is_file():
+                    return p
     clip_file = source.get("clip_file")
     if clip_dir is not None and clip_file:
         c = Path(clip_dir) / clip_file

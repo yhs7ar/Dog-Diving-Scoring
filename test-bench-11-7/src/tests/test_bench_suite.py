@@ -65,6 +65,15 @@ def test_mean_ignores_none():
 
 # --- suite -------------------------------------------------------------------
 
+def test_default_config():
+    assert suite.default_config() == {
+        "method": "traj_1_2",
+        "selection": "flight_run_drop",
+        "n_points": 20,
+    }
+    assert suite.default_config("arc_2d")["method"] == "arc_2d"
+
+
 def test_grid_configs():
     cfgs = suite.grid_configs([4, 8], ["last_n", "all"])
     assert len(cfgs) == 4
@@ -107,6 +116,10 @@ def test_run_suite_dispatch_and_average(seg01):
     assert res["averages"]["per_method"]["arc_2d"]["pixel_error_px"] == pytest.approx(run["pixel_error_px"])
     assert res["averages"]["overall"]["judge_error_in"] == pytest.approx(run["judge_error_in"])
     assert res["averages"]["overall"]["accuracy_pct"] == pytest.approx(run["accuracy_pct"])
+    assert res["M1"]["vs_gt"]["label"] == "M1"
+    assert res["M1"]["vs_judge"]["mean"] == pytest.approx(run["vs_judge_in"])
+    assert res["M2"]["vs_gt"]["label"] == "M2"
+    assert res["jump"]["vs_judge"]["label"] == "jump"
 
 
 def test_run_suite_judge_absent_average(seg01):
@@ -148,3 +161,106 @@ def test_provenance_nulls():
     prov = suite.clip_provenance(man, None, None)
     assert prov == {"model_sha": None, "plane_setup_id": None, "gt_updated": None,
                     "excluded_frames": []}
+
+
+def test_model_sha_provenance_from_tracks_and_real_clip(tmp_path, monkeypatch):
+    from test_bench import ingest, manifest
+
+    out_root = tmp_path / "out"
+    tdir = out_root / "live_jump_clipX"
+    tdir.mkdir(parents=True)
+    clip_sha = "ab" * 32
+    model_sha = "cd" * 32
+    (tdir / "tracks.json").write_text(json.dumps({
+        "version": 4,
+        "clip_id": "live_jump_clipX",
+        "entries": {
+            "e1": {
+                "key": {"clip_sha": clip_sha, "model_sha": model_sha},
+                "model_sha": model_sha,
+                "records": [{"frame": 5, "tailset": [200.0, 300.0, 0.9], "accepted": True}],
+            }
+        },
+    }), encoding="utf-8")
+
+    monkeypatch.setattr(ingest, "_tracks_roots", lambda: (out_root,))
+    ingest._TRACKS_CACHE.clear()
+    try:
+        man = manifest.new_manifest(
+            "clipX",
+            source={"sha256": clip_sha, "filename": "live_jump_clipX.mp4", "kind": "mp4"},
+            meta={"width": 960, "height": 600},
+        )
+        cdir = tmp_path / "analyzed-clips" / "clipX"
+        cdir.mkdir(parents=True)
+        ingest.populate_detections_provenance(man, cdir)
+        assert man["detections"]["model_sha"] == model_sha
+
+        plane = {"setup_id": "cam0_setup"}
+        gt = {"updated": "2026-11-26T00:00:00Z"}
+        prov = suite.clip_provenance(man, plane, gt)
+        assert prov["model_sha"] == model_sha
+        assert suite.is_stale(prov, man, plane, gt) is False
+    finally:
+        ingest._TRACKS_CACHE.clear()
+
+
+def test_real_clip_provenance_in_memory():
+    from test_bench import ingest, manifest
+
+    project_root = Path(__file__).resolve().parents[2]
+    cdir = project_root / "analyzed-clips" / "190321_camera0"
+    if not cdir.is_dir():
+        pytest.skip("analyzed-clips not present on this host")
+    man = manifest.read_manifest(cdir)
+    ingest.populate_detections_provenance(man, cdir)
+    assert man["detections"]["model_sha"] is not None
+    plane = manifest.clip_plane(man)
+    gt = json.loads((cdir / "ground_truth.json").read_text(encoding="utf-8"))
+    prov = suite.clip_provenance(man, plane, gt)
+    assert prov["model_sha"] == man["detections"]["model_sha"]
+    assert suite.is_stale(prov, man, plane, gt) is False
+
+
+def test_dual_vs_gt_and_vs_judge_reporting():
+    from test_bench.scoring import contract
+
+    def _ok(d_in: float) -> dict:
+        r = contract.new_result("traj_1_2", {"selection": "flight_run_drop", "n_points": 20})
+        r["status"] = "ok"
+        r["distance_in"] = d_in
+        r["distance_ft"] = d_in / 12.0
+        r["entry_px"] = [400.0, 300.0]
+        return r
+
+    def _fail() -> dict:
+        r = contract.new_result("traj_1_2", {"selection": "flight_run_drop", "n_points": 20})
+        r["status"] = "no_fit"
+        return r
+
+    rows = [
+        {"clip_id": "j1_camera0", "gt": {"gt_in": 200.0, "judge_in": 205.0, "judge_present": True},
+         "runs": [{"method": "traj_1_2", **metrics.compute_errors(_ok(202.0), {"gt_in": 200.0, "judge_in": 205.0, "judge_present": True}), "score": _ok(202.0)}]},
+        {"clip_id": "j1_camera1", "gt": {"gt_in": 204.0, "judge_in": 205.0, "judge_present": True},
+         "runs": [{"method": "traj_1_2", **metrics.compute_errors(_ok(220.0), {"gt_in": 204.0, "judge_in": 205.0, "judge_present": True}), "score": _ok(220.0)}]},
+        {"clip_id": "j2_camera0", "gt": {"gt_in": 180.0, "judge_in": 181.0, "judge_present": True},
+         "runs": [{"method": "traj_1_2", **metrics.compute_errors(_ok(185.0), {"gt_in": 180.0, "judge_in": 181.0, "judge_present": True}), "score": _ok(185.0)}]},
+        {"clip_id": "j3_camera0", "gt": {"gt_in": 150.0, "judge_in": 150.0, "judge_present": True},
+         "runs": [{"method": "traj_1_2", **metrics.compute_errors(_fail(), {"gt_in": 150.0, "judge_in": 150.0, "judge_present": True}), "score": _fail()}]},
+    ]
+    summ = suite.summarize_suite(rows)
+    assert summ["M1"]["vs_gt"]["label"] == "M1"
+    assert summ["M1"]["vs_gt"]["mean"] == pytest.approx((2.0 + 16.0 + 5.0) / 3.0)
+    assert summ["M1"]["vs_gt"]["median"] == pytest.approx(5.0)
+    assert summ["M1"]["vs_gt"]["<= 3 in"] == 1
+    assert summ["M1"]["vs_gt"]["<= 6 in"] == 2
+    assert summ["M1"]["vs_judge"]["mean"] == pytest.approx((3.0 + 15.0 + 4.0) / 3.0)
+    assert summ["M1"]["vs_judge"]["le_3_in"] == 1
+    assert summ["M1"]["vs_judge"]["le_6_in"] == 2
+    assert summ["M2"]["vs_gt"]["label"] == "M2"
+    assert summ["M2"]["vs_judge"]["label"] == "M2"
+    assert summ["jump"]["label"] == "jump"
+    assert summ["jump"]["vs_gt"]["mean"] == pytest.approx((2.0 + 5.0) / 2.0)
+    assert summ["jump"]["vs_judge"]["mean"] == pytest.approx((3.0 + 4.0) / 2.0)
+    assert summ["jump"]["vs_gt"]["<= 3 in"] == 1
+    assert summ["jump"]["vs_gt"]["<= 6 in"] == 2

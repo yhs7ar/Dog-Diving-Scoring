@@ -1,0 +1,17 @@
+{
+  "config_id": "pipeline_v1",
+  "schema": "dog_diving.pipeline_config/1",
+  "version": "v1",
+  "description": "Legacy v1 plane-distance scoring pipeline (final accepted tailset mapped through plane homography).",
+  "method": "plane_distance",
+  "selection": "last_n",
+  "n_points": 20,
+  "takeoff_prior": false,
+  "fail_closed_routing": false,
+  "two_view": "camera0_only",
+  "triangulate_y": false,
+  "output_calibration": "off",
+  "single_view_flags": false,
+  "min_jumps": 15,
+  "calibration_target": "judge_in"
+}

@@ -55,7 +55,15 @@ def _fixtures():
 def test_trajectory_reproduces_parent():
     records, parent_traj, _, _, clip_id = _fixtures()
     traj = A.build_trajectory(records, clip_id=clip_id, frame_size=(960, 600))
-    assert traj.as_dict() == parent_traj
+    built = traj.as_dict()
+    # The only licence to differ from the parent's file: the centerline algorithm now stamps which
+    # version drew the parabola (traj_centerline_1.1, operator order 2026-11-23).  Every number,
+    # point, curve and note must still match the parent exactly.
+    stamp = {k: built.pop(k) for k in ("traj_version", "parabola_flipped", "parabola_linear")}
+    assert built == parent_traj
+    assert stamp["traj_version"] == "traj_centerline_1.1"
+    # this clip always opened downward, so 1.1 must not have touched its arc
+    assert stamp["parabola_flipped"] is False and stamp["parabola_linear"] is False
 
 
 @needs_parent

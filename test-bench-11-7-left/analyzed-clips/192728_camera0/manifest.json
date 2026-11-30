@@ -1,0 +1,44 @@
+{
+  "schema": "test_bench.manifest/1",
+  "clip_id": "192728_camera0",
+  "source": {
+    "original_path": "C:\\Users\\harri\\Documents\\GitHub\\Dog-Diving-Scoring\\test-bench-11-7-left\\data\\clips_left\\live_jump_19691231_192728_cam1_left.mp4",
+    "sha256": "a7f0ab232bfa3809895daa26cb22d21e991d3fcb60872a5fa9da82720dc1ee6c",
+    "kind": "mp4",
+    "filename": "live_jump_19691231_192728_cam1_left.mp4"
+  },
+  "meta": {
+    "width": 960,
+    "height": 600,
+    "fps": 30.0,
+    "codec": "h264",
+    "n_frames": 150,
+    "vfr": false,
+    "declared_vs_decoded": [
+      150,
+      150
+    ],
+    "duration_s": 5.0,
+    "backend": "ffprobe",
+    "probe_warnings": []
+  },
+  "plane": {
+    "setup_id": "camera0_stereo_left_2026-11-29_01-24-34",
+    "present": true
+  },
+  "detections": {},
+  "trajectory": {},
+  "ground_truth": {
+    "path": "ground_truth.json",
+    "judge_present": false
+  },
+  "results": [],
+  "labels": {
+    "dog": "lida ford",
+    "judge_score_in": 268,
+    "score_raw": "22'4\"",
+    "csv_line": 36,
+    "camera": "camera0",
+    "jump_time": "192728"
+  }
+}

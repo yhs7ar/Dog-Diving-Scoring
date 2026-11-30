@@ -127,7 +127,7 @@ from .config import (
 #: 4 = the 2026-10-22 rename (``dockdogs`` -> ``dog_diving``), which moved the package, the saved
 #: documents' schema ids and the report's name.  Warm ``tracks.json`` files from before it are
 #: *ignored* rather than trusted, so no artifact mixes two names.
-CACHE_VERSION = 4
+CACHE_VERSION = 5
 
 
 # --- configuration ----------------------------------------------------------
@@ -145,7 +145,7 @@ class DetectConfig:
     kp_conf: float = DEFAULT_KP_CONF
     tracker: str = DEFAULT_TRACKER
     device: str = DEFAULT_DEVICE
-    max_det: int = 1
+    max_det: int = 2
     clahe: bool = True
     clahe_clip: float = DEFAULT_CLAHE_CLIP
     clahe_grid: tuple[int, int] = DEFAULT_CLAHE_GRID

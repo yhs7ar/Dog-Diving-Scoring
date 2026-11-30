@@ -49,6 +49,7 @@ def _now_compact() -> str:
 def _load_prepared(root: Path, clip_id: str) -> dict:
     cdir = man_mod.clip_dir(root, clip_id)
     man = man_mod.read_manifest(cdir)
+    ingest_mod.populate_detections_provenance(man, cdir)
     records = man_mod.read_json(cdir / "detections.json")
     points = traj_mod.assemble(records)
     plane = man_mod.clip_plane(man)
@@ -170,10 +171,27 @@ def cmd_run_suite(args) -> int:
     for cid in ids:
         cdir = root / cid
         man = man_mod.read_manifest(cdir)
+        ingest_mod.populate_detections_provenance(man, cdir)
         plane = man_mod.clip_plane(man)
         gt = man_mod.read_json(cdir / "ground_truth.json") if (cdir / "ground_truth.json").is_file() else None
         prov[cid] = suite_mod.clip_provenance(man, plane, gt)
-    res = suite_mod.run_suite(clips, cfg["methods"])
+    methods = [dict(m) for m in cfg["methods"]]
+    if getattr(args, "takeoff_prior", None) is not None:
+        for m in methods:
+            m["takeoff_prior"] = args.takeoff_prior
+    tri_y = cfg.get("triangulate_y", False) if getattr(args, "triangulate_y", None) is None else args.triangulate_y
+    out_cal = cfg.get("output_calibration", "off") if getattr(args, "output_calibration", None) is None else args.output_calibration
+    sv_flags = cfg.get("single_view_flags", False) if getattr(args, "single_view_flags", None) is None else args.single_view_flags
+    records_by_clip = None
+    if sv_flags:
+        records_by_clip = {cid: man_mod.read_json(root / cid / "detections.json") for cid in ids}
+    res = suite_mod.run_suite(
+        clips, methods,
+        triangulate_y=bool(tri_y),
+        output_calibration=str(out_cal),
+        single_view_flags=bool(sv_flags),
+        records_by_clip=records_by_clip,
+    )
     run_id = _now_compact()
     out = root / "results" / f"{run_id}.json"
     man_mod.write_json(out, {"run_id": run_id, "config": cfg, "provenance": prov, **res})
@@ -242,6 +260,14 @@ def build_parser() -> argparse.ArgumentParser:
     pr = sub.add_parser("run-suite", help="run a method grid over prepared clips")
     pr.add_argument("--config", required=True)
     pr.add_argument("--root", type=Path, default=DEFAULT_ROOT)
+    pr.add_argument("--takeoff-prior", dest="takeoff_prior", action=argparse.BooleanOptionalAction, default=None,
+                    help="override M1 ballistic takeoff angle prior")
+    pr.add_argument("--triangulate-y", dest="triangulate_y", action=argparse.BooleanOptionalAction, default=None,
+                    help="override I1 two-view landing-Y triangulation")
+    pr.add_argument("--output-calibration", choices=("off", "scale", "offset", "affine"), default=None,
+                    help="override I10 per-camera gt_in output calibration")
+    pr.add_argument("--single-view-flags", dest="single_view_flags", action=argparse.BooleanOptionalAction, default=None,
+                    help="override I15b single-view review flagging")
     pr.set_defaults(func=cmd_run_suite)
     return p
 

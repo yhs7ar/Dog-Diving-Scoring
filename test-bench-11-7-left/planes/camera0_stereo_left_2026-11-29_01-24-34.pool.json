@@ -1,0 +1,669 @@
+{
+  "schema": "dog_diving_pool_calibration/v1",
+  "setup_id": "camera0_stereo_left_2026-11-29_01-24-34",
+  "created": "2026-11-29T06:24:34+00:00",
+  "image_size": [
+    960,
+    600
+  ],
+  "model_sha": "",
+  "notes": "water-surface plane (app_gui)",
+  "route": "A_correspondences",
+  "route_label": "A \u2014 direct correspondences with known (X, Y)",
+  "world_frame": {
+    "origin": "0 ft mark on the dock edge",
+    "x_axis": "+X = jump direction, feet from the dock edge",
+    "y_axis": "+Y = across the pool, feet",
+    "z_axis": "+Z = up; the marks' plane is Z = 0",
+    "pixel_space": "undistorted",
+    "units": "feet"
+  },
+  "lens": {
+    "K": [
+      [
+        960.0,
+        0.0,
+        479.5
+      ],
+      [
+        0.0,
+        960.0,
+        299.5
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "dist": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "dist_model": "opencv_radtan5",
+    "dist_names": [
+      "k1",
+      "k2",
+      "p1",
+      "p2",
+      "k3"
+    ],
+    "image_size": [
+      960,
+      600
+    ],
+    "source": "assumed",
+    "rms_px": null,
+    "focal_ratio": 1.0,
+    "notes": [],
+    "roundtrip_px": 0.0
+  },
+  "marks": [
+    {
+      "ft": 9.0,
+      "inch": 0.0,
+      "label": "9'",
+      "x_px": 539.5170815523733,
+      "y_px": 323.4724766273422,
+      "x_px_raw": 539.5170815523733,
+      "y_px_raw": 323.4724766273422
+    },
+    {
+      "ft": 13.0,
+      "inch": 0.0,
+      "label": "13'",
+      "x_px": 481.9221189230634,
+      "y_px": 324.0622826091742,
+      "x_px_raw": 481.9221189230634,
+      "y_px_raw": 324.0622826091742
+    }
+  ],
+  "vp_transverse": null,
+  "vp_along": null,
+  "edge_line": null,
+  "marks_on_edge": "far",
+  "width_prior_ft": 21.0,
+  "homography": [
+    [
+      -12.307493562081289,
+      -19.753191803853014,
+      679.1048688835244
+    ],
+    [
+      2.0787739940219905,
+      -11.297890185140133,
+      322.0430163377593
+    ],
+    [
+      0.005935420203212836,
+      -0.038528655815897414,
+      1.0
+    ]
+  ],
+  "homography_info": {
+    "route": "A_correspondences",
+    "robust": true,
+    "iterations": 1,
+    "residual": {
+      "n": 4,
+      "rms_ft": 4.952695806039982e-14,
+      "max_ft": 6.991541160185709e-14,
+      "rms_px": 2.939964483854453e-13,
+      "max_px": 4.823324033076557e-13,
+      "per_point_ft": [
+        6.788202381574163e-14,
+        6.991541160185709e-14,
+        1.0048591735576161e-14,
+        1.464821375527116e-14
+      ],
+      "per_point_px": [
+        1.2710574864626038e-13,
+        2.0495186137532011e-13,
+        2.3437142008433856e-13,
+        4.823324033076557e-13
+      ]
+    },
+    "weights": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "inliers": 4,
+    "n_points": 4
+  },
+  "pose": {
+    "R": [
+      [
+        -0.9909312848597877,
+        -0.1325508284329522,
+        -0.02203330587697464
+      ],
+      [
+        0.021074002330295487,
+        0.00863595255875926,
+        -0.9997406197355319
+      ],
+      [
+        0.13270672594828412,
+        -0.9911385867804462,
+        -0.005764259097761115
+      ]
+    ],
+    "t": [
+      7.503576753616396,
+      0.847440517330824,
+      36.08846679824811
+    ],
+    "z_sign": 1.0,
+    "z_sign_detail": {
+      "rule": "not resolved: no rim pair was clicked"
+    },
+    "orthonormality": 1.1597001449483932,
+    "camera_centre_ft": [
+      2.62848771677925,
+      36.755958840286745,
+      1.220572582835156
+    ],
+    "camera_height_ft": 1.220572582835156
+  },
+  "wall": null,
+  "water": {
+    "z_ft": -0.0,
+    "offset_ft": -0.0,
+    "offset_in": -0.0,
+    "below_marked_plane_in": 0.0,
+    "method": "known_freeboard",
+    "sigma_ft": null,
+    "sigma_in": null,
+    "residual_px": null,
+    "residual_ft": null,
+    "wall": null,
+    "rim_top_z_ft": null,
+    "anchors": [],
+    "notes": [
+      "water level from a stated freeboard of 0 in (plane_is_the_water_surface specification); its error is the venue's tolerance, not this pipeline's"
+    ]
+  },
+  "pool": {
+    "width_ft": 21.0,
+    "marks_on_edge": "far",
+    "y_min_ft": 21.0,
+    "along_ft": 13.0,
+    "along_source": "the marks' own span"
+  },
+  "extent": {
+    "x_min": 0.0,
+    "x_max": 35.0,
+    "y_min": 0.0,
+    "y_max": 21.0
+  },
+  "width_observation": {},
+  "anchors": [
+    "metric anchor: points with known real-world (X, Y) in feet",
+    "the up-axis sign could not be resolved from a rim pair, so +Z is the decomposition's default. If the water comes out ABOVE the marked plane on a venue where it should be below, this is the reason \u2014 click a rim/coping pair and rebuild."
+  ],
+  "gates": {
+    "W1": {
+      "pass": true,
+      "warn": false,
+      "detail": "lens undistort/distort round-trip max 0 px (block > 0.05)"
+    },
+    "W2": {
+      "pass": true,
+      "warn": false,
+      "detail": "homography residual RMS 0.00 in (warn > 3 in, block > 12 in)"
+    },
+    "W3": {
+      "pass": false,
+      "warn": false,
+      "detail": "pose orthonormality residual 1.1597 (block > 0.05)"
+    },
+    "W4": {
+      "pass": true,
+      "warn": false,
+      "detail": "homography route vs ray/plane route: max disagreement 3.06e-12 in over 15 probe point(s)"
+    },
+    "W5": {
+      "pass": true,
+      "warn": false,
+      "detail": "water level -0.0 in from the marked plane; no rim pair (method known_freeboard)"
+    },
+    "W6": {
+      "pass": true,
+      "warn": false,
+      "detail": "no observed pool width to compare with the prior (visual check only)"
+    },
+    "W7": {
+      "pass": true,
+      "warn": false,
+      "detail": "px/ft along 17.5, across 1.1, anisotropy 16.0x, cond 2.17e+05"
+    }
+  },
+  "plane": {
+    "schema": "dog_diving_pool_plane/v1",
+    "frame_shape": [
+      600,
+      960
+    ],
+    "corners": {
+      "00": [
+        539.5170815523733,
+        323.4724766273422
+      ],
+      "10": [
+        481.9221189230634,
+        324.0622826091742
+      ],
+      "11": [
+        389.05817415560574,
+        417.11531217376586
+      ],
+      "01": [
+        628.365577720058,
+        423.61474759857043
+      ]
+    },
+    "length_ft": 4.0,
+    "width_ft": 21.0,
+    "dock_offset_ft": 9.0,
+    "metric_length_ft": 35.0,
+    "length_note": "length_ft is the +x ANCHOR \u2014 where the operator's far edge sits, used to line the grid up against visible pool detail. dock_offset_ft is the near-edge anchor: the X of the quad's DOCK-SIDE edge, 0 when that edge is the dock lip. Quad world X runs dock_offset_ft -> dock_offset_ft + length_ft; the metric axis always runs 0 -> metric_length_ft.",
+    "pad": [
+      336.0,
+      336.0
+    ],
+    "kind": "water_surface",
+    "mapping": "homography",
+    "freeboard_in_spec": 19.5,
+    "freeboard_note": "Dog Diving' 19.5 in recorded as a specification for the record. NOT used by the mapping: the aligned plane IS the water surface, so the water offset is zero by construction",
+    "waterline_seed": {
+      "upstream": "quintinlevy/Waterline-Detection@e0c412607ea92d557da127b1ac72f791f23efb96",
+      "file_sha256": "d990b7e56bc68a389aba16775a8a4cfe03ec12578a867ee99ea970df0e2423bd",
+      "placement": "auto+edited",
+      "seed": {
+        "level": "L4",
+        "refused": false,
+        "reason": "",
+        "notes": [
+          "the opposite short edge is the VERTICAL x = 792 bridging the far and near waterlines (the far end of the visible water, 635 px from the dock corner)",
+          "the quad's near edge sits 30 px BELOW the detected near waterline: that line is the top of the pool wall, and the water meets the wall below it",
+          "px/ft along X is 1.41x the along-Y scale, inherited from the current quad",
+          "L4: the quad's four edges ARE the four detected waterlines \u2014 far/near long, dock side left (observed), opposite side right (declined)",
+          "the P-gates are advisory at L4: P1 ok (quad area 90489 px\u00b2, 35 x 20 ft); P2 ok (px/ft along 21.7, across 2.3, cond 5.11e+04); P3 ok (corner round-trip worst 2.71e-14 ft (block > 0.01 ft)); P4 "
+        ],
+        "anchor_ft": 35.0,
+        "width_ft": 20.0,
+        "dock_side": "left",
+        "px_per_ft_x": NaN,
+        "px_per_ft_y": NaN,
+        "px_per_ft_ratio": 1.407,
+        "corners": {
+          "00": [
+            157.21,
+            322.0
+          ],
+          "10": [
+            792.0,
+            322.0
+          ],
+          "11": [
+            792.0,
+            430.8
+          ],
+          "01": [
+            -286.46,
+            422.26
+          ]
+        },
+        "gates": {
+          "S1": {
+            "pass": true,
+            "warn": false,
+            "detail": "far rms 5.7 inl 0.76 stab 1.9; near rms 1.1 inl 0.99 stab 0.3; dock rms 3.0 inl 0.67"
+          },
+          "S2": {
+            "pass": true,
+            "warn": false,
+            "detail": "water covers 12.7% of the ROI; 1 region(s) kept of 11 above 50 px; the largest is 82% of that area"
+          },
+          "S3": {
+            "pass": true,
+            "warn": false,
+            "detail": "not used at L4 \u2014 four lines determine the quad; no vanishing point or px/ft is involved"
+          },
+          "S4": {
+            "pass": false,
+            "warn": true,
+            "detail": "P1 ok (quad area 90489 px\u00b2, 35 x 20 ft); P2 ok (px/ft along 21.7, across 2.3, cond 5.11e+04); P3 ok (corner round-trip worst 2.71e-14 ft (block > 0.01 ft)); P4 FAIL (1 ft subtends 21.5 px at the dock edge and 24.3 px at the far end (ratio 1.13x) \u2014 a reversed plane scores > 1.05)",
+            "sub": {
+              "P1": true,
+              "P2": true,
+              "P3": true,
+              "P4": false
+            }
+          },
+          "S5": {
+            "pass": true,
+            "warn": true,
+            "detail": "not applied at L4 \u2014 the quad is the visible water, not a fit to the frame-filling default"
+          },
+          "S6": {
+            "pass": true,
+            "warn": false,
+            "detail": "X=0 is a measured intersection (dock waterline detected)"
+          }
+        },
+        "geometry": {
+          "route": "four_lines",
+          "dock": "left",
+          "opposite": "right",
+          "corner_source": "line intersections",
+          "corners": {
+            "00": [
+              157.2,
+              322.0
+            ],
+            "01": [
+              -286.5,
+              422.3
+            ],
+            "10": [
+              792.0,
+              322.0
+            ],
+            "11": [
+              792.0,
+              430.8
+            ]
+          }
+        }
+      },
+      "detection": {
+        "method": "detrended",
+        "short_method": "M1",
+        "fisher": 7.879,
+        "fisher_by_method": {
+          "variance": 8.131,
+          "std": 7.432,
+          "detrended": 7.879,
+          "diff": 8.041
+        },
+        "threshold": 75.0,
+        "window": [
+          0,
+          90
+        ],
+        "window_reason": "pinned by the operator",
+        "scale": 0.5,
+        "frame_size": [
+          960,
+          600
+        ],
+        "water_fraction": 0.127,
+        "n_components": 11,
+        "components_kept": 1,
+        "dominant_share": 0.824,
+        "dock_side": "left",
+        "dock_side_evidence": "left score 2, right score 0",
+        "level": "L3",
+        "edges": {
+          "far": {
+            "found": true,
+            "status": "observed",
+            "n": 295,
+            "rms_px": 5.72,
+            "p95_px": 16.6,
+            "inlier_fraction": 0.756,
+            "stability_px": 1.91,
+            "angle_deg": 0.0,
+            "slope": 0.0,
+            "intercept": 322.0,
+            "endpoints": [
+              [
+                204.0,
+                322.0
+              ],
+              [
+                792.0,
+                322.0
+              ]
+            ],
+            "rms_center_px": 1.72,
+            "rms_ends_px": 8.8
+          },
+          "near": {
+            "found": true,
+            "status": "observed",
+            "n": 187,
+            "rms_px": 1.12,
+            "p95_px": 2.11,
+            "inlier_fraction": 0.989,
+            "stability_px": 0.3,
+            "angle_deg": 0.45,
+            "slope": 0.007915,
+            "intercept": 394.529,
+            "endpoints": [
+              [
+                418.05,
+                397.84
+              ],
+              [
+                789.98,
+                400.78
+              ]
+            ],
+            "rms_center_px": 0.98,
+            "rms_ends_px": 1.29
+          },
+          "dock": {
+            "found": true,
+            "status": "observed",
+            "n": 3,
+            "rms_px": 2.97,
+            "p95_px": 4.64,
+            "inlier_fraction": 0.667,
+            "stability_px": null,
+            "angle_deg": 167.27,
+            "slope": -4.42517,
+            "intercept": 1582.12,
+            "endpoints": [
+              [
+                143.24,
+                325.16
+              ],
+              [
+                65.06,
+                342.83
+              ]
+            ],
+            "rms_center_px": 5.03,
+            "rms_ends_px": 0.79
+          },
+          "left": {
+            "found": true,
+            "status": "observed",
+            "n": 3,
+            "rms_px": 2.97,
+            "p95_px": 4.64,
+            "inlier_fraction": 0.667,
+            "stability_px": null,
+            "angle_deg": 167.27,
+            "slope": -4.42517,
+            "intercept": 1582.12,
+            "endpoints": [
+              [
+                143.24,
+                325.16
+              ],
+              [
+                65.06,
+                342.83
+              ]
+            ],
+            "rms_center_px": 5.03,
+            "rms_ends_px": 0.79
+          },
+          "right": {
+            "found": false,
+            "status": "declined",
+            "reason": "8 crossings but RMS 12.3 px > 6.0"
+          }
+        },
+        "short_ends": {
+          "left": {
+            "found": true,
+            "status": "observed",
+            "n": 3,
+            "rms_px": 2.97,
+            "p95_px": 4.64,
+            "inlier_fraction": 0.667,
+            "stability_px": null,
+            "angle_deg": 167.27,
+            "slope": -4.42517,
+            "intercept": 1582.12,
+            "endpoints": [
+              [
+                143.24,
+                325.16
+              ],
+              [
+                65.06,
+                342.83
+              ]
+            ],
+            "rms_center_px": 5.03,
+            "rms_ends_px": 0.79
+          },
+          "right": {
+            "found": false,
+            "status": "declined",
+            "reason": "8 crossings but RMS 12.3 px > 6.0"
+          }
+        },
+        "elapsed_s": 2.0,
+        "warnings": [
+          "11 separate high-noise regions; only the largest is kept (areas [17439, 1788, 434, 359, 355])"
+        ],
+        "params": {
+          "pre_blur": 3,
+          "post_blur": 5,
+          "diff_lag": 1,
+          "open_size": 5,
+          "close_size": 15,
+          "threshold_mode": "otsu",
+          "threshold_value": null,
+          "roi": "frame",
+          "short_edge_method": "M1",
+          "scale": 0.5,
+          "step": 1
+        }
+      }
+    }
+  },
+  "plane_gates": {
+    "P1": {
+      "pass": true,
+      "warn": false,
+      "detail": "quad area 14346 px\u00b2, 4 x 21 ft"
+    },
+    "P2": {
+      "pass": true,
+      "warn": false,
+      "detail": "px/ft along 17.5, across 1.1, cond 2.17e+05"
+    },
+    "P3": {
+      "pass": true,
+      "warn": false,
+      "detail": "corner round-trip worst 6.33e-14 ft (block > 0.01 ft)"
+    },
+    "P4": {
+      "pass": true,
+      "warn": false,
+      "detail": "1 ft subtends 28.3 px at the dock edge and 26.2 px at the far end (ratio 0.93x) \u2014 a reversed plane scores > 1.05"
+    }
+  },
+  "mapping": {
+    "y_probe_ft": 10.5,
+    "probe": [
+      {
+        "X_ft": 0.0,
+        "pixel": [
+          792.1690433417658,
+          341.616377678664
+        ],
+        "px_per_ft_along": 28.283777866945872,
+        "roundtrip_error_ft": 2.1000660456229352e-14
+      },
+      {
+        "X_ft": 5.0,
+        "pixel": [
+          656.1217196211021,
+          342.0253930340976
+        ],
+        "px_per_ft_along": 25.674076810437057,
+        "roundtrip_error_ft": 1.2080532582046505e-14
+      },
+      {
+        "X_ft": 10.0,
+        "pixel": [
+          532.4063131970756,
+          342.39733347031694
+        ],
+        "px_per_ft_along": 23.409583554108817,
+        "roundtrip_error_ft": 2.1683198553528097e-14
+      },
+      {
+        "X_ft": 15.0,
+        "pixel": [
+          419.41879473770877,
+          342.73702137272
+        ],
+        "px_per_ft_along": 21.431992756116298,
+        "roundtrip_error_ft": 3.747228857827343e-14
+      },
+      {
+        "X_ft": 20.0,
+        "pixel": [
+          315.82175923027114,
+          343.0484775420964
+        ],
+        "px_per_ft_along": 19.69480847886048,
+        "roundtrip_error_ft": 2.416106516409301e-14
+      },
+      {
+        "X_ft": 25.0,
+        "pixel": [
+          220.49123783533048,
+          343.33508110051764
+        ],
+        "px_per_ft_along": 18.160585956825805,
+        "roundtrip_error_ft": 2.5121479338940402e-14
+      },
+      {
+        "X_ft": 30.0,
+        "pixel": [
+          132.47575366631295,
+          343.59969258684845
+        ],
+        "px_per_ft_along": 16.798896711967306,
+        "roundtrip_error_ft": 4.3980529096429945e-14
+      },
+      {
+        "X_ft": 35.0,
+        "pixel": [
+          50.96445468070387,
+          343.84474976265085
+        ],
+        "px_per_ft_along": 15.584808069174304,
+        "roundtrip_error_ft": 2.1316282072803006e-14
+      }
+    ],
+    "px_per_ft_along_at_0": 28.283777866945872,
+    "px_per_ft_along_at_far": 15.584808069174304,
+    "note": "X is the distance from the dock edge by construction: the plane's X = 0 edge is the dock lip. No height is used \u2014 the plane IS the water surface."
+  }
+}

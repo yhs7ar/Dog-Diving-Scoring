@@ -1,0 +1,44 @@
+{
+  "schema": "test_bench.manifest/1",
+  "clip_id": "193908_camera0",
+  "source": {
+    "original_path": "C:\\Users\\harri\\Documents\\GitHub\\Dog-Diving-Scoring\\test-bench-11-7-left\\data\\clips_left\\live_jump_19691231_193908_cam1_left.mp4",
+    "sha256": "8de1494432eacada3e113daf048c5bf98cde0bafb49a803eb292d9a52823a847",
+    "kind": "mp4",
+    "filename": "live_jump_19691231_193908_cam1_left.mp4"
+  },
+  "meta": {
+    "width": 960,
+    "height": 600,
+    "fps": 30.0,
+    "codec": "h264",
+    "n_frames": 150,
+    "vfr": false,
+    "declared_vs_decoded": [
+      150,
+      150
+    ],
+    "duration_s": 5.0,
+    "backend": "ffprobe",
+    "probe_warnings": []
+  },
+  "plane": {
+    "setup_id": "camera0_stereo_left_2026-11-29_01-24-34",
+    "present": true
+  },
+  "detections": {},
+  "trajectory": {},
+  "ground_truth": {
+    "path": "ground_truth.json",
+    "judge_present": false
+  },
+  "results": [],
+  "labels": {
+    "dog": "sapper",
+    "judge_score_in": 247,
+    "score_raw": "20'7\"",
+    "csv_line": 45,
+    "camera": "camera0",
+    "jump_time": "193908"
+  }
+}

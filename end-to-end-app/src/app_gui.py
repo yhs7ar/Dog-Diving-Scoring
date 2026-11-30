@@ -3741,7 +3741,8 @@ class App:
         if not model_path.is_file():
             self.log(f"pose model not found: {model_path} — pick one before running")
             return
-        self.model_status.configure(text=model_path.name)
+        if hasattr(self, "model_status"):
+            self.model_status.configure(text=model_path.name)
         self.log(f"weights: {model_path.name}")
 
         def work() -> None:
@@ -5185,6 +5186,8 @@ class App:
             except (TypeError, ValueError):
                 pass
 
+        if not hasattr(self, "timing_text"):
+            return
         self.timing_text.configure(state="normal")
         self.timing_text.delete("1.0", "end")
         self.timing_text.insert("1.0", "".join(lines))

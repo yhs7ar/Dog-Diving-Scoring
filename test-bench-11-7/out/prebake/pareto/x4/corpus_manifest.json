@@ -1,0 +1,101 @@
+{
+ "n_clips": 28,
+ "flips": {
+  "190321_camera0": 1,
+  "190453_camera1": 1,
+  "190832_camera0": 16,
+  "190832_camera1": 2,
+  "191116_camera0": 4,
+  "191312_camera0": 7,
+  "191952_camera0": 6,
+  "192056_camera0": 13,
+  "192056_camera1": 3,
+  "192101_camera0": 27,
+  "192148_camera0": 14,
+  "192148_camera1": 2,
+  "192240_camera0": 5,
+  "192503_camera0": 20,
+  "192503_camera1": 2,
+  "192557_camera0": 12,
+  "192807_camera1": 2,
+  "192953_camera0": 14,
+  "193413_camera0": 1,
+  "194059_camera0": 2,
+  "194148_camera1": 1,
+  "194647_camera1": 3,
+  "194725_camera0": 3,
+  "194934_camera0": 3,
+  "195014_camera0": 3,
+  "195501_camera0": 1,
+  "195725_camera0": 3,
+  "200306_camera0": 4
+ },
+ "changed_in_a": {
+  "190321_camera0": 1,
+  "190453_camera1": 1,
+  "190832_camera0": 16,
+  "190832_camera1": 2,
+  "191116_camera0": 4,
+  "191312_camera0": 7,
+  "191952_camera0": 6,
+  "192056_camera0": 13,
+  "192056_camera1": 3,
+  "192101_camera0": 27,
+  "192148_camera0": 14,
+  "192148_camera1": 2,
+  "192240_camera0": 5,
+  "192503_camera0": 20,
+  "192503_camera1": 2,
+  "192557_camera0": 12,
+  "192807_camera1": 2,
+  "192953_camera0": 14,
+  "193413_camera0": 1,
+  "194059_camera0": 2,
+  "194148_camera1": 1,
+  "194647_camera1": 3,
+  "194725_camera0": 3,
+  "194934_camera0": 3,
+  "195014_camera0": 3,
+  "195501_camera0": 1,
+  "195725_camera0": 3,
+  "200306_camera0": 4
+ },
+ "total_rows_flipped": 175,
+ "files_copied": [
+  "detections.json",
+  "manifest.json",
+  "ground_truth.json"
+ ],
+ "methods": [
+  {
+   "method": "traj_1_2",
+   "n_points": 4,
+   "selection": "last_n"
+  },
+  {
+   "method": "traj_1_2",
+   "n_points": 6,
+   "selection": "last_n"
+  },
+  {
+   "method": "traj_1_2",
+   "n_points": 8,
+   "selection": "last_n"
+  },
+  {
+   "method": "traj_1_2",
+   "n_points": 12,
+   "selection": "last_n"
+  },
+  {
+   "method": "traj_1_2",
+   "n_points": 20,
+   "selection": "last_n"
+  },
+  {
+   "method": "traj_1_2",
+   "n_points": "all",
+   "selection": "last_n"
+  }
+ ]
+}

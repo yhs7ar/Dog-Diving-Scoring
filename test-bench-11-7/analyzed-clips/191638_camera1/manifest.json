@@ -25,11 +25,19 @@
     ]
   },
   "plane": {
-    "setup_id": "camera1_11-7",
-    "present": false
+    "setup_id": "camera1_2026-11-20_01-48-37.pool",
+    "present": true
   },
-  "detections": {},
-  "trajectory": {},
+  "detections": {
+    "path": "detections.json",
+    "model_sha": "bdb7688775ee39201d4a77ef0041c7c3e9eb9202f7a5df287a11c98e80ef82e4",
+    "n_detections": 8,
+    "n_accepted": 8
+  },
+  "trajectory": {
+    "path": "trajectory.json",
+    "n_points": 6
+  },
   "ground_truth": {
     "path": "ground_truth.json",
     "judge_present": true,
@@ -43,5 +51,14 @@
     "csv_line": 21,
     "camera": "camera1",
     "jump_time": "191638"
-  }
+  },
+  "excluded_frames": [
+    102,
+    109,
+    110,
+    112,
+    115,
+    126,
+    127
+  ]
 }

@@ -30,7 +30,7 @@
   },
   "detections": {},
   "trajectory": {
-    "n_points": 3
+    "n_points": 4
   },
   "ground_truth": {
     "path": "ground_truth.json",
@@ -47,7 +47,18 @@
     "jump_time": "191952"
   },
   "excluded_frames": [
+    72,
     73,
-    74
+    74,
+    75,
+    77,
+    79,
+    89,
+    93,
+    109,
+    110,
+    111,
+    120,
+    126
   ]
 }

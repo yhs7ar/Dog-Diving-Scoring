@@ -51,24 +51,16 @@ def _get_csv_path() -> Path:
     return Path("/home/dogdiving/Desktop/paw_scores_w_videos.csv")
 
 def _resolve_video_path(video_name: str, fallback_path: str) -> Path:
-    if Path.home().name == "harri" or Path("C:/Users/harri").exists():
-        base = Path(r"C:\Users\harri\Videos\Dog-Diving-Videos\Documents\Captstone-Repo\end-to-end-app\data\clips_11-7")
-        cand = base / video_name
-        if cand.is_file():
-            return cand
-    else:
-        base = Path("/home/dogdiving/Documents/Captstone-Repo/end-to-end-app/data/clips")
-        jetson_name = video_name
-        if "camera1" in jetson_name:
-            jetson_name = jetson_name.replace("camera1_", "").replace("_right.mp4", "_left.mp4")
-        elif "camera0" in jetson_name:
-            jetson_name = jetson_name.replace("camera0_", "")
-        cand = base / jetson_name
-        if cand.is_file():
-            return cand
-        for b in [base, Path("/home/dogdiving/Documents/Captstone-Repo/end-to-end-app/data/clips_11-7")]:
-            if (b / video_name).is_file():
-                return b / video_name
+    """Locate ``video_name`` through the bench's ONE clip resolver.
+
+    ``manifest.clip_video_path`` already searches every clip root this machine has and
+    knows both feed-naming conventions, so this delegates instead of keeping a second
+    host branch + filename rewrite.  ``fallback_path`` (the CSV's recorded absolute
+    path) and finally the bare name are the last resorts.
+    """
+    found = _manifest.clip_video_path({"source": {"filename": video_name}})
+    if found is not None:
+        return found
     fb = Path(fallback_path)
     if fb.is_file():
         return fb

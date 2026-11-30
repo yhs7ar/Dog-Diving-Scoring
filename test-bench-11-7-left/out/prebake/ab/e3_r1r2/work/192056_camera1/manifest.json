@@ -1,0 +1,67 @@
+{
+  "schema": "test_bench.manifest/1",
+  "clip_id": "192056_camera1",
+  "source": {
+    "original_path": "/home/dogdiving/Documents/Captstone-Repo/end-to-end-app/data/clips/live_jump_19691231_192056_camera1.mp4",
+    "sha256": "54340821c58fde516663184f3b11c1ad3e335045c184c21f5bffe800355cda1a",
+    "kind": "mp4",
+    "filename": "live_jump_19691231_192056_camera1.mp4"
+  },
+  "meta": {
+    "width": 960,
+    "height": 600,
+    "fps": 30.0,
+    "codec": "FMP4",
+    "n_frames": 150,
+    "vfr": false,
+    "declared_vs_decoded": [
+      150,
+      150
+    ],
+    "duration_s": 5.0,
+    "backend": "cv2",
+    "probe_warnings": [
+      "ffprobe unavailable \u2014 metadata from cv2 only (no VFR detection)"
+    ]
+  },
+  "plane": {
+    "setup_id": "camera1_11-7",
+    "present": false
+  },
+  "detections": {},
+  "trajectory": {
+    "n_points": 12
+  },
+  "ground_truth": {
+    "path": "ground_truth.json",
+    "judge_present": true,
+    "gt_in": 121.7810624621107
+  },
+  "results": [],
+  "labels": {
+    "dog": "sable",
+    "judge_score_in": 154,
+    "score_raw": "12'10\"",
+    "csv_line": 27,
+    "camera": "camera1",
+    "jump_time": "192056"
+  },
+  "excluded_frames": [
+    64,
+    112,
+    115
+  ],
+  "prebake": {
+    "config_id": "e3_r1r2",
+    "run_id": "ab_e3_r1r2",
+    "base_sha256": "abe4faff30e2f18622cb35656ecd8215456ead0b51b94d2c4a85679e7c9c23e0",
+    "decisions_sha256": "9c9349879a868411549a05fde918136a8ce75a9e66337e84853a27d9f63348a7",
+    "n_added": 0,
+    "n_rejected_old": 1,
+    "n_rejected_new": 0
+  },
+  "auto_deselected_frames": [
+    66
+  ],
+  "auto_kept_frames": []
+}

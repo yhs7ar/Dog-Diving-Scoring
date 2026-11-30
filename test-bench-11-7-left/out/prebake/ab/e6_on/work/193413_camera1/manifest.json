@@ -1,0 +1,63 @@
+{
+  "schema": "test_bench.manifest/1",
+  "clip_id": "193413_camera1",
+  "source": {
+    "original_path": "/home/dogdiving/Documents/Captstone-Repo/end-to-end-app/data/clips/live_jump_19691231_193413_camera1.mp4",
+    "sha256": "65e09f4000166c700e550830f6d94815ff0bdaaab1cedca8834a3e9859c24687",
+    "kind": "mp4",
+    "filename": "live_jump_19691231_193413_camera1.mp4"
+  },
+  "meta": {
+    "width": 960,
+    "height": 600,
+    "fps": 30.0,
+    "codec": "FMP4",
+    "n_frames": 150,
+    "vfr": false,
+    "declared_vs_decoded": [
+      150,
+      150
+    ],
+    "duration_s": 5.0,
+    "backend": "cv2",
+    "probe_warnings": [
+      "ffprobe unavailable \u2014 metadata from cv2 only (no VFR detection)"
+    ]
+  },
+  "plane": {
+    "setup_id": "camera1_11-7",
+    "present": false
+  },
+  "detections": {},
+  "trajectory": {},
+  "ground_truth": {
+    "path": "ground_truth.json",
+    "judge_present": true,
+    "gt_in": 263.31949358454074
+  },
+  "results": [],
+  "labels": {
+    "dog": "lydia",
+    "judge_score_in": 299,
+    "score_raw": "24'11\"",
+    "csv_line": 42,
+    "camera": "camera1",
+    "jump_time": "193413"
+  },
+  "prebake": {
+    "config_id": "e6_on",
+    "run_id": "ab_e6_on",
+    "base_sha256": "ccecb442370a8a3fce9f0b1c8f57125ded3983d9d4238ac9eeb61c79f0cd2057",
+    "decisions_sha256": "4aa5f5fdcce46393619c4a28eecf00451d8540ff3240d236144a7503ed99804a",
+    "n_added": 0,
+    "n_rejected_old": 4,
+    "n_rejected_new": 0
+  },
+  "auto_deselected_frames": [
+    121,
+    122,
+    123,
+    124
+  ],
+  "auto_kept_frames": []
+}

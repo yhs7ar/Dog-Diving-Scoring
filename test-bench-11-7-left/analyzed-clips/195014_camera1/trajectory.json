@@ -1,0 +1,62 @@
+{
+  "clip_id": "195014_camera1",
+  "n_points": 1,
+  "points": [
+    {
+      "frame": 0,
+      "x": 761.762939453125,
+      "y": 330.968017578125,
+      "kp_conf": 0.9639801383018494
+    }
+  ],
+  "runs": [
+    {
+      "i0": 0,
+      "i1": 1,
+      "start_frame": 0,
+      "end_frame": 0,
+      "n": 1
+    }
+  ],
+  "flight_run": null,
+  "airborne_frame_range": null,
+  "n_before_leave": 0,
+  "n_before_entry": 0,
+  "coeffs": null,
+  "inliers": [],
+  "n_outliers": 0,
+  "arc_rms_px": null,
+  "arc_rms_all_px": null,
+  "max_inlier_res_px": null,
+  "residuals": null,
+  "flight_points": [],
+  "last_arc_frame": null,
+  "last_contact_candidate": {
+    "frame": 0,
+    "x": 761.762939453125,
+    "y": 330.968017578125,
+    "kp_conf": 0.9639801383018494
+  },
+  "cfg": {
+    "arc_outlier_px": 20,
+    "max_frame_gap": 10,
+    "min_run_points": 3,
+    "ransac_iters": 3000,
+    "seed": 0,
+    "space": "2d",
+    "arc_outlier_ft": 0.35
+  },
+  "parabola": null,
+  "traj_version": "traj_centerline_1.1",
+  "parabola_flipped": false,
+  "parabola_linear": false,
+  "curve": [],
+  "contact_point": null,
+  "fit_points": [],
+  "fit_rms_px": null,
+  "fit_note": "the fit's gates rejected 1 point(s) (needs >= 6 points and an x-span of >= 30 px)",
+  "space": "2d",
+  "arc_rms_ft": null,
+  "max_inlier_res_ft": null,
+  "plane": null
+}

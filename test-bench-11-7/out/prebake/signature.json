@@ -1,0 +1,98 @@
+{
+ "n_rows": 1999,
+ "n_classes": {
+  "manual": 175,
+  "accepted": 1052,
+  "raw": 772
+ },
+ "rules": {
+  "A1": {
+   "fires_total": 582,
+   "fires_accepted": 116,
+   "fires_manual": 37,
+   "fires_raw": 429,
+   "precision_on_accepted": 0.800687,
+   "fp_rate_on_accepted": 0.110266,
+   "recall_on_manual": 0.2114,
+   "cameras_fired": {
+    "camera0": 445,
+    "camera1": 21
+   },
+   "camera_conditional": false,
+   "clips_with_fp": 52,
+   "loco_precision_min": 0.881753,
+   "loco_precision_max": 0.902941,
+   "loco_spread": 0.021188,
+   "gate_precision": false,
+   "gate_fires": true,
+   "ships": false
+  },
+  "A2": {
+   "fires_total": 146,
+   "fires_accepted": 47,
+   "fires_manual": 23,
+   "fires_raw": 76,
+   "precision_on_accepted": 0.678082,
+   "fp_rate_on_accepted": 0.044677,
+   "recall_on_manual": 0.1314,
+   "cameras_fired": {
+    "camera0": 73,
+    "camera1": 26
+   },
+   "camera_conditional": false,
+   "clips_with_fp": 19,
+   "loco_precision_min": 0.95209,
+   "loco_precision_max": 0.964946,
+   "loco_spread": 0.012856,
+   "gate_precision": false,
+   "gate_fires": true,
+   "ships": false
+  },
+  "A3": {
+   "fires_total": 25,
+   "fires_accepted": 0,
+   "fires_manual": 19,
+   "fires_raw": 6,
+   "precision_on_accepted": 1.0,
+   "fp_rate_on_accepted": 0.0,
+   "recall_on_manual": 0.1086,
+   "cameras_fired": {
+    "camera0": 19,
+    "camera1": 6
+   },
+   "camera_conditional": false,
+   "clips_with_fp": 0,
+   "loco_precision_min": 1.0,
+   "loco_precision_max": 1.0,
+   "loco_spread": 0.0,
+   "gate_precision": true,
+   "gate_fires": true,
+   "ships": true
+  },
+  "A4": {
+   "fires_total": 1,
+   "fires_accepted": 0,
+   "fires_manual": 1,
+   "fires_raw": 0,
+   "precision_on_accepted": 1.0,
+   "fp_rate_on_accepted": 0.0,
+   "recall_on_manual": 0.0057,
+   "cameras_fired": {
+    "camera0": 1
+   },
+   "camera_conditional": true,
+   "clips_with_fp": 0,
+   "loco_precision_min": 1.0,
+   "loco_precision_max": 1.0,
+   "loco_spread": 0.0,
+   "gate_precision": true,
+   "gate_fires": false,
+   "ships": false
+  }
+ },
+ "gate": {
+  "precision_min": 0.99,
+  "min_manual_fires": 10
+ },
+ "signature_rows": 175
+}

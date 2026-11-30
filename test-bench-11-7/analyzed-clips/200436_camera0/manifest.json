@@ -29,7 +29,9 @@
     "present": false
   },
   "detections": {},
-  "trajectory": {},
+  "trajectory": {
+    "n_points": 0
+  },
   "ground_truth": {
     "path": "ground_truth.json",
     "judge_present": false
@@ -42,5 +44,19 @@
     "csv_line": 70,
     "camera": "camera0",
     "jump_time": "200436"
-  }
+  },
+  "excluded_frames": [
+    64,
+    78,
+    87,
+    93,
+    94,
+    95,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115
+  ]
 }

@@ -1,0 +1,12 @@
+{
+ "sample_clips": [
+  "190321_camera0",
+  "190321_camera1",
+  "190401_camera0"
+ ],
+ "n_cells": 216,
+ "max_abs_diff_in": 0.0,
+ "n_mismatch": 0,
+ "mismatches": [],
+ "note": "top_kp_conf_n cells were recomputed through the literal _select path (they are not a tail slice); every other selector is one uncapped _select + a tail slice, which this table checks cell by cell."
+}

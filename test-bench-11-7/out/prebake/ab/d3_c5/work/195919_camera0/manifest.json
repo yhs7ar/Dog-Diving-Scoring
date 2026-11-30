@@ -1,0 +1,61 @@
+{
+  "schema": "test_bench.manifest/1",
+  "clip_id": "195919_camera0",
+  "source": {
+    "original_path": "/home/dogdiving/Documents/Captstone-Repo/end-to-end-app/data/clips/live_jump_19691231_195919_camera0.mp4",
+    "sha256": "b3f204c7b701034f24681a084a24b80f7a19ac26ef8d761d49636be7b63dc4fe",
+    "kind": "mp4",
+    "filename": "live_jump_19691231_195919_camera0.mp4"
+  },
+  "meta": {
+    "width": 960,
+    "height": 600,
+    "fps": 30.0,
+    "codec": "FMP4",
+    "n_frames": 150,
+    "vfr": false,
+    "declared_vs_decoded": [
+      150,
+      150
+    ],
+    "duration_s": 5.0,
+    "backend": "cv2",
+    "probe_warnings": [
+      "ffprobe unavailable \u2014 metadata from cv2 only (no VFR detection)"
+    ]
+  },
+  "plane": {
+    "setup_id": "camera0_11-7",
+    "present": false
+  },
+  "detections": {},
+  "trajectory": {},
+  "ground_truth": {
+    "path": "ground_truth.json",
+    "judge_present": true,
+    "gt_in": 247.55142941946045
+  },
+  "results": [],
+  "labels": {
+    "dog": "lucian",
+    "judge_score_in": 271,
+    "score_raw": "22'7\"",
+    "csv_line": 65,
+    "camera": "camera0",
+    "jump_time": "195919"
+  },
+  "prebake": {
+    "config_id": "d3_c5",
+    "run_id": "ab_d3_c5",
+    "base_sha256": "d54284d583666483e5367c9c282a9b5c8b0f5f02274a66a29005820d9c442507",
+    "decisions_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "n_added": 2,
+    "n_rejected_old": 0,
+    "n_rejected_new": 19
+  },
+  "auto_deselected_frames": [],
+  "auto_kept_frames": [
+    110,
+    117
+  ]
+}

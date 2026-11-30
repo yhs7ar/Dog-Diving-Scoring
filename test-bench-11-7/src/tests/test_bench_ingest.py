@@ -182,3 +182,42 @@ def test_migrate_drop_copied_clips(tmp_path: Path):
     assert "clip_file" in M.read_manifest(root / "b")["source"]
     assert len(report) == 2
 
+def test_clip_roots_are_derived_from_the_machine_not_pinned(monkeypatch, tmp_path: Path):
+    """No host branch: a clip set dropped under the user's Videos root is found."""
+    home = tmp_path / "home"
+    dataset = home / "Videos" / "Dog-Diving-Videos" / "11-7"
+    dataset.mkdir(parents=True)
+    (dataset / "live_jump_190321_camera0.mp4").write_bytes(b"v")
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.setattr(M.Path, "home", classmethod(lambda cls: home))
+    monkeypatch.delenv("DD_CLIPS_DIR", raising=False)
+
+    roots = M.clip_roots()
+    assert dataset in roots
+    # every returned root exists — a root that is not on this machine is dropped
+    assert all(r.is_dir() for r in roots)
+    man = M.new_manifest("c1", source={"filename": "live_jump_190321_camera0.mp4",
+                                       "sha256": "0" * 64, "kind": "mp4"}, meta={})
+    assert M.clip_video_path(man) == dataset / "live_jump_190321_camera0.mp4"
+
+    # DD_CLIPS_DIR beats the derived roots, and may list several directories
+    other = tmp_path / "override"
+    other.mkdir()
+    monkeypatch.setenv("DD_CLIPS_DIR", str(other))
+    assert M.clip_roots()[0] == other
+
+def test_clip_video_path_finds_the_other_feed_naming(monkeypatch, tmp_path: Path):
+    """A clip recorded as ``_left``/``_right`` resolves for a ``camera0``/``camera1`` index."""
+    home = tmp_path / "home"
+    dataset = home / "Videos" / "Dog-Diving-Videos" / "11-7"
+    dataset.mkdir(parents=True)
+    (dataset / "live_jump_19990101_120000_left.mp4").write_bytes(b"v")
+    monkeypatch.setattr(M.Path, "home", classmethod(lambda cls: home))
+    monkeypatch.delenv("DD_CLIPS_DIR", raising=False)
+
+    man = M.new_manifest("c1", source={"filename": "live_jump_19990101_120000_camera1.mp4",
+                                       "sha256": "0" * 64, "kind": "mp4"}, meta={})
+    assert M.clip_video_path(man) == dataset / "live_jump_19990101_120000_left.mp4"
+    assert M.clip_filename_aliases("a_camera0_sapper.mp4") == ("a_camera0_sapper.mp4",
+                                                               "a_right_sapper.mp4")

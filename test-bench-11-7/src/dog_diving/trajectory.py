@@ -123,6 +123,49 @@ X_SPAN_MIN_PX = 30.0         # the pipeline's gate (the draw script uses 40)
 PARABOLA_MIN_POINTS = 6      # the pipeline's min_points=6
 EXTRAPOLATE_STEP_PX = 3      # the pipeline's ±3 px walk
 
+# --- the versioned centerline (operator order 2026-11-23) --------------------
+#: The drawn parabola always opens toward the BOTTOM edge of the canvas: image y grows downward,
+#: so that is a quadratic with ``a > 0``.  The fork's fit below has no such constraint, and on a
+#: clip whose tail points are close to collinear it returns ``a < 0`` and the arc curls up at the
+#: sky.  ``1.1`` mirrors those fits about their own apex (same apex, same |a|, both branches
+#: descend) and leaves every other clip, gate and step untouched — see
+#: :mod:`dog_diving.traj_centerline_1_1`.
+TRAJ_CENTERLINE_VERSION = "traj_centerline_1.1"
+#: The unconstrained fork fit, kept selectable so a number produced by it can be reproduced.
+TRAJ_CENTERLINE_VERSION_1_0 = "traj_centerline_1.0"
+
+
+def fit_centerline(
+    points: Sequence[Any],
+    frame_width: int,
+    frame_height: int,
+    *,
+    version: str | None = None,
+    min_points: int = PARABOLA_MIN_POINTS,
+    x_span_min_px: float = X_SPAN_MIN_PX,
+    x_end: float | None = None,
+    weights: Sequence[float] | None = None,
+) -> dict[str, Any]:
+    """The one front door to the drawn trajectory parabola — versioned, never unlabelled.
+
+    ``version="traj_centerline_1.1"`` (default) is the current algorithm; ``"traj_centerline_1.0"``
+    is :func:`fit_parabolic_trajectory` exactly as the fork wrote it, warts included.  Returns
+    ``{version, curve, contact, coeffs, raw_coeffs, flipped, opens_toward, note}`` — see
+    :func:`dog_diving.traj_centerline_1_1.fit_centerline`.
+
+    ``coeffs``/``curve``/``contact`` are the parabola that gets DRAWN; ``raw_coeffs`` is the fit
+    that was actually made, which is what residuals and ``rms`` must be measured against.
+
+    ``weights`` (optional, one per point) swaps the fork's unweighted ``np.polyfit`` for a weighted
+    least-squares parabola; ``None`` keeps the byte-identical 1.0/1.1 behaviour (ROADMAP-v2 T1/T2).
+    """
+    from . import traj_centerline_1_1 as _v11      # lazy: that module imports this one
+    return _v11.fit_centerline(
+        points, frame_width, frame_height,
+        version=TRAJ_CENTERLINE_VERSION if version is None else version,
+        min_points=min_points, x_span_min_px=x_span_min_px, x_end=x_end,
+        weights=weights)
+
 
 def fit_parabolic_trajectory(
     points: Sequence[Any],
@@ -462,6 +505,16 @@ class Trajectory:
     # --- the fork's parabolic arc (``fit_parabolic_trajectory``) ---------------
     #: A, B, C of the pixel-space quadratic — the algorithm the fork's pipeline runs.
     parabola: dict | None = None
+    #: Which centerline algorithm drew ``parabola``/``curve`` (``"traj_centerline_1.1"``, or
+    #: ``"traj_centerline_1.0"`` for the fork's unconstrained fit).  Stamped so a saved curve
+    #: says what produced it.
+    traj_version: str | None = None
+    #: True when 1.1 had to mirror the raw fit about its apex to make the open ends point at the
+    #: bottom edge — i.e. when 1.0 would have drawn this clip concave up.
+    parabola_flipped: bool = False
+    #: True when even the mirror was undrawable (raw apex off-frame) and 1.1 drew the linear
+    #: least-squares line instead; the drawn parabola then has ``a == 0``.
+    parabola_linear: bool = False
     #: Its extrapolated points, in image px, from the launch end towards the water.
     curve: list[list[float]] = field(default_factory=list)
     #: Where that curve leaves the bottom edge of the frame (the fork's water contact).
@@ -507,43 +560,59 @@ def window_frames(traj: Any) -> list[int]:
     return out
 
 
-def _parabola_block(pts: Sequence[dict], frame_size: tuple[int, int] | None) -> dict[str, Any]:
-    """The fork's fit over the LAST ``LAST_N_POINTS`` accepted detections (order 2026-10-28).
+def _parabola_block(pts: Sequence[dict], frame_size: tuple[int, int] | None,
+                    version: str | None = None) -> dict[str, Any]:
+    """The LAST ``LAST_N_POINTS`` accepted detections, fitted and drawn (order 2026-10-28).
 
     Window first, then the fit: the reference accumulates every detection of the clip, and on a clip
     that starts with the dog standing on the dock that early tail pushes the quadratic around.  The
     operator asked for the last twenty, which is the flight plus its run-up, so that is the input.
+
+    The parabola it returns is the one :func:`fit_centerline` draws — under ``traj_centerline_1.1``
+    that always opens toward the bottom edge of the canvas, so the arc's open ends point at the
+    water however the unconstrained quadratic came out.  ``fit_rms_px`` stays measured against the
+    RAW fit (``raw_coeffs``), because mirroring a curve for display must not flatter its residual.
 
     Returns ``{}``-shaped keys ready to splat into :class:`Trajectory`; every value is ``None``/empty
     when the gates fail or the frame size is unknown, so a caller without a size (most unit tests)
     gets exactly the behaviour it had before.
     """
     empty = {"parabola": None, "curve": [], "contact_point": None, "fit_points": [],
-             "fit_rms_px": None, "fit_note": ""}
+             "fit_rms_px": None, "fit_note": "", "traj_version": None, "parabola_flipped": False,
+             "parabola_linear": False}
     window = list(pts)[-LAST_N_POINTS:]
     if not window:
         return {**empty, "fit_note": "no accepted detections"}
     if not frame_size or int(frame_size[0]) <= 0 or int(frame_size[1]) <= 0:
         return {**empty, "fit_note": "frame size unknown — the arc needs the picture's edges"}
-    curve, contact, coeffs = fit_parabolic_trajectory(
-        window, int(frame_size[0]), int(frame_size[1]),
+    fit = fit_centerline(
+        window, int(frame_size[0]), int(frame_size[1]), version=version,
         # begin at the earliest of the window, end on the ENTRY detection's x (order 2026-10-28)
         x_end=float(window[-1]["x"]))
+    coeffs = fit["coeffs"]
     if coeffs is None:
-        return {**empty, "fit_note": (f"the fork's gates rejected the last {len(window)} point(s) "
-                                      f"(needs >= {PARABOLA_MIN_POINTS} points and an x-span of "
-                                      f">= {X_SPAN_MIN_PX:g} px)")}
+        return {**empty, "traj_version": fit["version"], "fit_note": fit["note"]}
     xs = np.asarray([float(p["x"]) for p in window], dtype=np.float64)
     ys = np.asarray([float(p["y"]) for p in window], dtype=np.float64)
-    resid = coeffs["a"] * xs * xs + coeffs["b"] * xs + coeffs["c"] - ys
+    raw = fit["raw_coeffs"]
+    resid = raw["a"] * xs * xs + raw["b"] * xs + raw["c"] - ys
+    note = (f"{REFERENCE_TRAJECTORY_SCRIPT} on the last {len(window)} point(s), "
+            f"x {int(window[-len(window)]['x'])} → {int(window[-1]['x'])} px "
+            f"(first of the window → entry)")
+    if fit["flipped"]:
+        note += " — opened toward the bottom edge by " + fit["version"] + " (the raw fit was concave up)"
+    if fit["linear_fallback"]:
+        note += "; " + fit["note"]
     return {"parabola": coeffs,
-            "curve": [[float(a), float(b)] for a, b in curve],
-            "contact_point": None if contact is None else [float(contact[0]), float(contact[1])],
+            "curve": [[float(a), float(b)] for a, b in fit["curve"]],
+            "contact_point": (None if fit["contact"] is None
+                              else [float(fit["contact"][0]), float(fit["contact"][1])]),
             "fit_points": window,
             "fit_rms_px": float(np.sqrt(np.mean(resid * resid))),
-            "fit_note": f"{REFERENCE_TRAJECTORY_SCRIPT} on the last {len(window)} point(s), "
-                        f"x {int(window[-len(window)]['x'])} → {int(window[-1]['x'])} px "
-                        f"(first of the window → entry)"}
+            "fit_note": note,
+            "traj_version": fit["version"],
+            "parabola_flipped": bool(fit["flipped"]),
+            "parabola_linear": bool(fit["linear_fallback"])}
 
 
 #: The point keys each space fits against.  A 3-D point carries the pixel columns too (the drawn

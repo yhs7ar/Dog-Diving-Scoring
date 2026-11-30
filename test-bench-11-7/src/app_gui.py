@@ -71,6 +71,7 @@ class _FramePane(ttk.Frame):
         self.app = app
         bar = ttk.Frame(self)
         bar.pack(fill="x", padx=6, pady=4)
+        self.clip_bar = bar
         ttk.Label(bar, text="Clip:").pack(side="left")
         self.clip_var = tk.StringVar()
         self.clip_box = ttk.Combobox(bar, textvariable=self.clip_var, width=42, state="readonly")
@@ -223,6 +224,11 @@ class AnalyzePane(_FramePane):
         ttk.Button(rtop, text="Save Detected Points", command=self._save_detections).pack(side="left", padx=2)
         self.exclude_lbl = ttk.Label(rtop, text="")
         self.exclude_lbl.pack(side="left", padx=6)
+
+        ttk.Button(self.clip_bar, text="Previous Clip", command=lambda: self._step_clip(-1)).pack(side="left", padx=2)
+        ttk.Button(self.clip_bar, text="Next Clip", command=lambda: self._step_clip(1)).pack(side="left", padx=2)
+        self.app.root.bind("<comma>", lambda e: self._on_clip_hotkey(e, -1), add="+")
+        self.app.root.bind("<period>", lambda e: self._on_clip_hotkey(e, 1), add="+")
         self.readout_var = tk.StringVar(value="score: —")
         ttk.Label(rtop, textvariable=self.readout_var).pack(side="right")
 
@@ -306,6 +312,25 @@ class AnalyzePane(_FramePane):
         self.app.on_clips_changed()
         self._reload_trajectory()
 
+    def _step_clip(self, delta: int):
+        ids = list(self.clip_box["values"])
+        if not ids:
+            return
+        cid = self.clip_var.get()
+        idx = ids.index(cid) if cid in ids else 0
+        new_idx = max(0, min(len(ids) - 1, idx + delta))
+        if new_idx != idx or cid not in ids:
+            self.clip_var.set(ids[new_idx])
+            self._on_clip()
+
+    def _on_clip_hotkey(self, _event, delta: int):
+        try:
+            if self.app.nb.select() != str(self):
+                return
+        except tk.TclError:
+            return
+        self._step_clip(delta)
+
     def _on_clip(self):
         super()._on_clip()
         self._reload_trajectory()
@@ -388,9 +413,8 @@ class AnalyzePane(_FramePane):
             kept = [p for p in traj.points if int(p["frame"]) not in self.excluded]
             if len(kept) >= 2:
                 overlays.append(("curve", [(p["x"], p["y"]) for p in kept], "yellow"))
-            for p in traj.inliers:
-                if int(p["frame"]) not in self.excluded:
-                    overlays.append(("marker", (p["x"], p["y"], 1.0), "magenta"))
+            for p in kept:
+                overlays.append(("marker", (p["x"], p["y"], 1.0), "magenta"))
             for f in sorted(self.excluded):
                 p = traj.point_at(int(f))
                 if p is not None:
@@ -479,7 +503,7 @@ class AnalyzePane(_FramePane):
         if not cid:
             return
         cdir = self.app.clip_dir(cid)
-        if not (cdir / "detections.json").is_file():
+        if not ((cdir / "detections_v4.json").is_file() or (cdir / "detections.json").is_file()):
             messagebox.showinfo("detections", "no detections to save (run Analyze first)")
             return
         try:
@@ -633,8 +657,9 @@ class AnalyzePane(_FramePane):
             src = man.get("source", {})
             messagebox.showerror(
                 "analyze", "clip file not found — looked for "
-                f"{src.get('filename')!r} in {manifest_mod.SOURCE_CLIPS_DIR} "
-                f"(ingest path: {src.get('original_path')!r})")
+                f"{src.get('filename')!r} in "
+                + ", ".join(str(r) for r in manifest_mod.clip_roots())
+                + f" (ingest path: {src.get('original_path')!r})")
             return
         self._busy = True
         self.status.config(text="analyzing…")
@@ -780,7 +805,7 @@ class RunSuitePane(ttk.Frame):
         right = ttk.Frame(self); right.pack(side="left", fill="y", padx=8, pady=8)
 
         from test_bench.scoring import contract, registry
-        from test_bench.scoring.arc_2d import SELECTIONS
+        from test_bench.scoring.arc_2d import DEFAULT_N_POINTS, DEFAULT_SELECTION, SELECTIONS
         implemented = set(registry.list_methods())
         methods = [(f"{m} (not implemented)" if m not in implemented else m, m, m in implemented)
                    for m in contract.METHODS]
@@ -788,13 +813,27 @@ class RunSuitePane(ttk.Frame):
                                        default_checked=list(implemented))
         n_opts = [(str(v), v, True) for v in (4, 6, 8, 12, 20, "all")]
         self.n_group = CheckGroup(right, "n_points", n_opts,
-                                  default_checked=(4, 6, 8, 12, 20, "all"))
+                                  default_checked=(DEFAULT_N_POINTS,))
         sel_opts = [(s, s, True) for s in SELECTIONS]
         self.sel_group = CheckGroup(right, "selections", sel_opts,
-                                    default_checked=("last_n", "all", "ransac_inliers"))
+                                    default_checked=(DEFAULT_SELECTION, "last_n", "all", "ransac_inliers"))
         self.method_group.pack(fill="x", pady=2)
         self.n_group.pack(fill="x", pady=2)
         self.sel_group.pack(fill="x", pady=2)
+
+        levers = ttk.LabelFrame(right, text="levers")
+        self.takeoff_prior_var = tk.BooleanVar(value=True)
+        self.triangulate_y_var = tk.BooleanVar(value=False)
+        self.sv_flags_var = tk.BooleanVar(value=False)
+        self.out_cal_var = tk.StringVar(value="off")
+        ttk.Checkbutton(levers, text="M1: takeoff_prior", variable=self.takeoff_prior_var).pack(anchor="w")
+        ttk.Checkbutton(levers, text="I1: triangulate_y", variable=self.triangulate_y_var).pack(anchor="w")
+        ttk.Checkbutton(levers, text="I15b: single_view_flags", variable=self.sv_flags_var).pack(anchor="w")
+        cal_row = ttk.Frame(levers); cal_row.pack(fill="x", pady=(2, 0))
+        ttk.Label(cal_row, text="I10 cal (gt_in):").pack(side="left")
+        ttk.Combobox(cal_row, textvariable=self.out_cal_var, state="readonly", width=8,
+                     values=("off", "scale", "offset", "affine")).pack(side="right")
+        levers.pack(fill="x", pady=2)
 
         ttk.Button(right, text="Run suite", command=self._run).pack(fill="x", pady=8)
         self.status = ttk.Label(right, text="", wraplength=200)
@@ -857,12 +896,20 @@ class RunSuitePane(ttk.Frame):
             messagebox.showwarning("run suite", "select at least one n_points value and one selection")
             return
         configs = suite_mod.grid_configs(n_vals, sel_vals, methods=methods)
+        tp_on = bool(self.takeoff_prior_var.get())
+        for c in configs:
+            c["takeoff_prior"] = tp_on
         clips = []
         prov: dict = {}
+        sv_on = bool(self.sv_flags_var.get())
+        records_by_clip: dict[str, list[dict]] | None = {} if sv_on else None
         for cid in ids:
             cdir = self.app.clip_dir(cid)
             man = manifest_mod.read_manifest(cdir)
-            recs = json.loads((cdir / "detections.json").read_text(encoding="utf-8"))
+            det_path = cdir / "detections_v4.json" if (cdir / "detections_v4.json").is_file() else cdir / "detections.json"
+            recs = json.loads(det_path.read_text(encoding="utf-8"))
+            if records_by_clip is not None:
+                records_by_clip[cid] = recs
             points = trajectory_mod.assemble(recs)
             st = manifest_mod.clip_state(cdir, man)
             plane = st["plane_doc"]
@@ -882,7 +929,13 @@ class RunSuitePane(ttk.Frame):
             clips.append({"clip_id": cid, "points": points, "plane_doc": plane, "gt": gt,
                           "frame_size": [man["meta"]["width"], man["meta"]["height"]]})
         try:
-            res = suite_mod.run_suite(clips, configs)
+            res = suite_mod.run_suite(
+                clips, configs,
+                triangulate_y=bool(self.triangulate_y_var.get()),
+                output_calibration=self.out_cal_var.get(),
+                single_view_flags=sv_on,
+                records_by_clip=records_by_clip,
+            )
         except Exception as e:  # noqa: BLE001
             messagebox.showerror("run suite", str(e))
             return
@@ -1037,7 +1090,7 @@ class ComparePane(_FramePane):
         self.gt = json.loads(gt_path.read_text(encoding="utf-8")) if gt_path.is_file() else None
         self.plane_doc = manifest_mod.clip_plane(self.man)
         self._run_doc = self._active_run_doc()
-        det_path = cdir / "detections.json"
+        det_path = cdir / "detections_v4.json" if (cdir / "detections_v4.json").is_file() else cdir / "detections.json"
         if det_path.is_file():
             recs = json.loads(det_path.read_text(encoding="utf-8"))
             self.points = trajectory_mod.assemble(recs)
@@ -1153,8 +1206,9 @@ class ComparePane(_FramePane):
         if not self.points:
             return []
         try:
-            from test_bench.scoring.arc_2d import _select
-            pts = _select(self.points, r.get("selection", "all"), r.get("n_points", "all"))
+            from test_bench.scoring.arc_2d import DEFAULT_N_POINTS, DEFAULT_SELECTION, _select
+            pts = _select(self.points, r.get("selection", DEFAULT_SELECTION),
+                          r.get("n_points", DEFAULT_N_POINTS))
             return [[float(p["x"]), float(p["y"])] for p in pts]
         except Exception:  # noqa: BLE001
             return []
@@ -2312,8 +2366,8 @@ class App:
         return manifest_mod.clip_dir(self.root_dir, clip_id)
 
     def list_clips(self):
-        return sorted(p.name for p in self.root_dir.iterdir()
-                      if p.is_dir() and (p / "manifest.json").is_file())
+        from test_bench.pipeline_v4 import filter_valid_clips
+        return filter_valid_clips(self.root_dir)
 
     def on_clips_changed(self):
         self.calibrate.refresh()

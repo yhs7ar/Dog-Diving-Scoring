@@ -1,0 +1,130 @@
+{
+ "plan": "out/prebake/pareto/INTEGRATION-PLAN.md",
+ "slices": {
+  "S1_defaults": {
+   "name": "I5+I4 — flight_run_drop + n_points=20 pipeline defaults",
+   "status": "DONE"
+  },
+  "S2_fail_closed": {
+   "name": "I9 — post-fit fail-closed routing (few_points/no_fit + reason/action)",
+   "status": "DONE"
+  },
+  "S3_two_view": {
+   "name": "I7+I1 — two-view prefer_cam0 + opt-in X_0(Y)=X_1(Y) triangulation",
+   "status": "DONE"
+  },
+  "S4_output_cal": {
+   "name": "I10 — opt-in per-camera scale/offset/affine output calibration (min_jumps=15)",
+   "status": "DONE"
+  },
+  "S5_provenance_flag": {
+   "name": "I15b+I13 — single-view review flag + model_sha provenance + gt/judge reporting",
+   "status": "DONE"
+  },
+  "S6_e2e_gate": {
+   "name": "End-to-end 83-clip regression & Pareto gate test suite + configs/pipeline_v2.json",
+   "status": "DONE"
+  },
+  "TUNE_LOOP": {
+   "name": "Continuous 5-fold CV fine-tuning loop until exhausted",
+   "status": "DONE",
+   "tuning_exhausted": true,
+   "tuning_rounds": [
+    {
+     "round": 1,
+     "id": "R1_axis1_flight_run_drop_cv",
+     "axis": "Axis 1 — flight_run_drop / _flight_run edge-case tuning (n_points, min_run_points, max_frame_gap, _run_dy tie-break)",
+     "hypothesis": "Sweeping tail-window n_points (14..30), min_run_points (2..8), and temporal_runs max_frame_gap (3..15) under jump-grouped 5-fold CV on the 83-clip / 45-jump corpus can reduce CV mean |d - gt| below 14.1426 in or increase <=6 in count above 25 without losing any of the 22 <=5 in clips.",
+     "cv_metrics": {
+      "baseline_ok": 74,
+      "baseline_mean_abs_gt_in": 14.1426,
+      "baseline_median_abs_gt_in": 9.6918,
+      "baseline_le_6_in": 25,
+      "baseline_le_5_in": 22,
+      "best_alt_n19_mean_abs_gt_in": 14.2333,
+      "best_alt_n19_lost_le_5": 1,
+      "best_alt_gap12_mean_abs_gt_in": 14.3368,
+      "best_alt_gap12_lost_le_5": 1,
+      "legacy_last_n_max_diff_in": 0.0
+     },
+     "outcome": "KILLED",
+     "reason": "n_points=20, max_frame_gap=10, min_points=3 is a strict local Pareto optimum on 5-fold CV; every neighbor perturbation either increases CV mean error or loses >=1 <=5 in clip."
+    },
+    {
+     "round": 2,
+     "id": "R2_axis2_i1_triangulation_conditioning_cv",
+     "axis": "Axis 2 — I1 (triangulate_landing_y) conditioning & fallback (y_bounds, |dX_1/dY - dX_0/dY| min_slope_diff, cam1 min_n_selected & max_rms_px)",
+     "hypothesis": "Gating I1 (X_0(Y)=X_1(Y)) triangulation with a conditioning fallback to prefer_cam0 (sweeping y_bounds, |dX_1/dY - dX_0/dY| slope-difference threshold, cam1 n_selected, and cam1 rms_px under jump-grouped 5-fold CV on the 32 both_ok / 45-jump corpus) can improve held-out CV mean |d - gt0| below prefer_cam0 (6.9323 in on both_ok / 8.8983 in on 42 ok) with 0 lost <=5 in jumps.",
+     "cv_metrics": {
+      "prefer_cam0_42ok_mean_abs_gt0_in": 8.8983,
+      "prefer_cam0_42ok_le_6_in": 23,
+      "prefer_cam0_32both_mean_abs_gt0_in": 6.9323,
+      "prefer_cam0_32both_le_5_in": 17,
+      "prefer_cam0_32both_le_6_in": 19,
+      "unconditioned_i1_32both_mean_abs_gt0_in": 6.7739,
+      "unconditioned_i1_32both_lost_le_5": 11,
+      "cv_gated_i1_32both_mean_abs_gt0_in": 6.9538,
+      "cv_gated_i1_32both_lost_le_5": 2,
+      "legacy_last_n_max_diff_in": 0.0
+     },
+     "outcome": "KILLED",
+     "reason": "Unconditioned I1 loses 11 <=5 in jumps and degrades 19/32 both_ok jumps; the best in-sample zero-lost-le5 conditioning gate (y_bounds=[0,12], min_slope_diff=9.0, max_rms1=3.0) fails on jump-grouped 5-fold CV (6.9538 in > 6.9323 in prefer_cam0 baseline and loses 2 held-out <=5 in jumps). Two consecutive KILLED rounds and no remaining tunable non-Colab/non-human CV degrees of freedom -> tuning_exhausted=true."
+    }
+   ]
+  },
+  "S7_polish_docs": {
+   "name": "Code polish, docstrings, INTEGRATION-REPORT.md, and final full verification",
+   "status": "DONE",
+   "report": "out/prebake/pareto/INTEGRATION-REPORT.md"
+  },
+  "S8_closest_body_point": {
+   "name": "DockDogs closest-body-point rule (nose vs tailset at water entry) 5-fold CV evaluation",
+   "status": "DONE",
+   "hypothesis": "Scoring whichever of tailset or nose breaks the water closer to the dock (smaller X_ft / distance_in) — evaluated across trajectory-level min(d_tailset, d_nose), frame-level min(X_tailset, X_nose), tailset-null fallback, fit-failure fallback, and jump-grouped 5-fold CV offset-corrected nose blending under traj_1_2 (flight_run_drop, n_points=20) — can reduce CV mean |d - gt| below 14.1426 in or improve coverage without losing <=5 in clips.",
+   "cv_metrics": {
+    "baseline_ok": 74,
+    "baseline_mean_abs_gt_in": 14.1426,
+    "baseline_median_abs_gt_in": 9.6918,
+    "baseline_mean_abs_judge_in": 17.6804,
+    "baseline_le_6_in": 25,
+    "baseline_le_5_in": 22,
+    "shared_both_ok_clips": 73,
+    "d_nose_lt_d_tailset_count": 0,
+    "d_nose_minus_d_tailset_median_in": 40.83,
+    "d_nose_minus_d_tailset_mean_in": 43.36,
+    "nose_only_ok": 75,
+    "nose_only_mean_abs_gt_in": 50.8327,
+    "nose_only_lost_le_5": 22,
+    "tailset_null_nose_nonnull_frames": 0,
+    "fit_fail_nose_fallback_ok": 76,
+    "fit_fail_nose_fallback_mean_abs_gt_in": 14.6763,
+    "fit_fail_nose_fallback_breaks_zero_score_gate": true,
+    "frame_min_xft_ok": 65,
+    "frame_min_xft_mean_abs_gt_in": 36.298,
+    "frame_min_xft_lost_le_5": 20,
+    "cv_offset_blend_w005_mean_abs_gt_in": 14.1473,
+    "cv_offset_blend_w010_mean_abs_gt_in": 14.1548,
+    "legacy_last_n_max_diff_in": 0.0
+   },
+   "outcome": "KILLED",
+   "reason": "Across all 73/74 shared ok clips, the fitted nose parabola crosses the pool centerline strictly further down-pool than tailset (0/73 clips have d_nose < d_tailset; median d_nose - d_tailset = +40.83 in), so trajectory-level min(d_tailset, d_nose) on both_ok is a 0.0 in no-op. In cached detections, nose and tailset co-occur on the exact same 1,227/12,450 frames (0 tailset-null/nose-present frames). Falling back to nose on tailset fit failures degrades mean |d - gt| (14.1426 -> 14.6763 in), breaks the 194259_camera1 zero-score fail-closed gate, and adds 0 two-view prefer_cam0 jumps. Per-frame homography min(X_tailset, X_nose) suffers from Z>0 ray-plane parallax (mean 36.2980 in, 20 lost <=5 in clips), and 5-fold CV offset-corrected blending strictly increases CV mean error."
+  },
+  "S9_kinematic_entry_roi": {
+   "name": "Kinematic post-detection ROI/static-clutter & post-splash deceleration cutoff 5-fold CV evaluation",
+   "status": "PENDING"
+  }
+ },
+ "order": [
+  "S1_defaults",
+  "S2_fail_closed",
+  "S3_two_view",
+  "S4_output_cal",
+  "S5_provenance_flag",
+  "S6_e2e_gate",
+  "TUNE_LOOP",
+  "S7_polish_docs",
+  "S8_closest_body_point",
+  "S9_kinematic_entry_roi"
+ ],
+ "updated": "2026-11-26T21:48-05:00"
+}

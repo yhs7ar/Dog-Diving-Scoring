@@ -334,9 +334,10 @@ def detect_frames(
         if cfg.clahe:
             frame = D.clahe_lab_l(frame, cfg.clahe_clip, tuple(cfg.clahe_grid))
         res = model.predict(frame, imgsz=int(cfg.imgsz), conf=float(cfg.conf),
-                            max_det=1, device=cfg.device, verbose=False)[0]
+                            max_det=int(cfg.max_det), device=cfg.device, verbose=False)[0]
         frame_no = int(fs.numbers[i])
-        rec: dict[str, Any] = {"frame": frame_no, "nose": None, "tailset": None,
+        rec: dict[str, Any] = {"frame": frame_no, "candidates": [], "chosen": None,
+                               "nose": None, "tailset": None,
                                "box_conf": None, "track_id": None, "accepted": False}
         gt = fs.gt_px(frame_no)
         if gt is not None:
@@ -345,16 +346,34 @@ def detect_frames(
         boxes = getattr(res, "boxes", None)
         if boxes is not None and len(boxes):
             n_det += 1
-            rec["box_conf"] = float(boxes.conf[0])
-            if kps is not None and kps.xy is not None and len(kps.xy):
-                xy = kps.xy[0].detach().cpu().numpy()
-                conf = kps.conf[0].detach().cpu().numpy() if kps.conf is not None else np.ones(len(xy))
-                nose = layout.nose(xy, conf)
-                tail = layout.tailset(xy, conf)
-                if tail is not None:
-                    rec["nose"], rec["tailset"] = nose, tail
-                    rec["accepted"] = bool(tail[2] > float(cfg.kp_conf))
-                    n_acc += int(rec["accepted"])
+            xyxy = boxes.xyxy.detach().cpu().numpy() if getattr(boxes, "xyxy", None) is not None else None
+            cands: list[dict[str, Any]] = []
+            for k in range(len(boxes)):
+                cand: dict[str, Any] = {
+                    "nose": None,
+                    "tailset": None,
+                    "box_conf": float(boxes.conf[k]),
+                    "box": [float(v) for v in xyxy[k]] if xyxy is not None else None,
+                    "track_id": None,
+                    "accepted": False,
+                }
+                if kps is not None and kps.xy is not None and k < len(kps.xy):
+                    xy = kps.xy[k].detach().cpu().numpy()
+                    conf = kps.conf[k].detach().cpu().numpy() if kps.conf is not None else np.ones(len(xy))
+                    nose = layout.nose(xy, conf)
+                    tail = layout.tailset(xy, conf)
+                    if tail is not None:
+                        cand["nose"], cand["tailset"] = nose, tail
+                        cand["accepted"] = bool(tail[2] > float(cfg.kp_conf))
+                cands.append(cand)
+            rec["candidates"] = cands
+            rec["chosen"] = 0
+            top = cands[0]
+            rec["box_conf"] = top["box_conf"]
+            rec["nose"] = top["nose"]
+            rec["tailset"] = top["tailset"]
+            rec["accepted"] = top["accepted"]
+            n_acc += int(rec["accepted"])
         records.append(rec)
         if progress_cb is not None:
             progress_cb(i + 1, total, 0.0)

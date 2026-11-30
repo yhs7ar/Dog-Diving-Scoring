@@ -1,0 +1,17 @@
+{
+  "config_id": "pipeline_v2",
+  "schema": "dog_diving.pipeline_config/2",
+  "version": "v2",
+  "description": "Validated v2 scoring pipeline: traj_1_2 + flight_run_drop + n_points=20, takeoff_prior, fail-closed routing, prefer_cam0, scale output_calibration, and single_view_flags.",
+  "method": "traj_1_2",
+  "selection": "flight_run_drop",
+  "n_points": 20,
+  "takeoff_prior": true,
+  "fail_closed_routing": true,
+  "two_view": "prefer_cam0",
+  "triangulate_y": false,
+  "output_calibration": "scale",
+  "single_view_flags": true,
+  "min_jumps": 15,
+  "calibration_target": "judge_in"
+}

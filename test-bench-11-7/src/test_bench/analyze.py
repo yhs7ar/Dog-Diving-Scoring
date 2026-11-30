@@ -91,20 +91,22 @@ def deselect_detections(clip_dir: str | Path, clip_id: str,
                         excluded_frames: Iterable[int]):
     """Bake deselection into a clip's saved detections and rebuild its trajectory.
 
-    Writes the corrected ``detections.json`` (deselected frames ``accepted=False``),
-    rebuilds ``trajectory.json`` from the cleaned records, and updates the
-    manifest's ``excluded_frames`` / ``trajectory.n_points``.  Returns the rebuilt
+    Writes the corrected ``detections_v4.json`` (or ``detections.json`` if
+    v4 is absent) with deselected frames ``accepted=False``, rebuilds
+    ``trajectory.json`` from the cleaned records, and updates the manifest's
+    ``excluded_frames`` / ``trajectory.n_points``.  Returns the rebuilt
     :class:`dog_diving.trajectory.Trajectory`.
     """
     from . import manifest as _m
 
     cdir = Path(clip_dir)
-    records = _m.read_json(cdir / "detections.json")
+    det_name = "detections_v4.json" if (cdir / "detections_v4.json").is_file() else "detections.json"
+    records = _m.read_json(cdir / det_name)
     man = _m.read_manifest(cdir)
     w, h = int(man["meta"]["width"]), int(man["meta"]["height"])
     recs = apply_deselection(records, excluded_frames)
     traj = build_trajectory(recs, clip_id=clip_id, frame_size=(w, h))
-    _m.write_json(cdir / "detections.json", recs)
+    _m.write_json(cdir / det_name, recs)
     _m.write_json(cdir / "trajectory.json", traj.as_dict())
     man["excluded_frames"] = sorted({int(f) for f in (excluded_frames or ())})
     man["trajectory"]["n_points"] = traj.n_points

@@ -42,7 +42,7 @@ from dog_diving.pool import lens as _lens
 from dog_diving.pool import plane as _plane
 
 from . import contract
-from .arc_2d import MIN_POINTS, _select
+from .arc_2d import DEFAULT_N_POINTS, DEFAULT_SELECTION, MIN_POINTS, _select
 
 METHOD = "arc_2d_centerline"
 
@@ -85,10 +85,54 @@ def _real_roots(a: float, b: float, c: float) -> list[float]:
     return [float((-b + sq) / (2.0 * a)), float((-b - sq) / (2.0 * a))]
 
 
+#: Weight schemes (ROADMAP-v2 M2 / T1+T2): ``None``/``uniform`` = the unweighted
+#: fork fit (baseline); the rest map a selected point to a weight by frame rank
+#: and/or tailset keypoint confidence.
+FIT_WEIGHT_SCHEMES = ("uniform", "recency_linear", "recency_exp",
+                      "recency_hard", "conf", "conf_recency")
+#: Floor applied to every weight so a zero-weight point cannot make the normal
+#: equations rank-deficient (ROADMAP-v2 T2).
+FIT_WEIGHT_EPS = 1e-9
+
+
+def _fit_weights(sel: Sequence[dict], scheme: str | None,
+                 param: float | int | None = None) -> list[float] | None:
+    """Per-point fit weights for ``sel`` (frame order); ``None`` = unweighted.
+
+    Recency schemes use the point's *rank* (0..n-1 in frame order), not its raw
+    frame number, so a frame gap does not read as recency.  ``conf`` uses the
+    tailset keypoint confidence carried on each point; ``conf_recency`` is the
+    product.  Every weight is floored at :data:`FIT_WEIGHT_EPS`.
+    """
+    if scheme in (None, "uniform"):
+        return None
+    if scheme not in FIT_WEIGHT_SCHEMES:
+        raise ValueError(f"unknown fit_weight scheme {scheme!r}; "
+                         f"known: {FIT_WEIGHT_SCHEMES}")
+    n = len(sel)
+    rank = np.arange(n, dtype=float)
+    if scheme == "recency_linear":
+        w = rank + 1.0
+    elif scheme == "recency_exp":
+        lam = float(param) if param is not None else 1.0
+        w = np.exp(lam * (rank - (n - 1)))
+    elif scheme == "recency_hard":
+        k = int(param) if param is not None else max(1, n // 2)
+        w = np.where(rank >= n - k, 1.0, FIT_WEIGHT_EPS)
+    elif scheme == "conf":
+        w = np.asarray([float(p.get("kp_conf") or 1.0) for p in sel], dtype=float)
+    elif scheme == "conf_recency":
+        conf = np.asarray([float(p.get("kp_conf") or 1.0) for p in sel], dtype=float)
+        w = conf * (rank + 1.0)
+    else:                                                    # pragma: no cover
+        w = np.ones(n)
+    return np.maximum(w, FIT_WEIGHT_EPS).tolist()
+
+
 def arc_2d_centerline(points: Sequence[dict], plane_doc: dict | None,
                       config: dict[str, Any]) -> dict[str, Any]:
-    selection = config.get("selection", "all")
-    n_points = config.get("n_points", "all")
+    selection = config.get("selection", DEFAULT_SELECTION)
+    n_points = config.get("n_points", DEFAULT_N_POINTS)
     frame_size = config.get("frame_size")
     result = contract.new_result(METHOD, {
         "n_points": n_points, "selection": selection, "frame_size": frame_size})
@@ -125,8 +169,14 @@ def arc_2d_centerline(points: Sequence[dict], plane_doc: dict | None,
         return result
 
     last_x = float(sel[-1]["x"])
-    curve, contact, coeffs = _trajectory.fit_parabolic_trajectory(
-        sel, w, h, min_points=MIN_POINTS, x_end=last_x)
+    traj_version = config.get("traj_version")   # None -> default (traj_centerline_1.1)
+    # M2 (ROADMAP-v2 T1/T2): optional per-point fit weights.  ``None`` -> the byte-identical
+    # unweighted fit; a scheme name weights the selected points by recency / confidence.
+    fit_weight = config.get("fit_weight")
+    weights = _fit_weights(sel, fit_weight, config.get("fit_weight_param"))
+    fit = _trajectory.fit_centerline(sel, w, h, min_points=MIN_POINTS, x_end=last_x,
+                                     version=traj_version, weights=weights)
+    curve, contact, coeffs = fit["curve"], fit["contact"], fit["coeffs"]
     if coeffs is None:
         result["status"] = "no_fit"
         result["warnings"].append("parabola fit rejected (insufficient x-span or fit failure)")
@@ -134,9 +184,15 @@ def arc_2d_centerline(points: Sequence[dict], plane_doc: dict | None,
 
     xs = np.asarray([float(p["x"]) for p in sel])
     ys = np.asarray([float(p["y"]) for p in sel])
-    resid = coeffs["a"] * xs * xs + coeffs["b"] * xs + coeffs["c"] - ys
+    # raw_coeffs, not the drawn ones: traj_centerline_1.1 mirrors an upward-opening fit about its
+    # apex for display, and rms_px must keep describing the fit that was actually made.
+    raw = fit["raw_coeffs"]
+    resid = raw["a"] * xs * xs + raw["b"] * xs + raw["c"] - ys
     result["fit"].update({
         "coeffs": coeffs,
+        "traj_version": fit["version"],
+        "parabola_flipped": bool(fit["flipped"]),
+        "parabola_linear": bool(fit["linear_fallback"]),
         "n_points_used": len(sel),
         "n_curve_points": len(curve),
         "curve": [[float(px), float(py)] for px, py in curve],
@@ -146,6 +202,7 @@ def arc_2d_centerline(points: Sequence[dict], plane_doc: dict | None,
         "rms_px": float(np.sqrt(np.mean(resid * resid))),
         "contact_px": list(contact) if contact else None,
         "last_point_frame": int(sel[-1]["frame"]),
+        "fit_weight": fit_weight,
     })
 
     # --- the centerline image line, in the raw pixel space the parabola lives in ---

@@ -1,0 +1,131 @@
+{
+  "clip_id": "191952_camera1",
+  "n_points": 3,
+  "points": [
+    {
+      "frame": 66,
+      "x": 958.27099609375,
+      "y": 264.6502685546875,
+      "kp_conf": 0.838762640953064
+    },
+    {
+      "frame": 68,
+      "x": 960.0,
+      "y": 291.945556640625,
+      "kp_conf": 0.9062935709953308
+    },
+    {
+      "frame": 71,
+      "x": 936.722900390625,
+      "y": 288.38079833984375,
+      "kp_conf": 0.9702908992767334
+    }
+  ],
+  "runs": [
+    {
+      "i0": 0,
+      "i1": 3,
+      "start_frame": 66,
+      "end_frame": 71,
+      "n": 3
+    }
+  ],
+  "flight_run": 0,
+  "airborne_frame_range": [
+    66,
+    71
+  ],
+  "n_before_leave": 0,
+  "n_before_entry": 0,
+  "coeffs": {
+    "t_ref": 68.33333333333333,
+    "x": [
+      -1.724707031249782,
+      -3.7347167968751176,
+      958.946728515623
+    ],
+    "y": [
+      -2.9671793619791096,
+      5.735165744357631,
+      294.18696515118586
+    ]
+  },
+  "inliers": [
+    {
+      "frame": 66,
+      "x": 958.27099609375,
+      "y": 264.6502685546875,
+      "kp_conf": 0.838762640953064
+    },
+    {
+      "frame": 68,
+      "x": 960.0,
+      "y": 291.945556640625,
+      "kp_conf": 0.9062935709953308
+    },
+    {
+      "frame": 71,
+      "x": 936.722900390625,
+      "y": 288.38079833984375,
+      "kp_conf": 0.9702908992767334
+    }
+  ],
+  "n_outliers": 0,
+  "arc_rms_px": 1.2668135431072776e-12,
+  "arc_rms_all_px": 1.2668135431072776e-12,
+  "max_inlier_res_px": 1.9854552643406554e-12,
+  "residuals": [
+    4.582862941503293e-13,
+    1.9854552643406554e-12,
+    8.138738998739173e-13
+  ],
+  "flight_points": [
+    {
+      "frame": 66,
+      "x": 958.27099609375,
+      "y": 264.6502685546875,
+      "kp_conf": 0.838762640953064
+    },
+    {
+      "frame": 68,
+      "x": 960.0,
+      "y": 291.945556640625,
+      "kp_conf": 0.9062935709953308
+    },
+    {
+      "frame": 71,
+      "x": 936.722900390625,
+      "y": 288.38079833984375,
+      "kp_conf": 0.9702908992767334
+    }
+  ],
+  "last_arc_frame": 71,
+  "last_contact_candidate": {
+    "frame": 71,
+    "x": 936.722900390625,
+    "y": 288.38079833984375,
+    "kp_conf": 0.9702908992767334
+  },
+  "cfg": {
+    "arc_outlier_px": 20,
+    "max_frame_gap": 10,
+    "min_run_points": 3,
+    "ransac_iters": 3000,
+    "seed": 0,
+    "space": "2d",
+    "arc_outlier_ft": 0.35
+  },
+  "parabola": null,
+  "traj_version": "traj_centerline_1.1",
+  "parabola_flipped": false,
+  "parabola_linear": false,
+  "curve": [],
+  "contact_point": null,
+  "fit_points": [],
+  "fit_rms_px": null,
+  "fit_note": "the fit's gates rejected 3 point(s) (needs >= 6 points and an x-span of >= 30 px)",
+  "space": "2d",
+  "arc_rms_ft": null,
+  "max_inlier_res_ft": null,
+  "plane": null
+}

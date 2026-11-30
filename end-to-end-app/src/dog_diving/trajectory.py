@@ -122,6 +122,28 @@ LAST_N_POINTS = 20           # operator order 2026-10-28: fit the last 20 detect
 X_SPAN_MIN_PX = 30.0         # the pipeline's gate (the draw script uses 40)
 PARABOLA_MIN_POINTS = 6      # the pipeline's min_points=6
 EXTRAPOLATE_STEP_PX = 3      # the pipeline's ±3 px walk
+TRAJ_CENTERLINE_VERSION = "traj_centerline_1.1"
+TRAJ_CENTERLINE_VERSION_1_0 = "traj_centerline_1.0"
+
+
+def fit_centerline(
+    points: Sequence[Any],
+    frame_width: int,
+    frame_height: int,
+    *,
+    version: str | None = None,
+    min_points: int = PARABOLA_MIN_POINTS,
+    x_span_min_px: float = X_SPAN_MIN_PX,
+    x_end: float | None = None,
+    weights: Sequence[float] | None = None,
+) -> dict[str, Any]:
+    """Versioned front door to the drawn trajectory parabola."""
+    from . import traj_centerline_1_1 as _v11
+    return _v11.fit_centerline(
+        points, frame_width, frame_height,
+        version=TRAJ_CENTERLINE_VERSION if version is None else version,
+        min_points=min_points, x_span_min_px=x_span_min_px, x_end=x_end,
+        weights=weights)
 
 
 def fit_parabolic_trajectory(

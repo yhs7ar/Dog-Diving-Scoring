@@ -49,11 +49,13 @@ from dog_diving import contact as contact_mod  # noqa: E402
 from dog_diving import detect as detect_mod  # noqa: E402
 from dog_diving import distance as distance_mod  # noqa: E402
 from dog_diving import measure as measure_mod  # noqa: E402
+from dog_diving import pipeline_config as pipeline_config_mod  # noqa: E402
 from dog_diving import report as report_mod  # noqa: E402
 from dog_diving import trajectory as trajectory_mod  # noqa: E402
 from dog_diving import video as video_mod  # noqa: E402
 from dog_diving.pool import calib as pool_calib_mod  # noqa: E402
 from dog_diving.pool import pipeline as pool_pipeline_mod  # noqa: E402
+from dog_diving.scoring import runner as scoring_runner_mod  # noqa: E402
 from dog_diving.config import (  # noqa: E402
     CALIB_DIR,
     CLIP_DIR,
@@ -219,6 +221,13 @@ def run_clip(
     trajectory_space: str | None = None,
     argv: Sequence[str] | None = None,
     min_points: int | None = None,
+    pipeline_version: str | None = None,
+    pipeline_config: pipeline_config_mod.PipelineConfig | str | Path | dict[str, Any] | None = None,
+    pipeline_overrides: dict[str, Any] | None = None,
+    output_calib_doc: dict[str, Any] | None = None,
+    partner_records: Sequence[dict[str, Any]] | None = None,
+    partner_score: dict[str, Any] | None = None,
+    partner_plane_calib: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Run the whole headless pipeline for one clip and write PLAN §7's artifacts."""
     clip = Path(clip)
@@ -263,7 +272,30 @@ def run_clip(
     # archived and no longer produces a number here.
     report_stage("measure")
     plane_mode = bool((pool_calib or {}).get("plane"))
-    if plane_mode:
+    pcfg: pipeline_config_mod.PipelineConfig | None = None
+    if isinstance(pipeline_config, pipeline_config_mod.PipelineConfig):
+        pcfg = pipeline_config
+    elif pipeline_config is not None or pipeline_version is not None or plane_mode:
+        pcfg = pipeline_config_mod.load_pipeline_config(
+            pipeline_config if pipeline_config is not None else pipeline_version,
+            overrides=pipeline_overrides,
+        )
+
+    if plane_mode and pcfg is not None and pcfg.version == "v2":
+        meas = scoring_runner_mod.score_clip_v2(
+            traj,
+            pool_calib,
+            pcfg,
+            frame_size=(int(info.width), int(info.height)),
+            clip_id=clip.stem,
+            records=det.records,
+            manual_point=manual_point,
+            output_calib_doc=output_calib_doc,
+            partner_records=partner_records,
+            partner_score=partner_score,
+            partner_plane_doc=partner_plane_calib,
+        )
+    elif plane_mode:
         meas = measure_mod.plane_distance(traj, pool_calib, manual_point=manual_point)
         last = measure_mod.final_point(traj)
         if last is not None and manual_point is None:
@@ -338,6 +370,7 @@ def run_clip(
         detect=det, traj=traj, contact=chosen, measurement=meas, calib=calib,
         calib_path=calib_path, detect_config=cfg.as_dict(), artifacts=artifacts,
         still_frame=int(still_frame), ladder=ladder,
+        pipeline_config=(pcfg.as_dict() if (plane_mode and pcfg is not None and pcfg.version == "v2") else None),
     )
     result_p = report_mod.write_result_json(cdir / report_mod.RESULT_NAME, result)
     report_mod.write_report_txt(cdir / report_mod.TEXT_NAME, result)
@@ -404,6 +437,30 @@ def build_parser() -> argparse.ArgumentParser:
                     help="which space the arc is fitted in: '2d' = the fork's image-space "
                          "convention (default), '3d' = world feet, entry where Z(t) meets the "
                          "water plane (intersection-algo.txt phases 1-5)")
+    ap.add_argument("--pipeline-version", choices=("v1", "v2"), default=None,
+                    help="scoring pipeline version ('v2' default in plane mode; 'v1' for rollback)")
+    ap.add_argument("--pipeline-config", type=Path, default=None,
+                    help="path to a versioned pipeline config JSON (e.g. configs/pipeline_v2.json)")
+    ap.add_argument("--scoring-method", default=None, help="override pipeline scoring method")
+    ap.add_argument("--selection", default=None, help="override point selection heuristic")
+    ap.add_argument("--n-points", type=int, default=None, help="override selection point cap")
+    ap.add_argument("--takeoff-prior", dest="takeoff_prior",
+                    action=argparse.BooleanOptionalAction, default=None,
+                    help="toggle M1 takeoff-angle prior (v2 default: on)")
+    ap.add_argument("--fail-closed-routing", dest="fail_closed_routing",
+                    action=argparse.BooleanOptionalAction, default=None,
+                    help="toggle post-fit fail-closed routing (v2 default: on)")
+    ap.add_argument("--two-view", default=None, help="override two-view policy (e.g. prefer_cam0)")
+    ap.add_argument("--triangulate-y", dest="triangulate_y",
+                    action=argparse.BooleanOptionalAction, default=None,
+                    help="toggle sync-free landing-Y triangulation (v2 default: off)")
+    ap.add_argument("--output-calibration", choices=("off", "raw", "offset", "scale", "affine"),
+                    default=None, help="per-camera output calibration mode (v2 default: scale)")
+    ap.add_argument("--single-view-flags", dest="single_view_flags",
+                    action=argparse.BooleanOptionalAction, default=None,
+                    help="toggle single-view review flags (v2 default: on)")
+    ap.add_argument("--output-calib-doc", type=Path, default=None,
+                    help="optional pre-fitted output calibration JSON")
     ap.add_argument("--quiet", action="store_true")
     return ap
 
@@ -419,6 +476,24 @@ def main(argv: list[str] | None = None) -> int:
     pool_calib, pool_calib_path = resolve_pool_calibration(args.pool_calib)
     frame_range = parse_subclip(args.subclip)
     manual_point = parse_point(args.point)
+    output_calib_doc = (
+        json.loads(Path(args.output_calib_doc).read_text(encoding="utf-8"))
+        if getattr(args, "output_calib_doc", None)
+        else None
+    )
+    pipeline_overrides = {
+        k: v for k, v in {
+            "method": getattr(args, "scoring_method", None),
+            "selection": getattr(args, "selection", None),
+            "n_points": getattr(args, "n_points", None),
+            "takeoff_prior": getattr(args, "takeoff_prior", None),
+            "fail_closed_routing": getattr(args, "fail_closed_routing", None),
+            "two_view": getattr(args, "two_view", None),
+            "triangulate_y": getattr(args, "triangulate_y", None),
+            "output_calibration": getattr(args, "output_calibration", None),
+            "single_view_flags": getattr(args, "single_view_flags", None),
+        }.items() if v is not None
+    }
     cfg = detect_mod.DetectConfig(imgsz=int(args.imgsz), conf=float(args.conf),
                                   kp_conf=float(args.kp_conf))
     out_root = args.out or OUT_DIR
@@ -442,7 +517,11 @@ def main(argv: list[str] | None = None) -> int:
                          pool_calib=pool_calib, pool_calib_path=pool_calib_path,
                          trajectory_space=args.trajectory_space,
                          min_points=(None if args.min_points is None
-                                     else max(int(args.min_points), 0)))
+                                     else max(int(args.min_points), 0)),
+                         pipeline_version=getattr(args, "pipeline_version", None),
+                         pipeline_config=getattr(args, "pipeline_config", None),
+                         pipeline_overrides=pipeline_overrides or None,
+                         output_calib_doc=output_calib_doc)
         except Exception as exc:  # noqa: BLE001 - one bad clip must not kill a batch
             failed.append(f"{clip.name}: {type(exc).__name__}: {exc}")
             if not args.quiet:

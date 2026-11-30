@@ -1,0 +1,60 @@
+{
+  "schema": "test_bench.manifest/1",
+  "clip_id": "191638_camera1",
+  "source": {
+    "original_path": "/home/dogdiving/Documents/Captstone-Repo/end-to-end-app/data/clips/live_jump_19691231_191638_camera1.mp4",
+    "sha256": "691473b536f5e3b80843fbf7bd033484f67b63d74dc35e8a782a2364309af9e6",
+    "kind": "mp4",
+    "filename": "live_jump_19691231_191638_camera1.mp4"
+  },
+  "meta": {
+    "width": 960,
+    "height": 600,
+    "fps": 30.0,
+    "codec": "FMP4",
+    "n_frames": 150,
+    "vfr": false,
+    "declared_vs_decoded": [
+      150,
+      150
+    ],
+    "duration_s": 5.0,
+    "backend": "cv2",
+    "probe_warnings": [
+      "ffprobe unavailable \u2014 metadata from cv2 only (no VFR detection)"
+    ]
+  },
+  "plane": {
+    "setup_id": "camera1_11-7",
+    "present": false
+  },
+  "detections": {},
+  "trajectory": {},
+  "ground_truth": {
+    "path": "ground_truth.json",
+    "judge_present": true,
+    "gt_in": 109.02681090163549
+  },
+  "results": [],
+  "labels": {
+    "dog": "ICE",
+    "judge_score_in": 120,
+    "score_raw": "10'0\"",
+    "csv_line": 21,
+    "camera": "camera1",
+    "jump_time": "191638"
+  },
+  "prebake": {
+    "config_id": "e6_on",
+    "run_id": "ab_e6_on",
+    "base_sha256": "63c9bb5b22891127df4c0b628aaf300a4105deba31aebde17c196adc00c21a5a",
+    "decisions_sha256": "8c089b1050ddb8dd537cb8e12f522f0b36918381498d8dfd5184ccb8a14877fc",
+    "n_added": 0,
+    "n_rejected_old": 1,
+    "n_rejected_new": 0
+  },
+  "auto_deselected_frames": [
+    126
+  ],
+  "auto_kept_frames": []
+}

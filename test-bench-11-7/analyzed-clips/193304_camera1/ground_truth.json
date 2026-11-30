@@ -1,16 +1,14 @@
 {
   "schema": "test_bench.ground_truth/1",
-  "frame": null,
-  "x_px": null,
-  "y_px": null,
-  "gt_in": null,
-  "gt_in_source": null,
+  "frame": 84,
+  "x_px": 578.5892571428565,
+  "y_px": 341.0867931428567,
+  "gt_in": 255.95051548056358,
+  "gt_in_source": "plane_homography",
   "judge_in": 294.0,
   "judge_present": true,
-  "reference": {
-    "dog": "lydia",
-    "score_raw": "24'6\"",
-    "csv_line": 41
-  },
-  "updated": "2026-11-20T08:20:06.700247+00:00"
+  "updated": "2026-11-28T22:20:04.615657+00:00",
+  "warnings": [
+    "the homography route and the ray/plane route disagree by 8.441e+00 ft (1.013e+02 in); the answer came from the homography. They are the same map, so a disagreement means the pose is not self-consistent \u2014 with an assumed lens it is not, and on the synthetic scene that costs the ray/plane route several inches while the homography barely moves."
+  ]
 }

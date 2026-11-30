@@ -1,0 +1,66 @@
+{
+  "schema": "test_bench.manifest/1",
+  "clip_id": "192807_camera1",
+  "source": {
+    "original_path": "/home/dogdiving/Documents/Captstone-Repo/end-to-end-app/data/clips/live_jump_19691231_192807_camera1.mp4",
+    "sha256": "1d74c7440c8ac8b82a0ce6a2197db11cfa32af9c63c7d4f5009a0fd7d5dec4e6",
+    "kind": "mp4",
+    "filename": "live_jump_19691231_192807_camera1.mp4"
+  },
+  "meta": {
+    "width": 960,
+    "height": 600,
+    "fps": 30.0,
+    "codec": "FMP4",
+    "n_frames": 150,
+    "vfr": false,
+    "declared_vs_decoded": [
+      150,
+      150
+    ],
+    "duration_s": 5.0,
+    "backend": "cv2",
+    "probe_warnings": [
+      "ffprobe unavailable \u2014 metadata from cv2 only (no VFR detection)"
+    ]
+  },
+  "plane": {
+    "setup_id": "camera1_11-7",
+    "present": false
+  },
+  "detections": {},
+  "trajectory": {
+    "n_points": 16
+  },
+  "ground_truth": {
+    "path": "ground_truth.json",
+    "judge_present": true,
+    "gt_in": 225.04278977805586
+  },
+  "results": [],
+  "labels": {
+    "dog": "lida ford",
+    "judge_score_in": 259,
+    "score_raw": "21'7\"",
+    "csv_line": 37,
+    "camera": "camera1",
+    "jump_time": "192807"
+  },
+  "excluded_frames": [
+    124,
+    125
+  ],
+  "prebake": {
+    "config_id": "d3_c1",
+    "run_id": "ab_d3_c1",
+    "base_sha256": "4e777dc31f6437a9e6015cc5d0e36e5ddbc0617359d2d7ef592af47eacfe98f8",
+    "decisions_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "n_added": 1,
+    "n_rejected_old": 0,
+    "n_rejected_new": 3
+  },
+  "auto_deselected_frames": [],
+  "auto_kept_frames": [
+    115
+  ]
+}

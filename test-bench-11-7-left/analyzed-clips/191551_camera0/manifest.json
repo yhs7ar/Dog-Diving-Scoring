@@ -1,0 +1,44 @@
+{
+  "schema": "test_bench.manifest/1",
+  "clip_id": "191551_camera0",
+  "source": {
+    "original_path": "C:\\Users\\harri\\Documents\\GitHub\\Dog-Diving-Scoring\\test-bench-11-7-left\\data\\clips_left\\live_jump_19691231_191551_cam1_left.mp4",
+    "sha256": "bd46331e8566b2dc75419ea596af6d2e403f3494dfa77739f10edf6cb892d6d6",
+    "kind": "mp4",
+    "filename": "live_jump_19691231_191551_cam1_left.mp4"
+  },
+  "meta": {
+    "width": 960,
+    "height": 600,
+    "fps": 30.0,
+    "codec": "h264",
+    "n_frames": 150,
+    "vfr": false,
+    "declared_vs_decoded": [
+      150,
+      150
+    ],
+    "duration_s": 5.0,
+    "backend": "ffprobe",
+    "probe_warnings": []
+  },
+  "plane": {
+    "setup_id": "camera0_stereo_left_2026-11-29_01-24-34",
+    "present": true
+  },
+  "detections": {},
+  "trajectory": {},
+  "ground_truth": {
+    "path": "ground_truth.json",
+    "judge_present": false
+  },
+  "results": [],
+  "labels": {
+    "dog": "ICE",
+    "judge_score_in": 113,
+    "score_raw": "9'5\"",
+    "csv_line": 20,
+    "camera": "camera0",
+    "jump_time": "191551"
+  }
+}
