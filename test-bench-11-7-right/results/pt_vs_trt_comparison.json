@@ -1,0 +1,1700 @@
+{
+  "config": {
+    "config_id": "pipeline_v4",
+    "schema": "dog_diving.pipeline_config/4",
+    "description": "Single-pass high-recall YOLO pose detection pipeline (imgsz=1280, conf=0.01, kp_conf=0.15, max_det=3) with recording_error clip exclusion and detections_v4.json staging.",
+    "method": "traj_1_2",
+    "selection": "all",
+    "n_points": 20,
+    "takeoff_prior": true,
+    "triangulate_y": false,
+    "output_calibration": "scale",
+    "single_view_flags": true,
+    "detection": {
+      "mode": "single_pass",
+      "model_path": "models/yolo26s-pose_dogs_inflated_clahe_720p.pt",
+      "imgsz": 1280,
+      "conf": 0.01,
+      "kp_conf": 0.15,
+      "max_det": 3,
+      "detections_file": "detections_v4.json",
+      "fallback_two_round": false
+    },
+    "deselection": {
+      "mode": "manual",
+      "fallback_two_round": false
+    },
+    "exclude_classifications": [
+      "recording_error"
+    ],
+    "two_view": "prefer_cam0",
+    "fail_closed_routing": true,
+    "clips": "all",
+    "methods": [
+      {
+        "method": "traj_v2",
+        "selection": "all",
+        "n_points": 20,
+        "takeoff_prior": true,
+        "fail_closed_routing": true
+      }
+    ]
+  },
+  "pytorch": {
+    "source": "pytorch",
+    "deselection": {
+      "n_clips": 105,
+      "total_records": 15750,
+      "accepted_before_desel": 1036,
+      "accepted_after_desel": 3318,
+      "deselected_by_v4": 120,
+      "clips_lt_8_accepted": 2
+    },
+    "scoring": {
+      "n_scored": 42,
+      "n_failed": 48,
+      "mae_in": 51.76,
+      "rmse_in": 79.457,
+      "bias_in": -23.036,
+      "median_abs_err_in": 30.106,
+      "max_abs_err_in": 254.03,
+      "within_6in_pct": 4.76,
+      "within_12in_pct": 16.67
+    },
+    "two_view": null,
+    "per_clip": {
+      "190321_camera0": {
+        "gt_in": 227.3271929539983,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "190321_camera1": {
+        "gt_in": 227.3752161058119,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "190347_camera1": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "190401_camera0": {
+        "gt_in": 239.09551180286144,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "190401_camera1": {
+        "gt_in": 226.469309500492,
+        "pred_in": 212.82936000744718,
+        "err_in": -13.63994949304481,
+        "abs_err_in": 13.63994949304481,
+        "status": "ok"
+      },
+      "190453_camera0": {
+        "gt_in": 242.40651683041165,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "190453_camera1": {
+        "gt_in": 233.80738714069687,
+        "pred_in": 210.97822052263217,
+        "err_in": -22.829166618064704,
+        "abs_err_in": 22.829166618064704,
+        "status": "ok"
+      },
+      "190623_camera0": {
+        "gt_in": 206.8304917902889,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "190623_camera1": {
+        "gt_in": 208.57198942984218,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "190746_camera0": {
+        "gt_in": 209.152595298498,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "190746_camera1": {
+        "gt_in": 210.5561198670619,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "190832_camera0": {
+        "gt_in": 163.8628497804704,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "190832_camera1": {
+        "gt_in": 155.12744565997468,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "191021_camera0": {
+        "gt_in": null,
+        "pred_in": 264.41003508494487,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "ok"
+      },
+      "191059_camera0": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191059_camera1": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191116_camera0": {
+        "gt_in": 89.32617950006114,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "191116_camera1": {
+        "gt_in": 95.73411286796687,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "191146_camera0": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191146_camera1": {
+        "gt_in": null,
+        "pred_in": 294.622880717612,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "ok"
+      },
+      "191230_camera0": {
+        "gt_in": 85.49242631789534,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191230_camera1": {
+        "gt_in": 108.04782470650305,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191312_camera0": {
+        "gt_in": 99.61622025222357,
+        "pred_in": 87.70423293412583,
+        "err_in": -11.911987318097744,
+        "abs_err_in": 11.911987318097744,
+        "status": "ok"
+      },
+      "191312_camera1": {
+        "gt_in": 111.52382646709552,
+        "pred_in": 141.62960073703223,
+        "err_in": 30.105774269936717,
+        "abs_err_in": 30.105774269936717,
+        "status": "ok"
+      },
+      "191507_camera0": {
+        "gt_in": 110.08713303947701,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191507_camera1": {
+        "gt_in": 104.25817738489485,
+        "pred_in": 117.70401813612585,
+        "err_in": 13.445840751231003,
+        "abs_err_in": 13.445840751231003,
+        "status": "ok"
+      },
+      "191551_camera0": {
+        "gt_in": 112.06984355387061,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "191551_camera1": {
+        "gt_in": 117.66322131607971,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191638_camera0": {
+        "gt_in": 113.99414053325638,
+        "pred_in": 149.93840723883997,
+        "err_in": 35.94426670558359,
+        "abs_err_in": 35.94426670558359,
+        "status": "ok"
+      },
+      "191638_camera1": {
+        "gt_in": 109.02681090163549,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "191808_camera0": {
+        "gt_in": 132.81960311267034,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191808_camera1": {
+        "gt_in": 139.5449327674607,
+        "pred_in": 128.2521620121903,
+        "err_in": -11.292770755270396,
+        "abs_err_in": 11.292770755270396,
+        "status": "ok"
+      },
+      "191843_camera0": {
+        "gt_in": 123.55964184522752,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191843_camera1": {
+        "gt_in": 134.6952917531115,
+        "pred_in": 134.58748341623172,
+        "err_in": -0.10780833687977065,
+        "abs_err_in": 0.10780833687977065,
+        "status": "ok"
+      },
+      "191952_camera0": {
+        "gt_in": 107.28838451236284,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191952_camera1": {
+        "gt_in": 115.28261658175916,
+        "pred_in": 147.53460280051576,
+        "err_in": 32.2519862187566,
+        "abs_err_in": 32.2519862187566,
+        "status": "ok"
+      },
+      "192025_camera0": {
+        "gt_in": 110.22438034316743,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "192025_camera1": {
+        "gt_in": 102.29921058525815,
+        "pred_in": 117.82935823811698,
+        "err_in": 15.53014765285883,
+        "abs_err_in": 15.53014765285883,
+        "status": "ok"
+      },
+      "192056_camera0": {
+        "gt_in": 120.02279949883831,
+        "pred_in": 173.68870479022974,
+        "err_in": 53.665905291391425,
+        "abs_err_in": 53.665905291391425,
+        "status": "ok"
+      },
+      "192056_camera1": {
+        "gt_in": 121.7810624621107,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "192101_camera0": {
+        "gt_in": 101.70202046774094,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "192101_camera1": {
+        "gt_in": 106.04021424043682,
+        "pred_in": 125.47937062021268,
+        "err_in": 19.439156379775852,
+        "abs_err_in": 19.439156379775852,
+        "status": "ok"
+      },
+      "192148_camera0": {
+        "gt_in": 107.39099571464271,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "192148_camera1": {
+        "gt_in": 121.28443153417575,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "192235_camera0": {
+        "gt_in": 131.67817529134152,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "192235_camera1": {
+        "gt_in": 132.84458323601,
+        "pred_in": 171.57509011851005,
+        "err_in": 38.73050688250004,
+        "abs_err_in": 38.73050688250004,
+        "status": "ok"
+      },
+      "192240_camera0": {
+        "gt_in": 115.90724697355859,
+        "pred_in": 161.2850002199777,
+        "err_in": 45.377753246419104,
+        "abs_err_in": 45.377753246419104,
+        "status": "ok"
+      },
+      "192240_camera1": {
+        "gt_in": 119.3802223570803,
+        "pred_in": 215.75148542663464,
+        "err_in": 96.37126306955435,
+        "abs_err_in": 96.37126306955435,
+        "status": "ok"
+      },
+      "192414_camera0": {
+        "gt_in": null,
+        "pred_in": 194.06105557592994,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "ok"
+      },
+      "192503_camera0": {
+        "gt_in": 239.58989012706598,
+        "pred_in": 84.71863235509221,
+        "err_in": -154.87125777197377,
+        "abs_err_in": 154.87125777197377,
+        "status": "ok"
+      },
+      "192503_camera1": {
+        "gt_in": 230.61904823768396,
+        "pred_in": 246.78199447276666,
+        "err_in": 16.1629462350827,
+        "abs_err_in": 16.1629462350827,
+        "status": "ok"
+      },
+      "192557_camera0": {
+        "gt_in": 260.4125397614077,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "192557_camera1": {
+        "gt_in": 243.84691848624237,
+        "pred_in": 216.59203921457942,
+        "err_in": -27.254879271662958,
+        "abs_err_in": 27.254879271662958,
+        "status": "ok"
+      },
+      "192728_camera0": {
+        "gt_in": null,
+        "pred_in": 173.90623301448633,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "ok"
+      },
+      "192807_camera0": {
+        "gt_in": 231.67857453184274,
+        "pred_in": 203.29285045894258,
+        "err_in": -28.38572407290016,
+        "abs_err_in": 28.38572407290016,
+        "status": "ok"
+      },
+      "192807_camera1": {
+        "gt_in": 225.04278977805586,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "192901_camera0": {
+        "gt_in": null,
+        "pred_in": 212.9287372840787,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "ok"
+      },
+      "192953_camera0": {
+        "gt_in": 230.92470108615083,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "192953_camera1": {
+        "gt_in": 228.16992886704298,
+        "pred_in": 288.3067688858263,
+        "err_in": 60.13684001878329,
+        "abs_err_in": 60.13684001878329,
+        "status": "ok"
+      },
+      "193205_camera0": {
+        "gt_in": null,
+        "pred_in": 238.3488068504606,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "ok"
+      },
+      "193304_camera0": {
+        "gt_in": 264.1446399797923,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "193304_camera1": {
+        "gt_in": 255.95051548056358,
+        "pred_in": 232.97956204696325,
+        "err_in": -22.97095343360033,
+        "abs_err_in": 22.97095343360033,
+        "status": "ok"
+      },
+      "193413_camera0": {
+        "gt_in": 281.6240235512305,
+        "pred_in": 205.68803275772453,
+        "err_in": -75.93599079350597,
+        "abs_err_in": 75.93599079350597,
+        "status": "ok"
+      },
+      "193413_camera1": {
+        "gt_in": 267.51958370587244,
+        "pred_in": 216.77683761825915,
+        "err_in": -50.742746087613284,
+        "abs_err_in": 50.742746087613284,
+        "status": "ok"
+      },
+      "193524_camera0": {
+        "gt_in": 278.87873055663823,
+        "pred_in": 228.55614630984275,
+        "err_in": -50.322584246795486,
+        "abs_err_in": 50.322584246795486,
+        "status": "ok"
+      },
+      "193524_camera1": {
+        "gt_in": 258.40599044305714,
+        "pred_in": 208.3524782754784,
+        "err_in": -50.05351216757873,
+        "abs_err_in": 50.05351216757873,
+        "status": "ok"
+      },
+      "193908_camera0": {
+        "gt_in": 230.52702159503602,
+        "pred_in": 2.5646936099940945,
+        "err_in": -227.96232798504192,
+        "abs_err_in": 227.96232798504192,
+        "status": "ok"
+      },
+      "193908_camera1": {
+        "gt_in": 228.18021413908198,
+        "pred_in": 219.84282878747211,
+        "err_in": -8.337385351609868,
+        "abs_err_in": 8.337385351609868,
+        "status": "ok"
+      },
+      "194059_camera0": {
+        "gt_in": 203.8889255433036,
+        "pred_in": 23.28896206487505,
+        "err_in": -180.59996347842855,
+        "abs_err_in": 180.59996347842855,
+        "status": "ok"
+      },
+      "194059_camera1": {
+        "gt_in": 201.19154128668725,
+        "pred_in": 172.47379013529726,
+        "err_in": -28.71775115138999,
+        "abs_err_in": 28.71775115138999,
+        "status": "ok"
+      },
+      "194148_camera0": {
+        "gt_in": 184.6359831508373,
+        "pred_in": -12.29344041816979,
+        "err_in": -196.92942356900707,
+        "abs_err_in": 196.92942356900707,
+        "status": "ok"
+      },
+      "194148_camera1": {
+        "gt_in": 180.2344349218871,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "194259_camera0": {
+        "gt_in": 171.41811076528114,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "194523_camera0": {
+        "gt_in": 127.91347549539246,
+        "pred_in": 124.79362108815697,
+        "err_in": -3.1198544072354935,
+        "abs_err_in": 3.1198544072354935,
+        "status": "ok"
+      },
+      "194523_camera1": {
+        "gt_in": 127.18592166780317,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "194647_camera0": {
+        "gt_in": 150.58190000466428,
+        "pred_in": 199.55124513107197,
+        "err_in": 48.96934512640769,
+        "abs_err_in": 48.96934512640769,
+        "status": "ok"
+      },
+      "194647_camera1": {
+        "gt_in": 149.95576895251122,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "194725_camera0": {
+        "gt_in": 123.99220643702114,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "194725_camera1": {
+        "gt_in": 127.42348003768201,
+        "pred_in": 121.25811184802114,
+        "err_in": -6.165368189660867,
+        "abs_err_in": 6.165368189660867,
+        "status": "ok"
+      },
+      "194756_camera0": {
+        "gt_in": 154.35848322194113,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "194756_camera1": {
+        "gt_in": 144.2180299325164,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "194840_camera0": {
+        "gt_in": 164.4494952801521,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "194840_camera1": {
+        "gt_in": 162.4644549144205,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "194934_camera0": {
+        "gt_in": 115.49494119380532,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "194934_camera1": {
+        "gt_in": 123.74847245990333,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "195014_camera0": {
+        "gt_in": 160.99321322309905,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "195014_camera1": {
+        "gt_in": 159.45476851802738,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "195309_camera0": {
+        "gt_in": 275.93753009641296,
+        "pred_in": 237.4548110422461,
+        "err_in": -38.482719054166864,
+        "abs_err_in": 38.482719054166864,
+        "status": "ok"
+      },
+      "195309_camera1": {
+        "gt_in": 258.51298278136437,
+        "pred_in": 232.17406983408773,
+        "err_in": -26.33891294727664,
+        "abs_err_in": 26.33891294727664,
+        "status": "ok"
+      },
+      "195501_camera0": {
+        "gt_in": 308.3895524712051,
+        "pred_in": 378.58660490777027,
+        "err_in": 70.19705243656517,
+        "abs_err_in": 70.19705243656517,
+        "status": "ok"
+      },
+      "195501_camera1": {
+        "gt_in": 284.29353192566333,
+        "pred_in": 266.9262951912242,
+        "err_in": -17.367236734439132,
+        "abs_err_in": 17.367236734439132,
+        "status": "ok"
+      },
+      "195725_camera0": {
+        "gt_in": 304.5525300034771,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "195725_camera1": {
+        "gt_in": 272.9448685506546,
+        "pred_in": 236.10905965765335,
+        "err_in": -36.83580889300123,
+        "abs_err_in": 36.83580889300123,
+        "status": "ok"
+      },
+      "195818_camera0": {
+        "gt_in": 272.0951720876227,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "195818_camera1": {
+        "gt_in": 265.3063433066267,
+        "pred_in": 292.18649757542136,
+        "err_in": 26.880154268794684,
+        "abs_err_in": 26.880154268794684,
+        "status": "ok"
+      },
+      "195919_camera0": {
+        "gt_in": 247.55142941946045,
+        "pred_in": -6.47867851718817,
+        "err_in": -254.03010793664862,
+        "abs_err_in": 254.03010793664862,
+        "status": "ok"
+      },
+      "195919_camera1": {
+        "gt_in": 249.1106015235199,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "200200_camera0": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "200200_camera1": {
+        "gt_in": null,
+        "pred_in": 166.916544200328,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "ok"
+      },
+      "200306_camera0": {
+        "gt_in": 154.7115262009177,
+        "pred_in": 147.46047347769309,
+        "err_in": -7.251052723224603,
+        "abs_err_in": 7.251052723224603,
+        "status": "ok"
+      },
+      "200306_camera1": {
+        "gt_in": 163.01674592462157,
+        "pred_in": 144.7488240028347,
+        "err_in": -18.267921921786865,
+        "abs_err_in": 18.267921921786865,
+        "status": "ok"
+      },
+      "200349_camera0": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "200349_camera1": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "200436_camera0": {
+        "gt_in": null,
+        "pred_in": 187.4857195587781,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "ok"
+      },
+      "200741_camera0": {
+        "gt_in": 245.7744128828125,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      }
+    }
+  },
+  "tensorrt": {
+    "source": "tensorrt",
+    "deselection": {
+      "n_clips": 105,
+      "total_records": 15750,
+      "accepted_before_desel": 5112,
+      "accepted_after_desel": 3106,
+      "deselected_by_v4": 2039,
+      "clips_lt_8_accepted": 2
+    },
+    "scoring": {
+      "n_scored": 37,
+      "n_failed": 53,
+      "mae_in": 48.247,
+      "rmse_in": 74.27,
+      "bias_in": -17.56,
+      "median_abs_err_in": 32.127,
+      "max_abs_err_in": 253.915,
+      "within_6in_pct": 13.51,
+      "within_12in_pct": 21.62
+    },
+    "two_view": null,
+    "per_clip": {
+      "190321_camera0": {
+        "gt_in": 227.3271929539983,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "190321_camera1": {
+        "gt_in": 227.3752161058119,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "190347_camera1": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "190401_camera0": {
+        "gt_in": 239.09551180286144,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_crossing"
+      },
+      "190401_camera1": {
+        "gt_in": 226.469309500492,
+        "pred_in": 220.37286826194546,
+        "err_in": -6.096441238546532,
+        "abs_err_in": 6.096441238546532,
+        "status": "ok"
+      },
+      "190453_camera0": {
+        "gt_in": 242.40651683041165,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "190453_camera1": {
+        "gt_in": 233.80738714069687,
+        "pred_in": 213.90649618348897,
+        "err_in": -19.900890957207906,
+        "abs_err_in": 19.900890957207906,
+        "status": "ok"
+      },
+      "190623_camera0": {
+        "gt_in": 206.8304917902889,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "190623_camera1": {
+        "gt_in": 208.57198942984218,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "190746_camera0": {
+        "gt_in": 209.152595298498,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "190746_camera1": {
+        "gt_in": 210.5561198670619,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "190832_camera0": {
+        "gt_in": 163.8628497804704,
+        "pred_in": 139.0254813993308,
+        "err_in": -24.837368381139612,
+        "abs_err_in": 24.837368381139612,
+        "status": "ok"
+      },
+      "190832_camera1": {
+        "gt_in": 155.12744565997468,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "191021_camera0": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "191059_camera0": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191059_camera1": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191116_camera0": {
+        "gt_in": 89.32617950006114,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "191116_camera1": {
+        "gt_in": 95.73411286796687,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "191146_camera0": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191146_camera1": {
+        "gt_in": null,
+        "pred_in": 274.21778519196783,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "ok"
+      },
+      "191230_camera0": {
+        "gt_in": 85.49242631789534,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191230_camera1": {
+        "gt_in": 108.04782470650305,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "191312_camera0": {
+        "gt_in": 99.61622025222357,
+        "pred_in": 93.79098412125414,
+        "err_in": -5.825236130969429,
+        "abs_err_in": 5.825236130969429,
+        "status": "ok"
+      },
+      "191312_camera1": {
+        "gt_in": 111.52382646709552,
+        "pred_in": 143.65056097309431,
+        "err_in": 32.1267345059988,
+        "abs_err_in": 32.1267345059988,
+        "status": "ok"
+      },
+      "191507_camera0": {
+        "gt_in": 110.08713303947701,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191507_camera1": {
+        "gt_in": 104.25817738489485,
+        "pred_in": 119.33425487031616,
+        "err_in": 15.076077485421308,
+        "abs_err_in": 15.076077485421308,
+        "status": "ok"
+      },
+      "191551_camera0": {
+        "gt_in": 112.06984355387061,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "191551_camera1": {
+        "gt_in": 117.66322131607971,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191638_camera0": {
+        "gt_in": 113.99414053325638,
+        "pred_in": 153.95524835696688,
+        "err_in": 39.96110782371049,
+        "abs_err_in": 39.96110782371049,
+        "status": "ok"
+      },
+      "191638_camera1": {
+        "gt_in": 109.02681090163549,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "191808_camera0": {
+        "gt_in": 132.81960311267034,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191808_camera1": {
+        "gt_in": 139.5449327674607,
+        "pred_in": 129.21300911873084,
+        "err_in": -10.331923648729855,
+        "abs_err_in": 10.331923648729855,
+        "status": "ok"
+      },
+      "191843_camera0": {
+        "gt_in": 123.55964184522752,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191843_camera1": {
+        "gt_in": 134.6952917531115,
+        "pred_in": 136.24529839287564,
+        "err_in": 1.550006639764149,
+        "abs_err_in": 1.550006639764149,
+        "status": "ok"
+      },
+      "191952_camera0": {
+        "gt_in": 107.28838451236284,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "191952_camera1": {
+        "gt_in": 115.28261658175916,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "192025_camera0": {
+        "gt_in": 110.22438034316743,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "192025_camera1": {
+        "gt_in": 102.29921058525815,
+        "pred_in": 116.44954948678158,
+        "err_in": 14.150338901523426,
+        "abs_err_in": 14.150338901523426,
+        "status": "ok"
+      },
+      "192056_camera0": {
+        "gt_in": 120.02279949883831,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "192056_camera1": {
+        "gt_in": 121.7810624621107,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "192101_camera0": {
+        "gt_in": 101.70202046774094,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "192101_camera1": {
+        "gt_in": 106.04021424043682,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "192148_camera0": {
+        "gt_in": 107.39099571464271,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "192148_camera1": {
+        "gt_in": 121.28443153417575,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "192235_camera0": {
+        "gt_in": 131.67817529134152,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "192235_camera1": {
+        "gt_in": 132.84458323601,
+        "pred_in": 174.13051475124217,
+        "err_in": 41.285931515232164,
+        "abs_err_in": 41.285931515232164,
+        "status": "ok"
+      },
+      "192240_camera0": {
+        "gt_in": 115.90724697355859,
+        "pred_in": 187.7852499023352,
+        "err_in": 71.87800292877662,
+        "abs_err_in": 71.87800292877662,
+        "status": "ok"
+      },
+      "192240_camera1": {
+        "gt_in": 119.3802223570803,
+        "pred_in": 220.32912665820524,
+        "err_in": 100.94890430112494,
+        "abs_err_in": 100.94890430112494,
+        "status": "ok"
+      },
+      "192414_camera0": {
+        "gt_in": null,
+        "pred_in": 200.7266675766196,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "ok"
+      },
+      "192503_camera0": {
+        "gt_in": 239.58989012706598,
+        "pred_in": 242.676178425045,
+        "err_in": 3.0862882979790243,
+        "abs_err_in": 3.0862882979790243,
+        "status": "ok"
+      },
+      "192503_camera1": {
+        "gt_in": 230.61904823768396,
+        "pred_in": 265.70229505188615,
+        "err_in": 35.0832468142022,
+        "abs_err_in": 35.0832468142022,
+        "status": "ok"
+      },
+      "192557_camera0": {
+        "gt_in": 260.4125397614077,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "192557_camera1": {
+        "gt_in": 243.84691848624237,
+        "pred_in": 217.60896742412115,
+        "err_in": -26.237951062121226,
+        "abs_err_in": 26.237951062121226,
+        "status": "ok"
+      },
+      "192728_camera0": {
+        "gt_in": null,
+        "pred_in": 181.66558198570868,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "ok"
+      },
+      "192807_camera0": {
+        "gt_in": 231.67857453184274,
+        "pred_in": 180.91762803254207,
+        "err_in": -50.76094649930067,
+        "abs_err_in": 50.76094649930067,
+        "status": "ok"
+      },
+      "192807_camera1": {
+        "gt_in": 225.04278977805586,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "192901_camera0": {
+        "gt_in": null,
+        "pred_in": 220.01244582673402,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "ok"
+      },
+      "192953_camera0": {
+        "gt_in": 230.92470108615083,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "192953_camera1": {
+        "gt_in": 228.16992886704298,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "193205_camera0": {
+        "gt_in": null,
+        "pred_in": 246.57545779400408,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "ok"
+      },
+      "193304_camera0": {
+        "gt_in": 264.1446399797923,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "193304_camera1": {
+        "gt_in": 255.95051548056358,
+        "pred_in": 236.04832597960458,
+        "err_in": -19.902189500958997,
+        "abs_err_in": 19.902189500958997,
+        "status": "ok"
+      },
+      "193413_camera0": {
+        "gt_in": 281.6240235512305,
+        "pred_in": 154.97776081721824,
+        "err_in": -126.64626273401225,
+        "abs_err_in": 126.64626273401225,
+        "status": "ok"
+      },
+      "193413_camera1": {
+        "gt_in": 267.51958370587244,
+        "pred_in": 219.82143561142578,
+        "err_in": -47.69814809444665,
+        "abs_err_in": 47.69814809444665,
+        "status": "ok"
+      },
+      "193524_camera0": {
+        "gt_in": 278.87873055663823,
+        "pred_in": 151.91568658747303,
+        "err_in": -126.9630439691652,
+        "abs_err_in": 126.9630439691652,
+        "status": "ok"
+      },
+      "193524_camera1": {
+        "gt_in": 258.40599044305714,
+        "pred_in": 211.18311808744147,
+        "err_in": -47.222872355615664,
+        "abs_err_in": 47.222872355615664,
+        "status": "ok"
+      },
+      "193908_camera0": {
+        "gt_in": 230.52702159503602,
+        "pred_in": 2.8105615932308967,
+        "err_in": -227.71646000180513,
+        "abs_err_in": 227.71646000180513,
+        "status": "ok"
+      },
+      "193908_camera1": {
+        "gt_in": 228.18021413908198,
+        "pred_in": 222.60173955462577,
+        "err_in": -5.578474584456217,
+        "abs_err_in": 5.578474584456217,
+        "status": "ok"
+      },
+      "194059_camera0": {
+        "gt_in": 203.8889255433036,
+        "pred_in": 107.16154951790215,
+        "err_in": -96.72737602540145,
+        "abs_err_in": 96.72737602540145,
+        "status": "ok"
+      },
+      "194059_camera1": {
+        "gt_in": 201.19154128668725,
+        "pred_in": 174.97477119226252,
+        "err_in": -26.21677009442473,
+        "abs_err_in": 26.21677009442473,
+        "status": "ok"
+      },
+      "194148_camera0": {
+        "gt_in": 184.6359831508373,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "194148_camera1": {
+        "gt_in": 180.2344349218871,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "194259_camera0": {
+        "gt_in": 171.41811076528114,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "194523_camera0": {
+        "gt_in": 127.91347549539246,
+        "pred_in": 190.99678002107535,
+        "err_in": 63.08330452568289,
+        "abs_err_in": 63.08330452568289,
+        "status": "ok"
+      },
+      "194523_camera1": {
+        "gt_in": 127.18592166780317,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "194647_camera0": {
+        "gt_in": 150.58190000466428,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "194647_camera1": {
+        "gt_in": 149.95576895251122,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "194725_camera0": {
+        "gt_in": 123.99220643702114,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "194725_camera1": {
+        "gt_in": 127.42348003768201,
+        "pred_in": 126.95546019676517,
+        "err_in": -0.46801984091683835,
+        "abs_err_in": 0.46801984091683835,
+        "status": "ok"
+      },
+      "194756_camera0": {
+        "gt_in": 154.35848322194113,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "194756_camera1": {
+        "gt_in": 144.2180299325164,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "194840_camera0": {
+        "gt_in": 164.4494952801521,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "194840_camera1": {
+        "gt_in": 162.4644549144205,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "194934_camera0": {
+        "gt_in": 115.49494119380532,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "194934_camera1": {
+        "gt_in": 123.74847245990333,
+        "pred_in": 160.10630878970795,
+        "err_in": 36.35783632980463,
+        "abs_err_in": 36.35783632980463,
+        "status": "ok"
+      },
+      "195014_camera0": {
+        "gt_in": 160.99321322309905,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "no_fit"
+      },
+      "195014_camera1": {
+        "gt_in": 159.45476851802738,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "195309_camera0": {
+        "gt_in": 275.93753009641296,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "195309_camera1": {
+        "gt_in": 258.51298278136437,
+        "pred_in": 235.18497184059675,
+        "err_in": -23.328010940767626,
+        "abs_err_in": 23.328010940767626,
+        "status": "ok"
+      },
+      "195501_camera0": {
+        "gt_in": 308.3895524712051,
+        "pred_in": 386.1832166800531,
+        "err_in": 77.79366420884799,
+        "abs_err_in": 77.79366420884799,
+        "status": "ok"
+      },
+      "195501_camera1": {
+        "gt_in": 284.29353192566333,
+        "pred_in": 270.49770113913326,
+        "err_in": -13.795830786530075,
+        "abs_err_in": 13.795830786530075,
+        "status": "ok"
+      },
+      "195725_camera0": {
+        "gt_in": 304.5525300034771,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "195725_camera1": {
+        "gt_in": 272.9448685506546,
+        "pred_in": 238.73492910681952,
+        "err_in": -34.209939443835054,
+        "abs_err_in": 34.209939443835054,
+        "status": "ok"
+      },
+      "195818_camera0": {
+        "gt_in": 272.0951720876227,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "195818_camera1": {
+        "gt_in": 265.3063433066267,
+        "pred_in": 300.61953843538305,
+        "err_in": 35.31319512875638,
+        "abs_err_in": 35.31319512875638,
+        "status": "ok"
+      },
+      "195919_camera0": {
+        "gt_in": 247.55142941946045,
+        "pred_in": -6.363413568866932,
+        "err_in": -253.9148429883274,
+        "abs_err_in": 253.9148429883274,
+        "status": "ok"
+      },
+      "195919_camera1": {
+        "gt_in": 249.1106015235199,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "200200_camera0": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "200200_camera1": {
+        "gt_in": null,
+        "pred_in": 176.61004863088547,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "ok"
+      },
+      "200306_camera0": {
+        "gt_in": 154.7115262009177,
+        "pred_in": 147.93511094449804,
+        "err_in": -6.776415256419654,
+        "abs_err_in": 6.776415256419654,
+        "status": "ok"
+      },
+      "200306_camera1": {
+        "gt_in": 163.01674592462157,
+        "pred_in": 146.73975186865076,
+        "err_in": -16.276994055970817,
+        "abs_err_in": 16.276994055970817,
+        "status": "ok"
+      },
+      "200349_camera0": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "200349_camera1": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "200436_camera0": {
+        "gt_in": null,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      },
+      "200741_camera0": {
+        "gt_in": 245.7744128828125,
+        "pred_in": null,
+        "err_in": null,
+        "abs_err_in": null,
+        "status": "few_points"
+      }
+    }
+  },
+  "top_diffs": [
+    {
+      "clip_id": "192503_camera0",
+      "gt_in": 239.58989012706598,
+      "pt_pred_in": 84.71863235509221,
+      "trt_pred_in": 242.676178425045,
+      "pt_abs_err_in": 154.87125777197377,
+      "trt_abs_err_in": 3.0862882979790243,
+      "delta_abs_err_in": -151.785
+    },
+    {
+      "clip_id": "194059_camera0",
+      "gt_in": 203.8889255433036,
+      "pt_pred_in": 23.28896206487505,
+      "trt_pred_in": 107.16154951790215,
+      "pt_abs_err_in": 180.59996347842855,
+      "trt_abs_err_in": 96.72737602540145,
+      "delta_abs_err_in": -83.873
+    },
+    {
+      "clip_id": "193524_camera0",
+      "gt_in": 278.87873055663823,
+      "pt_pred_in": 228.55614630984275,
+      "trt_pred_in": 151.91568658747303,
+      "pt_abs_err_in": 50.322584246795486,
+      "trt_abs_err_in": 126.9630439691652,
+      "delta_abs_err_in": 76.64
+    },
+    {
+      "clip_id": "194523_camera0",
+      "gt_in": 127.91347549539246,
+      "pt_pred_in": 124.79362108815697,
+      "trt_pred_in": 190.99678002107535,
+      "pt_abs_err_in": 3.1198544072354935,
+      "trt_abs_err_in": 63.08330452568289,
+      "delta_abs_err_in": 59.963
+    },
+    {
+      "clip_id": "193413_camera0",
+      "gt_in": 281.6240235512305,
+      "pt_pred_in": 205.68803275772453,
+      "trt_pred_in": 154.97776081721824,
+      "pt_abs_err_in": 75.93599079350597,
+      "trt_abs_err_in": 126.64626273401225,
+      "delta_abs_err_in": 50.71
+    },
+    {
+      "clip_id": "192240_camera0",
+      "gt_in": 115.90724697355859,
+      "pt_pred_in": 161.2850002199777,
+      "trt_pred_in": 187.7852499023352,
+      "pt_abs_err_in": 45.377753246419104,
+      "trt_abs_err_in": 71.87800292877662,
+      "delta_abs_err_in": 26.5
+    },
+    {
+      "clip_id": "192807_camera0",
+      "gt_in": 231.67857453184274,
+      "pt_pred_in": 203.29285045894258,
+      "trt_pred_in": 180.91762803254207,
+      "pt_abs_err_in": 28.38572407290016,
+      "trt_abs_err_in": 50.76094649930067,
+      "delta_abs_err_in": 22.375
+    },
+    {
+      "clip_id": "192503_camera1",
+      "gt_in": 230.61904823768396,
+      "pt_pred_in": 246.78199447276666,
+      "trt_pred_in": 265.70229505188615,
+      "pt_abs_err_in": 16.1629462350827,
+      "trt_abs_err_in": 35.0832468142022,
+      "delta_abs_err_in": 18.92
+    },
+    {
+      "clip_id": "195818_camera1",
+      "gt_in": 265.3063433066267,
+      "pt_pred_in": 292.18649757542136,
+      "trt_pred_in": 300.61953843538305,
+      "pt_abs_err_in": 26.880154268794684,
+      "trt_abs_err_in": 35.31319512875638,
+      "delta_abs_err_in": 8.433
+    },
+    {
+      "clip_id": "195501_camera0",
+      "gt_in": 308.3895524712051,
+      "pt_pred_in": 378.58660490777027,
+      "trt_pred_in": 386.1832166800531,
+      "pt_abs_err_in": 70.19705243656517,
+      "trt_abs_err_in": 77.79366420884799,
+      "delta_abs_err_in": 7.597
+    },
+    {
+      "clip_id": "190401_camera1",
+      "gt_in": 226.469309500492,
+      "pt_pred_in": 212.82936000744718,
+      "trt_pred_in": 220.37286826194546,
+      "pt_abs_err_in": 13.63994949304481,
+      "trt_abs_err_in": 6.096441238546532,
+      "delta_abs_err_in": -7.544
+    },
+    {
+      "clip_id": "191312_camera0",
+      "gt_in": 99.61622025222357,
+      "pt_pred_in": 87.70423293412583,
+      "trt_pred_in": 93.79098412125414,
+      "pt_abs_err_in": 11.911987318097744,
+      "trt_abs_err_in": 5.825236130969429,
+      "delta_abs_err_in": -6.087
+    },
+    {
+      "clip_id": "194725_camera1",
+      "gt_in": 127.42348003768201,
+      "pt_pred_in": 121.25811184802114,
+      "trt_pred_in": 126.95546019676517,
+      "pt_abs_err_in": 6.165368189660867,
+      "trt_abs_err_in": 0.46801984091683835,
+      "delta_abs_err_in": -5.697
+    },
+    {
+      "clip_id": "192240_camera1",
+      "gt_in": 119.3802223570803,
+      "pt_pred_in": 215.75148542663464,
+      "trt_pred_in": 220.32912665820524,
+      "pt_abs_err_in": 96.37126306955435,
+      "trt_abs_err_in": 100.94890430112494,
+      "delta_abs_err_in": 4.578
+    },
+    {
+      "clip_id": "191638_camera0",
+      "gt_in": 113.99414053325638,
+      "pt_pred_in": 149.93840723883997,
+      "trt_pred_in": 153.95524835696688,
+      "pt_abs_err_in": 35.94426670558359,
+      "trt_abs_err_in": 39.96110782371049,
+      "delta_abs_err_in": 4.017
+    }
+  ]
+}
