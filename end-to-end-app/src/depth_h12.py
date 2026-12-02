@@ -373,3 +373,56 @@ def _plane_in_front(K_a: np.ndarray, R: np.ndarray, t: np.ndarray, plane: WaterP
     pts_b = (R @ (rays * lam)) + np.asarray(t, float).reshape(3, 1)
     ok = (lam > 0) & np.isfinite(lam) & (pts_b[2] > 0)
     return float(np.mean(ok)) > 0.9
+
+
+# ---------------------------------------------------------------------------
+# Diagnostics: check the Fusion JSON against camera B's OWN view of the water
+# ---------------------------------------------------------------------------
+
+def plane_in_b(R: np.ndarray, t: np.ndarray, plane_a: WaterPlane) -> tuple[np.ndarray, float]:
+    """Where the Fusion pose says A's water surface is, in B's image frame: ``(n_B, d_B)``.
+
+    ``n_A . p_A + d_A = 0`` and ``p_A = R^T (p_B - t)``  =>  ``n_B = R n_A``, ``d_B = d_A - n_B . t``.
+    """
+    n_b = np.asarray(R, float) @ plane_a.n
+    return n_b, float(plane_a.d - n_b @ np.asarray(t, float))
+
+
+def up_angles(n: np.ndarray) -> tuple[float, float]:
+    """``(roll_deg, tilt_deg)`` of a camera relative to the water, from the water's up-normal in the
+    camera's image frame (x right, y down, z forward).
+
+    roll: how far the horizon is rotated in the image (0 = level).  tilt: how far the camera looks
+    down (0 = horizontal, 90 = straight down).
+    """
+    n = np.asarray(n, float)
+    return float(np.degrees(np.arctan2(n[0], -n[1]))), float(np.degrees(np.arctan2(-n[2], -n[1])))
+
+
+def rotation_between(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Smallest rotation taking unit vector ``a`` onto unit vector ``b``."""
+    a = np.asarray(a, float) / np.linalg.norm(a)
+    b = np.asarray(b, float) / np.linalg.norm(b)
+    v, c = np.cross(a, b), float(a @ b)
+    s = np.linalg.norm(v)
+    if s < 1e-12:
+        return np.eye(3) if c > 0 else -np.eye(3)
+    vx = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + vx + vx @ vx * ((1 - c) / s ** 2)
+
+
+def level_pose(R: np.ndarray, t: np.ndarray, plane_a: WaterPlane,
+               plane_b: WaterPlane) -> tuple[np.ndarray, np.ndarray]:
+    """Correct the Fusion pose with B's own water fit.
+
+    Both cameras see the same water, so the pose MUST carry A's water normal onto B's measured one and
+    put the water at B's measured distance.  This fixes the tilt / roll part of the rotation and the
+    height part of the translation; the yaw about the vertical and the sideways shift — which the water
+    cannot see — are kept from the Fusion JSON.
+    """
+    n_pred, _ = plane_in_b(R, t, plane_a)
+    R2 = rotation_between(n_pred, plane_b.n) @ np.asarray(R, float)
+    n_b = plane_b.n
+    t = np.asarray(t, float)
+    t2 = t + ((plane_a.d - plane_b.d) - n_b @ t) * n_b        # so that d_A - n_b.t2 = d_B
+    return R2, t2

@@ -235,3 +235,67 @@ def test_first_ok_falls_back_and_says_why() -> None:
     assert r.ok and "skipped: depth+fusion: no Fusion JSON" in r.message
     r2 = ph.first_ok(bad, bad)(None, None, None)
     assert not r2.ok and r2.message.count("no Fusion JSON") == 2
+
+
+# -- diagnostics: Fusion JSON vs camera B's own water fit -----------------------------
+
+def _rot_z(deg):
+    a = np.radians(deg)
+    return np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
+
+
+def test_up_angles_read_roll_and_tilt() -> None:
+    roll, tilt = dh.up_angles(N_A)
+    assert abs(roll) < 1e-9 and abs(tilt - 35.0) < 1e-9
+    roll, _ = dh.up_angles(_rot_z(5.0) @ N_A)                   # camera rolled 5 deg
+    assert abs(abs(roll) - 5.0) < 0.2
+
+
+def test_plane_in_b_matches_the_true_water_in_b() -> None:
+    pa = dh.WaterPlane(N_A, D_A, 0, 0, 0.0)
+    n_b, d_b = dh.plane_in_b(R_AB, T_AB, pa)
+    assert np.allclose(n_b, N_B) and abs(d_b - D_B) < 1e-9
+
+
+def test_level_pose_removes_a_roll_error_in_the_fusion_json() -> None:
+    """A Fusion rotation that is 3 deg off in roll (about B's optical axis) puts the plane visibly off;
+    correcting the pose with B's own water fit brings it back."""
+    pa = dh.fit_water_plane(_xyz(K_A, N_A, D_A, 0.005))
+    pb = dh.fit_water_plane(_xyz(K_B, N_B, D_B, 0.005, seed=1))
+    R_bad = _rot_z(3.0) @ R_AB
+    want = _truth(PIX, K_A, N_A, D_A, R_AB, T_AB, K_B)
+    err_bad = np.abs(ph.map_points(dh.plane_homography(K_A, K_B, R_bad, T_AB, pa.n, pa.d), PIX) - want).max()
+    R2, t2 = dh.level_pose(R_bad, T_AB, pa, pb)
+    n2, d2 = dh.plane_in_b(R2, t2, pa)
+    assert np.allclose(n2, pb.n, atol=1e-9) and abs(d2 - pb.d) < 1e-9
+    err_fix = np.abs(ph.map_points(dh.plane_homography(K_A, K_B, R2, t2, pa.n, pa.d), PIX) - want).max()
+    assert err_bad > 8.0, err_bad
+    # Only partly: B looks DOWN at the water, so a roll about its lens axis is partly a twist about
+    # the vertical — and the water looks identical under any twist about the vertical.  Leveling
+    # removes the tilt part; the twist part (here ~1/3 of the error) must come from the calibration.
+    assert err_fix < err_bad / 2, (err_bad, err_fix)
+
+
+def test_debug_script_runs_and_flags_a_bad_fusion_json(tmp_path: Path, capsys) -> None:
+    cv2 = pytest.importorskip("cv2")
+    _scene(tmp_path)
+    tex = np.random.default_rng(5).integers(0, 255, (H, W, 3), dtype=np.uint8)
+    for name in ("live_jump_20261201_120000_right.mp4", "live_jump_20261201_120000_left.mp4"):
+        wr = cv2.VideoWriter(str(tmp_path / name), cv2.VideoWriter_fourcc(*"mp4v"), 30, (W, H))
+        if not wr.isOpened():
+            pytest.skip("cv2 cannot write mp4v here")
+        for _ in range(2):
+            wr.write(tex)
+        wr.release()
+    doc = json.loads((tmp_path / "fusion.json").read_text())
+    C = dh.Y_UP_TO_IMAGE
+    doc["cameras"][1]["position"]["rotation"] = (C @ _rot_z(3.0) @ R_AB @ C).tolist()
+    (tmp_path / "fusion.json").write_text(json.dumps(doc))
+    import debug_h12
+    rc = debug_h12.main(["--clip", str(tmp_path / "live_jump_20261201_120000_right.mp4"),
+                         "--fusion", str(tmp_path / "fusion.json"), "--out", str(tmp_path / "dbg")])
+    text = capsys.readouterr().out
+    assert rc == 0
+    assert "DISAGREES" in text
+    assert (tmp_path / "dbg" / "overlay_fusion.png").is_file()
+    assert (tmp_path / "dbg" / "overlay_leveled.png").is_file()
