@@ -1190,6 +1190,10 @@ class App:
         self.worker: threading.Thread | None = None
         self.q: queue.Queue = queue.Queue()
         self.zed_recorder = None
+        #: "Score Live Jump" schedules a pipeline run once the automatic
+        #: stability check for the freshly captured clip has landed.
+        self._auto_run_pending_clip: Path | None = None
+        self._auto_run_attempts = 0
         if HAS_ZED_SDK and DualZEDXLiveBuffer is not None:
             try:
                 self.zed_recorder = DualZEDXLiveBuffer(
@@ -2309,12 +2313,56 @@ class App:
             self.log(f"live clip captured: {clip_path.name} — loading into pipeline…")
             # 1. Load the clip into the GUI
             self.load_clip(clip_path)
-            
-            # 2. Automatically launch the pipeline run
-            self.root.after(300, self.on_run)
+
+            # 2. Start the pipeline as soon as the automatic stability check
+            #    has completed.  A fixed delay races that check: on_run
+            #    returns early while self.stability is still None.
+            self._auto_run_when_ready(clip_path)
         else:
             self.log(f"ERROR: failed to capture {duration}-second buffer from cameras")
             self.status.configure(text="capture failed — see log")
+    def _auto_run_when_ready(self, clip_path: Path) -> None:
+        """Arm the post-capture pipeline run and wait for the stability gate.
+
+        ``load_clip`` resets ``self.stability = None`` and starts the check on
+        a worker thread.  ``on_run`` refuses to run until that check lands on
+        the UI thread.  Polling is deterministic where ``root.after(300, ...)``
+        would still lose the race on a real clip.
+        """
+        self._auto_run_pending_clip = clip_path
+        self._auto_run_attempts = 0
+        self.root.after(50, self._poll_auto_run)
+
+    def _poll_auto_run(self) -> None:
+        pending = self._auto_run_pending_clip
+        if pending is None:
+            return
+
+        # A different clip was opened (or the captured clip failed to load):
+        # never run the pipeline against the wrong video.
+        if self.clip != pending:
+            if self.clip is None:
+                self.log(f"auto-run cancelled — {pending.name} could not be loaded")
+            else:
+                self.log("auto-run cancelled — a different clip was opened")
+            self._auto_run_pending_clip = None
+            self._auto_run_attempts = 0
+            return
+
+        if self.stability is not None:
+            self._auto_run_pending_clip = None
+            self._auto_run_attempts = 0
+            self.log("auto-run: stability check finished — starting pipeline")
+            self.on_run()
+            return
+
+        self._auto_run_attempts += 1
+        if self._auto_run_attempts > 1200:   # 1200 * 50 ms = 60 s
+            self._auto_run_pending_clip = None
+            self.log("auto-run cancelled — timed out waiting for the stability check")
+            return
+
+        self.root.after(50, self._poll_auto_run)
 
     # -- Calibrate Cameras (step 1a, DISTINCT from Score Live Jump) ----------
     def on_calibrate_capture(self) -> None:
