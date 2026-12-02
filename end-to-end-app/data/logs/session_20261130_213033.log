@@ -1,0 +1,19 @@
+2026-11-30 21:30:33,905 INFO    [24868:MainThread] dog_diving.app_logging: native stdio tee -> C:\Users\farme\Documents\Capstone\Dog-Diving-Scoring\end-to-end-app\data\logs\native_20261130_213033.log
+2026-11-30 21:30:33,905 INFO    [24868:MainThread] dog_diving: logging started pid=24868 python=3.12.4 (tags/v3.12.4:8e8a4ba, Jun  6 2024, 19:30:16) [MSC v.1940 64 bit (AMD64)] platform=win32
+2026-11-30 21:30:33,905 INFO    [24868:MainThread] dog_diving: log paths: app=C:\Users\farme\Documents\Capstone\Dog-Diving-Scoring\end-to-end-app\data\logs\app.log; crash=C:\Users\farme\Documents\Capstone\Dog-Diving-Scoring\end-to-end-app\data\logs\crash.log; session=C:\Users\farme\Documents\Capstone\Dog-Diving-Scoring\end-to-end-app\data\logs\session_20261130_213033.log; native=C:\Users\farme\Documents\Capstone\Dog-Diving-Scoring\end-to-end-app\data\logs\native_20261130_213033.log
+2026-11-30 21:30:35,309 INFO    [24868:MainThread] dog_diving: logging stopping pid=24868 uptime=1.4s
+2026-11-30 21:30:35,319 CRITICAL [24868:MainThread] dog_diving.crash: UNCAUGHT EXCEPTION
+Traceback (most recent call last):
+  File "C:\Users\farme\Documents\Capstone\Dog-Diving-Scoring\end-to-end-app\src\app_gui.py", line 5653, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "C:\Users\farme\Documents\Capstone\Dog-Diving-Scoring\end-to-end-app\src\app_gui.py", line 5638, in main
+    app = App(root, clip=args.clip)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\farme\Documents\Capstone\Dog-Diving-Scoring\end-to-end-app\src\app_gui.py", line 1207, in __init__
+    print("[ZED] Offline mode (ZED SDK not installed or on Windows).")
+OSError: [WinError 1] Incorrect function
+
+2026-11-30 21:30:35,327 CRITICAL [24868:MainThread] dog_diving.crash: UNRAISABLE EXCEPTION in <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>
+OSError: [WinError 1] Incorrect function
+

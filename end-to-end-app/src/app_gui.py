@@ -72,6 +72,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import math
 import os
 import queue
@@ -92,6 +93,7 @@ import cli_run  # noqa: E402
 from dog_diving.pool import pipeline as pipeline_mod  # noqa: E402
 from dog_diving.pool import plane as plane_mod  # noqa: E402
 from dog_diving import annotate as annotate_mod  # noqa: E402
+from dog_diving import app_logging # noqa: E402
 from dog_diving import calibration as calibration_mod  # noqa: E402
 from dog_diving import detect as detect_mod  # noqa: E402
 from dog_diving import distance as distance_mod  # noqa: E402
@@ -130,6 +132,9 @@ try:
 except ImportError:
     DualZEDXLiveBuffer = None
     HAS_ZED_SDK = False
+
+#: Durable-log mirror for the GUI session log and worker-thread diagnostics.
+LOGGER = logging.getLogger("dog_diving.app_gui")
 
 VIDEO_SUFFIXES = (".mp4", ".mov", ".avi", ".mkv", ".m4v")
 CALIB_FRAME_DEFAULT = 0
@@ -1320,9 +1325,11 @@ class App:
         log_frame.pack(side="bottom", fill="x", padx=8, pady=(0, 4))
         self.log_text = tk.Text(log_frame, height=5, wrap="none")
         self.log_text.pack(fill="x")
+        session = app_logging.current_session()
+        if session is not None:
+            self.log(f"debug logs: {app_logging.LOG_DIR}")
         if MODEL_SELECTION_NOTE:
-            self.log(MODEL_SELECTION_NOTE)
-            
+            self.log(MODEL_SELECTION_NOTE)      
     def _zoomable(self, parent, w: int, h: int):
         """Canvas + scrollbars + zoom toolbar + image-px cursor readout.
 
@@ -2246,9 +2253,13 @@ class App:
     """
     # -- logging / status ---------------------------------------------------
     def log(self, msg: str) -> None:
-        self.log_text.insert("end", msg + "\n")
+        text = str(msg)
+        self.log_text.insert("end", text + "\n")
         self.log_text.see("end")
-        self.status.configure(text=msg)
+        self.status.configure(text=text)
+        # Mirror the pane into data/logs so a native ZED/Argus crash does not
+        # take the operator's history with it.
+        LOGGER.info("%s", text)
 
     # -- capture-duration setting ------------------------------------------
     def on_capture_seconds_change(self) -> None:
@@ -2397,6 +2408,7 @@ class App:
 
     def on_close(self) -> None:
         """Stops the background camera acquisition thread before closing."""
+        self.log("closing window")
         self.cleanup()
         self.root.destroy()
     # -- Load ---------------------------------------------------------------
@@ -3882,8 +3894,24 @@ class App:
             msg = (f"pose model cannot load — no 'ultralytics' in {sys.executable}. "
                    f"Install requirements.txt into that interpreter, or start the app with "
                    f"run_app.cmd so the project venv is used.")
+        app_logging.write_crash(
+            f"MODEL LOAD FAILED: {type(exc).__name__}: {exc}\n{traceback.format_exc()}"
+        )
         self.q.put(("run_error", msg))
 
+    def _run_worker(self, fn: Callable[[], None]) -> None:
+        """Run a worker; an uncaught failure reaches the crash log, not just stderr."""
+        try:
+            fn()
+        except Exception as exc:  # noqa: BLE001 - a dead thread must not disable Run
+            app_logging.write_crash(
+                f"PIPELINE WORKER CRASHED\n{traceback.format_exc()}"
+            )
+            try:
+                self.q.put(("run_error",
+                            f"{type(exc).__name__}: {exc} (full traceback in crash.log)"))
+            except Exception:  # noqa: BLE001
+                pass
     def on_run(self) -> None:
         if not self.clip:
             self.log("load a clip first")
@@ -3971,7 +3999,9 @@ class App:
             )
             self.q.put(("outcome", outcome))
 
-        self.worker = threading.Thread(target=work, daemon=True)
+        self.worker = threading.Thread(
+            target=self._run_worker, args=(work,), name="pipeline-run", daemon=True
+        )
         self.worker.start()
         self.log("run started (worker thread)")
 
@@ -5567,7 +5597,9 @@ class App:
         if outcome.error:
             self.log(f"run FAILED: {outcome.error}")
             if outcome.tb:
-                self.log(outcome.tb.strip().splitlines()[-1])
+                # The pane only shows/keeps one line; the crash log gets the whole stack.
+                app_logging.write_crash(f"PIPELINE FAILED\n{outcome.tb}")
+            self.progress_label.configure(text="failed")
             return
         if outcome.cancelled:
             self.progress_label.configure(text="cancelled")
@@ -5589,15 +5621,28 @@ class App:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--clip", type=Path, default=None, help="open this clip at startup")
+    ap.add_argument("--no-logging", action="store_true",
+                    help="do not write data/logs (crash capture and file logs disabled)")
     args = ap.parse_args(argv)
 
-    import tkinter as tk
-    root = tk.Tk()
-    app = App(root, clip=args.clip)
+    # Start durable logging before Tk: anything that fails during window or App
+    # construction is then captured by the excepthooks/faulthandler it installs.
+    session = None if args.no_logging else app_logging.setup_logging()
+
+    app = None
     try:
+        import tkinter as tk
+        root = tk.Tk()
+        if session is not None:
+            app_logging.install_tk_exception_handler(root)
+        app = App(root, clip=args.clip)
+        LOGGER.info("GUI ready (clip=%s)", args.clip)
         root.mainloop()
     finally:
-        app.cleanup()
+        if app is not None:
+            app.cleanup()
+        if session is not None:
+            app_logging.shutdown_logging()
     return 0
 
 
