@@ -19,6 +19,7 @@ SELECTIONS = (
     "flight_run_only",
     "ransac_inliers",
     "linear_flight_inliers",
+    "poly_t_inliers",
 )
 DEFAULT_SELECTION = "all"
 DEFAULT_N_POINTS = 20
@@ -102,6 +103,29 @@ def _linear_flight_inliers(points: list[dict]) -> list[dict]:
     return sel if len(sel) >= MIN_POINTS else pts
 
 
+def _poly_t_inliers(points: list[dict]) -> list[dict]:
+    """Polynomial linear-regression selector: x(t) linear, y(t) quadratic."""
+    if len(points) < MIN_POINTS:
+        return points
+    t = np.asarray([float(p["frame"]) for p in points], dtype=float)
+    x = np.asarray([float(p["x"]) for p in points], dtype=float)
+    y = np.asarray([float(p["y"]) for p in points], dtype=float)
+    if np.ptp(t) < 1e-6 or len(np.unique(t)) < 3:
+        return points
+    mx, cx = np.polyfit(t, x, 1)
+    ay, by, cy = np.polyfit(t, y, 2)
+    resid = np.hypot(x - (mx * t + cx), y - (ay * t * t + by * t + cy))
+    thr = max(RANSAC_THR_PX, 2.0 * float(np.median(resid)))
+    keep = resid <= thr
+    if int(np.sum(keep)) >= MIN_POINTS and len(np.unique(t[keep])) >= 3:
+        mx, cx = np.polyfit(t[keep], x[keep], 1)
+        ay, by, cy = np.polyfit(t[keep], y[keep], 2)
+        resid = np.hypot(x - (mx * t + cx), y - (ay * t * t + by * t + cy))
+        keep = resid <= max(RANSAC_THR_PX, 2.0 * float(np.median(resid[keep])))
+    sel = [p for p, k in zip(points, keep) if k]
+    return sel if len(sel) >= MIN_POINTS else points
+
+
 def _select(points: list[dict], selection: str, n_points: Any) -> list[dict]:
     pts = list(points)
     if not pts:
@@ -121,6 +145,8 @@ def _select(points: list[dict], selection: str, n_points: Any) -> list[dict]:
         sel = _ransac_inliers(pts)
     elif selection == "linear_flight_inliers":
         sel = _linear_flight_inliers(pts)
+    elif selection == "poly_t_inliers":
+        sel = _poly_t_inliers(pts)
     else:
         raise ValueError(f"selection {selection!r} not in {SELECTIONS}")
     if n_points not in ("all", None):

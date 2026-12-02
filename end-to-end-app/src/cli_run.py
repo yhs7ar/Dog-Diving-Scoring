@@ -254,6 +254,20 @@ def run_clip(
     ladder = det.ladder
     info = video_mod.probe(clip, count_frames=False)
 
+    plane_mode = bool((pool_calib or {}).get("plane"))
+    pcfg: pipeline_config_mod.PipelineConfig | None = None
+    if isinstance(pipeline_config, pipeline_config_mod.PipelineConfig):
+        pcfg = pipeline_config
+    elif pipeline_config is not None or pipeline_version is not None or plane_mode:
+        pcfg = pipeline_config_mod.load_pipeline_config(
+            pipeline_config if pipeline_config is not None else pipeline_version,
+            overrides=pipeline_overrides,
+        )
+
+    if (pcfg is None or pcfg.version == "v5") and getattr(det, "records", None):
+        from dog_diving.deselection.v5_deselect import deselect_v5
+        deselect_v5(det.records, frame_size=(int(info.width), int(info.height)))
+
     # 2. trajectory ---------------------------------------------------------
     report_stage("trajectory")
     traj = trajectory_mod.build_trajectory(det, clip_id=clip.stem,
@@ -271,17 +285,7 @@ def run_clip(
     # be the intersection with the plane; its +X is the reported distance.  The 1-D mark route is
     # archived and no longer produces a number here.
     report_stage("measure")
-    plane_mode = bool((pool_calib or {}).get("plane"))
-    pcfg: pipeline_config_mod.PipelineConfig | None = None
-    if isinstance(pipeline_config, pipeline_config_mod.PipelineConfig):
-        pcfg = pipeline_config
-    elif pipeline_config is not None or pipeline_version is not None or plane_mode:
-        pcfg = pipeline_config_mod.load_pipeline_config(
-            pipeline_config if pipeline_config is not None else pipeline_version,
-            overrides=pipeline_overrides,
-        )
-
-    if plane_mode and pcfg is not None and pcfg.version == "v2":
+    if plane_mode and pcfg is not None and pcfg.version in ("v2", "v4", "v5"):
         meas = scoring_runner_mod.score_clip_v2(
             traj,
             pool_calib,

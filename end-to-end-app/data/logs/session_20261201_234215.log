@@ -1,0 +1,75 @@
+2026-12-01 23:42:15,744 INFO    [30852:MainThread] dog_diving.app_logging: native stdio tee off on Windows (set DD_LOG_TEE=1 to force)
+2026-12-01 23:42:15,746 INFO    [30852:MainThread] dog_diving: logging started pid=30852 python=3.11.16 (main, Aug 25 2026, 13:59:19) [MSC v.1944 64 bit (AMD64)] platform=win32
+2026-12-01 23:42:15,750 INFO    [30852:MainThread] dog_diving: log paths: app=C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\data\logs\app.log; crash=C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\data\logs\crash.log; session=C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\data\logs\session_20261201_234215.log
+2026-12-01 23:42:17,910 INFO    [30852:MainThread] dog_diving.app_gui: debug logs: C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\data\logs
+2026-12-01 23:42:17,913 INFO    [30852:MainThread] dog_diving.app_gui: GUI ready (clip=None)
+2026-12-01 23:43:13,910 INFO    [30852:MainThread] dog_diving.app_gui: clip: 960x600 @ 30.000 fps · 150 frames · codec=mpeg4 · 5.00s
+2026-12-01 23:43:13,930 INFO    [30852:MainThread] dog_diving.app_gui: loaded live_jump_19691231_190234_right.mp4 (150 frames)
+2026-12-01 23:43:13,935 INFO    [30852:MainThread] dog_diving.app_gui: stability check…
+2026-12-01 23:43:14,685 INFO    [30852:MainThread] dog_diving.app_gui: stability: stable (0.33 px)
+2026-12-01 23:43:14,685 INFO    [30852:MainThread] dog_diving.app_gui: stable clip — placing the plane over the pool
+2026-12-01 23:43:14,931 INFO    [30852:MainThread] dog_diving.app_gui: pool plane started on frame 0: fitting the detected waterlines — drag from there; the canvas extends past the frame
+2026-12-01 23:43:14,931 INFO    [30852:MainThread] dog_diving.app_gui: no detections yet, so the dock side is unknown — set the dock-side control or run the clip first; X = 0 will be whichever short end the detector picks
+2026-12-01 23:43:14,931 INFO    [30852:MainThread] dog_diving.app_gui: detecting waterlines on live_jump_19691231_190234_right.mp4: frames 0-89 (the clip's opening 90) — a second or two
+2026-12-01 23:43:16,483 INFO    [30852:MainThread] dog_diving.app_gui: the first 90 frames gave only: near, dock — widening the waterline window to the clip's calm stretch
+2026-12-01 23:43:19,516 INFO    [30852:MainThread] dog_diving.app_gui: waterlines: L1 (far ok, near ok, dock no, side unknown) · diff fisher 12.29 · short-edge method M1 · frames 0-150 · ok S1 ok S2 ok S3 ok S4 ok S5 warn S6
+2026-12-01 23:43:19,516 INFO    [30852:MainThread] dog_diving.app_gui:   short end left: declined — 6 crossings but RMS 7.9 px > 6.0
+2026-12-01 23:43:19,516 INFO    [30852:MainThread] dog_diving.app_gui:   short end right: declined — 8 crossings but RMS 32.2 px > 6.0
+2026-12-01 23:43:19,516 INFO    [30852:MainThread] dog_diving.app_gui:   seed: the quad's near edge sits 30 px BELOW the detected near waterline: that line is the top of the pool wall, and the water meets the wall below it
+2026-12-01 23:43:19,516 INFO    [30852:MainThread] dog_diving.app_gui:   seed: px/ft along X is 1.41x the along-Y scale, inherited from the current quad
+2026-12-01 23:43:19,516 INFO    [30852:MainThread] dog_diving.app_gui:   seed: px/ft along X from the session's anisotropy prior (1.41x the measured 5.8 px/ft across)
+2026-12-01 23:43:19,516 INFO    [30852:MainThread] dog_diving.app_gui:   seed: dock edge not found: X=0 is the current quad's dock edge moved onto the far waterline — treat the origin as a default, not a measurement
+2026-12-01 23:43:19,516 INFO    [30852:MainThread] dog_diving.app_gui:   waterline warning: 3 separate high-noise regions; only the largest is kept (areas [16427, 2937, 459])
+2026-12-01 23:43:19,516 INFO    [30852:MainThread] dog_diving.app_gui: plane placed over the full pool: X 0 → 35 ft
+2026-12-01 23:43:19,550 INFO    [30852:MainThread] dog_diving.app_gui: anchors now 10 / 15 ft: the quad's short edges moved 133.6 px, the plane 1.4e-13 px (it does not move)
+2026-12-01 23:43:19,557 INFO    [30852:MainThread] dog_diving.app_gui: seed L1: anchor 35 ft · 8.1 px/ft along X at the dock edge (5.8 across) · drag a corner or a side to correct it, then Plane Confirmed
+2026-12-01 23:43:23,624 INFO    [30852:MainThread] dog_diving.app_gui:   gate W3 (informational, not a delivery gate) FAIL: pose orthonormality residual 1.7125 (block > 0.05)
+2026-12-01 23:43:23,626 INFO    [30852:MainThread] dog_diving.app_gui:   the W gates grade the reconstructed pose — informational on this route: the answer is the plane homography, so they can fail while every distance is right
+2026-12-01 23:43:23,626 INFO    [30852:MainThread] dog_diving.app_gui:   mapping: 28.7 px/ft along X at 0 ft, round-trip worst 1.2e-14 ft
+2026-12-01 23:43:23,626 INFO    [30852:MainThread] dog_diving.app_gui: pool calibration from C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\planes\plane_test-clip-video004_right.pool.json
+2026-12-01 23:43:23,744 INFO    [30852:MainThread] dog_diving.app_gui: plane loaded — it is reused for every clip (no per-clip matching)
+2026-12-01 23:43:23,744 INFO    [30852:MainThread] dog_diving.app_gui: plane plane_test-clip-video004_right adopted
+2026-12-01 23:43:27,006 INFO    [30852:MainThread] dog_diving.app_gui:   gate W3 (informational, not a delivery gate) FAIL: pose orthonormality residual 1.6484 (block > 0.05)
+2026-12-01 23:43:27,008 INFO    [30852:MainThread] dog_diving.app_gui:   the W gates grade the reconstructed pose — informational on this route: the answer is the plane homography, so they can fail while every distance is right
+2026-12-01 23:43:27,010 INFO    [30852:MainThread] dog_diving.app_gui:   mapping: 19.6 px/ft along X at 0 ft, round-trip worst 5.9e-14 ft
+2026-12-01 23:43:27,011 INFO    [30852:MainThread] dog_diving.app_gui: pool calibration from C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\planes\191808_2026-11-26_11-10-23.pool.json
+2026-12-01 23:43:27,016 INFO    [30852:MainThread] dog_diving.app_gui: could not remember the active plane (OSError: [Errno 22] Invalid argument: 'C:\\Users\\harri\\Documents\\GitHub\\Dog-Diving-Scoring\\end-to-end-app\\data\\active_plane.json')
+2026-12-01 23:43:27,139 INFO    [30852:MainThread] dog_diving.app_gui: plane loaded — it is reused for every clip (no per-clip matching)
+2026-12-01 23:43:27,146 INFO    [30852:MainThread] dog_diving.app_gui: plane 191808_2026-11-26_11-10-23 adopted
+2026-12-01 23:43:30,612 INFO    [30852:MainThread] dog_diving.app_gui:   gate W3 (informational, not a delivery gate) FAIL: pose orthonormality residual 1.6484 (block > 0.05)
+2026-12-01 23:43:30,619 INFO    [30852:MainThread] dog_diving.app_gui:   the W gates grade the reconstructed pose — informational on this route: the answer is the plane homography, so they can fail while every distance is right
+2026-12-01 23:43:30,621 INFO    [30852:MainThread] dog_diving.app_gui:   mapping: 19.6 px/ft along X at 0 ft, round-trip worst 5.9e-14 ft
+2026-12-01 23:43:30,621 INFO    [30852:MainThread] dog_diving.app_gui: pool calibration from aligned plane
+2026-12-01 23:43:30,623 INFO    [30852:MainThread] dog_diving.app_gui: plane calibration applied (not saved)
+2026-12-01 23:43:30,628 INFO    [30852:MainThread] dog_diving.app_gui: anchors now 10 / 15 ft: the quad's short edges moved 799.2 px, the plane 9.2e-12 px (it does not move)
+2026-12-01 23:43:34,993 INFO    [30852:MainThread] dog_diving.app_gui: minimum accepted points: 0  (ladder off — fixed thresholds)
+2026-12-01 23:43:34,993 INFO    [30852:MainThread] dog_diving.app_gui: weights: yolo26s-pose_dogs_inflated_clahe_720p.pt
+2026-12-01 23:43:34,993 INFO    [30852:MainThread] dog_diving.app_gui: run started (worker thread)
+2026-12-01 23:43:43,521 INFO    [30852:MainThread] dog_diving.app_gui: model OK: yolo26s-pose_dogs_inflated_clahe_720p.pt layout=dog-2kpt kpt_shape=[2, 3] names={0: 'dog'}
+2026-12-01 23:43:45,219 INFO    [30852:MainThread] dog_diving.app_gui: run FAILED: ValueError: selection 'poly_t_inliers' not in ('all', 'last_n', 'top_kp_conf_n', 'flight_run_only', 'ransac_inliers', 'linear_flight_inliers')
+2026-12-01 23:43:45,219 CRITICAL [30852:MainThread] dog_diving.crash: PIPELINE FAILED
+Traceback (most recent call last):
+  File "C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\src\app_gui.py", line 303, in run_pipeline
+    run = cli_run.run_clip(
+          ^^^^^^^^^^^^^^^^^
+  File "C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\src\cli_run.py", line 289, in run_clip
+    meas = scoring_runner_mod.score_clip_v2(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\src\dog_diving\scoring\runner.py", line 121, in score_clip_v2
+    score = registry.run(cfg.method, points, plane_doc, method_cfg)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\src\dog_diving\scoring\registry.py", line 35, in run
+    result = get(method)(list(points), plane_doc, dict(config))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\src\dog_diving\scoring\traj_v2.py", line 95, in traj_v2
+    res = arc_2d_centerline(points, plane_doc, {**dict(config), "traj_version": _v11.VERSION_1_0})
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\src\dog_diving\scoring\arc_2d_centerline.py", line 114, in arc_2d_centerline
+    sel = _select(list(points), selection, n_points)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\src\dog_diving\scoring\arc_2d.py", line 125, in _select
+    raise ValueError(f"selection {selection!r} not in {SELECTIONS}")
+ValueError: selection 'poly_t_inliers' not in ('all', 'last_n', 'top_kp_conf_n', 'flight_run_only', 'ransac_inliers', 'linear_flight_inliers')
+
+2026-12-01 23:44:55,128 INFO    [30852:MainThread] dog_diving.app_gui: closing window
+2026-12-01 23:44:55,546 INFO    [30852:MainThread] dog_diving: logging stopping pid=30852 uptime=159.8s

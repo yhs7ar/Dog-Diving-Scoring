@@ -1,4 +1,4 @@
-"""Opt-in per-camera output calibration with ``min_jumps=15`` fallback."""
+"""Opt-in per-camera output calibration."""
 from __future__ import annotations
 
 import copy
@@ -11,10 +11,8 @@ from . import two_view
 SCHEMA = "dog_diving.output_calibration/1"
 DEFAULT_MODE = "scale"
 DEFAULT_TARGET = "judge_in"
-DEFAULT_MIN_JUMPS = 15
 MODES = ("off", "raw", "offset", "scale", "affine")
 TARGETS = ("judge_in", "gt_in")
-FALLBACK_MODES = ("scale", "offset")
 
 
 def _normalize_camera(cam_or_clip: str) -> str:
@@ -80,19 +78,16 @@ def _fit_camera_entry(
     *,
     mode: str,
     target: str,
-    min_jumps: int,
-    fallback_mode: str,
 ) -> dict[str, Any]:
     """Fit and summarize one camera's calibration parameters."""
     n_samples = len(samples)
     jids = {jid for jid, _, _ in samples if jid is not None}
     n_jumps = len(jids) + sum(1 for jid, _, _ in samples if jid is None)
     if n_samples == 0:
-        eff_mode, downgraded, a, b = "raw", (mode not in ("off", "raw")), 1.0, 0.0
+        eff_mode, a, b = "raw", 1.0, 0.0
         raw_mae = cal_mae = None
     else:
-        downgraded = mode == "affine" and n_jumps < min_jumps
-        eff_mode = fallback_mode if downgraded else mode
+        eff_mode = mode
         xs = np.asarray([d for _, d, _ in samples], dtype=float)
         ys = np.asarray([t for _, _, t in samples], dtype=float)
         a, b = _fit_params(xs, ys, eff_mode)
@@ -102,11 +97,9 @@ def _fit_camera_entry(
         "camera": cam,
         "requested_mode": mode,
         "effective_mode": eff_mode,
-        "downgraded": bool(downgraded),
         "target": target,
         "n_samples": int(n_samples),
         "n_jumps": int(n_jumps),
-        "min_jumps": int(min_jumps),
         "a": float(a),
         "b": float(b),
         "scale": float(a),
@@ -121,18 +114,12 @@ def fit_camera_calibration(
     *,
     mode: str = DEFAULT_MODE,
     target: str = DEFAULT_TARGET,
-    min_jumps: int = DEFAULT_MIN_JUMPS,
-    fallback_mode: str = "scale",
 ) -> dict[str, Any]:
     """Fit per-camera output calibration from scored jump/clip records."""
     if mode not in MODES:
         raise ValueError(f"Unsupported calibration mode {mode!r}; expected one of {MODES}")
     if target not in TARGETS:
         raise ValueError(f"Unsupported calibration target {target!r}; expected one of {TARGETS}")
-    if fallback_mode not in FALLBACK_MODES:
-        raise ValueError(f"Unsupported fallback_mode {fallback_mode!r}; expected one of {FALLBACK_MODES}")
-    if int(min_jumps) < 1:
-        raise ValueError(f"min_jumps must be >= 1, got {min_jumps!r}")
 
     grouped: dict[str, list[tuple[str | None, float, float]]] = {}
     for rec in records:
@@ -143,18 +130,13 @@ def fit_camera_calibration(
         grouped.setdefault(cam, []).append((jid, raw_d, tgt_val))
 
     cameras = {
-        cam: _fit_camera_entry(
-            cam, grouped[cam], mode=mode, target=target,
-            min_jumps=int(min_jumps), fallback_mode=fallback_mode,
-        )
+        cam: _fit_camera_entry(cam, grouped[cam], mode=mode, target=target)
         for cam in sorted(grouped)
     }
     return {
         "schema": SCHEMA,
         "mode": mode,
         "target": target,
-        "min_jumps": int(min_jumps),
-        "fallback_mode": fallback_mode,
         "cameras": cameras,
     }
 

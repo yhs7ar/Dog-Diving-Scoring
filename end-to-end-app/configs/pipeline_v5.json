@@ -1,0 +1,34 @@
+{
+  "config_id": "pipeline_v5",
+  "schema": "dog_diving.pipeline_config/5",
+  "description": "v5 pipeline: stationary-cluster suppression, confidence-gated RANSAC, inlier-only LOO/apex/takeoff, unscaled unwrapped theta_nt, batch_size=1 BiGRU (th=0.75), poly_t_inliers, and few-points fallback.",
+  "method": "traj_1_2",
+  "selection": "poly_t_inliers",
+  "n_points": 20,
+  "takeoff_prior": true,
+  "triangulate_y": false,
+  "output_calibration": "scale",
+  "single_view_flags": true,
+  "detection": {
+    "mode": "single_pass",
+    "model_path": "models/yolo26s-pose_dogs_inflated_clahe_720p.pt",
+    "imgsz": 1280,
+    "conf": 0.01,
+    "kp_conf": 0.15,
+    "max_det": 3,
+    "detections_file": "detections_v4.json",
+    "fallback_two_round": false
+  },
+  "deselection": {
+    "mode": "v5_bigru",
+    "thresh": 0.75,
+    "few_points_fallback": true,
+    "fallback_two_round": false
+  },
+  "exclude_classifications": [
+    "recording_error"
+  ],
+  "two_view": "prefer_cam0",
+  "fail_closed_routing": true,
+  "clips": "all"
+}

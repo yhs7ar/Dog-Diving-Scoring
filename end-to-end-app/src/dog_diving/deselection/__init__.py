@@ -1,5 +1,6 @@
-"""v4 automatic detection deselection & post-processing."""
+"""v5 automatic detection deselection."""
 
-from .v4_deselect import deselect_v4, recover_candidates
+from .features_v5 import extract_clip_features_v5
+from .v5_deselect import deselect_v5
 
-__all__ = ["deselect_v4", "recover_candidates"]
+__all__ = ["deselect_v5", "extract_clip_features_v5"]

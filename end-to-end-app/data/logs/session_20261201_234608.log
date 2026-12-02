@@ -1,0 +1,55 @@
+2026-12-01 23:46:08,645 INFO    [41336:MainThread] dog_diving.app_logging: native stdio tee off on Windows (set DD_LOG_TEE=1 to force)
+2026-12-01 23:46:08,649 INFO    [41336:MainThread] dog_diving: logging started pid=41336 python=3.11.16 (main, Aug 25 2026, 13:59:19) [MSC v.1944 64 bit (AMD64)] platform=win32
+2026-12-01 23:46:08,651 INFO    [41336:MainThread] dog_diving: log paths: app=C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\data\logs\app.log; crash=C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\data\logs\crash.log; session=C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\data\logs\session_20261201_234608.log
+2026-12-01 23:46:09,850 INFO    [41336:MainThread] dog_diving.app_gui: debug logs: C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\data\logs
+2026-12-01 23:46:09,866 INFO    [41336:MainThread] dog_diving.app_gui: GUI ready (clip=None)
+2026-12-01 23:47:24,162 INFO    [41336:MainThread] dog_diving.app_gui: clip: 960x600 @ 30.000 fps · 150 frames · codec=mpeg4 · 5.00s
+2026-12-01 23:47:24,179 INFO    [41336:MainThread] dog_diving.app_gui:   gate W3 (informational, not a delivery gate) FAIL: pose orthonormality residual 1.7125 (block > 0.05)
+2026-12-01 23:47:24,179 INFO    [41336:MainThread] dog_diving.app_gui:   the W gates grade the reconstructed pose — informational on this route: the answer is the plane homography, so they can fail while every distance is right
+2026-12-01 23:47:24,179 INFO    [41336:MainThread] dog_diving.app_gui:   mapping: 28.7 px/ft along X at 0 ft, round-trip worst 1.2e-14 ft
+2026-12-01 23:47:24,179 INFO    [41336:MainThread] dog_diving.app_gui: pool calibration from C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\planes\plane_test-clip-video004_right.pool.json
+2026-12-01 23:47:24,346 INFO    [41336:MainThread] dog_diving.app_gui: plane loaded — it is reused for every clip (no per-clip matching)
+2026-12-01 23:47:24,362 INFO    [41336:MainThread] dog_diving.app_gui: loaded live_jump_19691231_190234_right.mp4 (150 frames)
+2026-12-01 23:47:24,367 INFO    [41336:MainThread] dog_diving.app_gui: stability check…
+2026-12-01 23:47:25,112 INFO    [41336:MainThread] dog_diving.app_gui: stability: stable (0.33 px)
+2026-12-01 23:47:28,147 INFO    [41336:MainThread] dog_diving.app_gui:   gate W3 (informational, not a delivery gate) FAIL: pose orthonormality residual 1.6484 (block > 0.05)
+2026-12-01 23:47:28,147 INFO    [41336:MainThread] dog_diving.app_gui:   the W gates grade the reconstructed pose — informational on this route: the answer is the plane homography, so they can fail while every distance is right
+2026-12-01 23:47:28,147 INFO    [41336:MainThread] dog_diving.app_gui:   mapping: 19.6 px/ft along X at 0 ft, round-trip worst 5.9e-14 ft
+2026-12-01 23:47:28,147 INFO    [41336:MainThread] dog_diving.app_gui: pool calibration from C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\planes\191808_2026-11-26_11-10-23.pool.json
+2026-12-01 23:47:28,278 INFO    [41336:MainThread] dog_diving.app_gui: plane loaded — it is reused for every clip (no per-clip matching)
+2026-12-01 23:47:28,278 INFO    [41336:MainThread] dog_diving.app_gui: plane 191808_2026-11-26_11-10-23 adopted
+2026-12-01 23:47:31,343 INFO    [41336:MainThread] dog_diving.app_gui:   gate W3 (informational, not a delivery gate) FAIL: pose orthonormality residual 1.6484 (block > 0.05)
+2026-12-01 23:47:31,343 INFO    [41336:MainThread] dog_diving.app_gui:   the W gates grade the reconstructed pose — informational on this route: the answer is the plane homography, so they can fail while every distance is right
+2026-12-01 23:47:31,343 INFO    [41336:MainThread] dog_diving.app_gui:   mapping: 19.6 px/ft along X at 0 ft, round-trip worst 5.9e-14 ft
+2026-12-01 23:47:31,343 INFO    [41336:MainThread] dog_diving.app_gui: pool calibration from aligned plane
+2026-12-01 23:47:31,343 INFO    [41336:MainThread] dog_diving.app_gui: plane calibration applied (not saved)
+2026-12-01 23:47:31,362 INFO    [41336:MainThread] dog_diving.app_gui: anchors now 10 / 15 ft: the quad's short edges moved 799.2 px, the plane 9.2e-12 px (it does not move)
+2026-12-01 23:47:33,394 INFO    [41336:MainThread] dog_diving.app_gui: minimum accepted points: 0  (ladder off — fixed thresholds)
+2026-12-01 23:47:33,394 INFO    [41336:MainThread] dog_diving.app_gui: weights: yolo26s-pose_dogs_inflated_clahe_720p.pt
+2026-12-01 23:47:33,402 INFO    [41336:MainThread] dog_diving.app_gui: run started (worker thread)
+2026-12-01 23:47:41,775 INFO    [41336:MainThread] dog_diving.app_gui: model OK: yolo26s-pose_dogs_inflated_clahe_720p.pt layout=dog-2kpt kpt_shape=[2, 3] names={0: 'dog'}
+2026-12-01 23:47:52,668 INFO    [41336:MainThread] dog_diving.app_gui: threshold ladder: off — fixed thresholds (min_points=0)
+2026-12-01 23:47:52,668 INFO    [41336:MainThread] dog_diving.app_gui: pool translation: A_correspondences route, 9 track points, 3 note(s)
+2026-12-01 23:47:52,858 INFO    [41336:MainThread] dog_diving.app_gui: run complete — Review tab populated
+2026-12-01 23:48:11,711 INFO    [41336:MainThread] dog_diving.app_gui: jumped to the last accepted detection: frame 104
+2026-12-01 23:48:13,244 INFO    [41336:MainThread] dog_diving.app_gui: jumped to the last accepted detection: frame 104
+2026-12-01 23:48:13,877 INFO    [41336:MainThread] dog_diving.app_gui: jumped to detection #2: frame 93
+2026-12-01 23:48:14,699 INFO    [41336:MainThread] dog_diving.app_gui: jumped to the last accepted detection: frame 104
+2026-12-01 23:48:16,580 INFO    [41336:MainThread] dog_diving.app_gui: jumped to the first accepted detection: frame 92
+2026-12-01 23:48:20,705 INFO    [41336:MainThread] dog_diving.app_gui: jumped to the last accepted detection: frame 104
+2026-12-01 23:48:21,600 CRITICAL [41336:MainThread] dog_diving.crash: TK CALLBACK EXCEPTION
+Traceback (most recent call last):
+  File "C:\Users\harri\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\tkinter\__init__.py", line 1967, in __call__
+    return self.func(*args)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\src\app_gui.py", line 2075, in on_jump_landing_frame
+    est = self.estimate_landing_frame(pts, entry_xy, max_frame=max_f)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\src\app_gui.py", line 2042, in estimate_landing_frame
+    xa, ya = float(a["tailset"][0]), float(a["tailset"][1])
+                   ~^^^^^^^^^^^
+KeyError: 'tailset'
+
+2026-12-01 23:48:23,490 INFO    [41336:MainThread] dog_diving.app_gui: jumped to the last accepted detection: frame 104
+2026-12-01 23:52:09,825 INFO    [41336:MainThread] dog_diving.app_gui: closing window
+2026-12-01 23:52:10,109 INFO    [41336:MainThread] dog_diving: logging stopping pid=41336 uptime=361.5s

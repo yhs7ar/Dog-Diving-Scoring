@@ -10,17 +10,20 @@ from typing import Any, Mapping
 from .config import PROJECT_ROOT
 
 CONFIGS_DIR = PROJECT_ROOT / "configs"
-DEFAULT_PIPELINE_VERSION = "v4"
+DEFAULT_PIPELINE_VERSION = "v5"
 
 SCHEMA_V1 = "dog_diving.pipeline_config/1"
 SCHEMA_V2 = "dog_diving.pipeline_config/2"
 SCHEMA_V4 = "dog_diving.pipeline_config/4"
+SCHEMA_V5 = "dog_diving.pipeline_config/5"
 SUPPORTED_SCHEMAS = (
     SCHEMA_V1,
     SCHEMA_V2,
     "test_bench.pipeline_config/2",
     SCHEMA_V4,
     "test_bench.pipeline_config/4",
+    SCHEMA_V5,
+    "test_bench.pipeline_config/5",
 )
 
 _VERSION_ALIASES = {
@@ -29,6 +32,8 @@ _VERSION_ALIASES = {
     "test_bench.pipeline_config/2": "v2",
     "4": "v4", "v4": "v4", "pipeline_v4": "v4", SCHEMA_V4: "v4",
     "test_bench.pipeline_config/4": "v4",
+    "5": "v5", "v5": "v5", "pipeline_v5": "v5", SCHEMA_V5: "v5",
+    "test_bench.pipeline_config/5": "v5",
 }
 
 
@@ -48,7 +53,6 @@ class PipelineConfig:
     triangulate_y: bool = False
     output_calibration: str = "scale"
     single_view_flags: bool = True
-    min_jumps: int = 15
     calibration_target: str = "judge_in"
 
     def as_dict(self) -> dict[str, Any]:
@@ -68,7 +72,6 @@ V1_DEFAULTS = PipelineConfig(
     triangulate_y=False,
     output_calibration="off",
     single_view_flags=False,
-    min_jumps=15,
     calibration_target="judge_in",
 )
 
@@ -87,19 +90,35 @@ V4_DEFAULTS = PipelineConfig(
     triangulate_y=False,
     output_calibration="scale",
     single_view_flags=True,
-    min_jumps=15,
+    calibration_target="judge_in",
+)
+
+
+V5_DEFAULTS = PipelineConfig(
+    config_id="pipeline_v5",
+    schema=SCHEMA_V5,
+    version="v5",
+    method="traj_1_2",
+    selection="poly_t_inliers",
+    n_points=20,
+    takeoff_prior=True,
+    fail_closed_routing=True,
+    two_view="prefer_cam0",
+    triangulate_y=False,
+    output_calibration="scale",
+    single_view_flags=True,
     calibration_target="judge_in",
 )
 
 
 def canonical_version(spec: str | None) -> str:
-    """Resolve ``v1``/``v2``/``v4``/schema/alias to ``'v1'``, ``'v2'``, or ``'v4'``."""
+    """Resolve ``v1``/``v2``/``v4``/``v5``/schema/alias."""
     if spec is None:
         return DEFAULT_PIPELINE_VERSION
     key = str(spec).strip()
     if key in _VERSION_ALIASES:
         return _VERSION_ALIASES[key]
-    raise ValueError(f"unknown pipeline version {spec!r}; expected 'v1', 'v2', or 'v4'")
+    raise ValueError(f"unknown pipeline version {spec!r}; expected 'v1', 'v2', 'v4', or 'v5'")
 
 
 def _defaults_for_version(version: str) -> PipelineConfig:
@@ -107,6 +126,8 @@ def _defaults_for_version(version: str) -> PipelineConfig:
         return V1_DEFAULTS
     if version == "v4":
         return V4_DEFAULTS
+    if version == "v5":
+        return V5_DEFAULTS
     return V2_DEFAULTS
 
 
@@ -166,7 +187,6 @@ def load_pipeline_config(
                 base[k] = v
 
     base["n_points"] = int(base["n_points"])
-    base["min_jumps"] = max(1, int(base["min_jumps"]))
     base["takeoff_prior"] = bool(base["takeoff_prior"])
     base["fail_closed_routing"] = bool(base["fail_closed_routing"])
     base["triangulate_y"] = bool(base["triangulate_y"])

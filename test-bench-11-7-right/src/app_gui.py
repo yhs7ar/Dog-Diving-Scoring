@@ -829,10 +829,10 @@ class RunSuitePane(ttk.Frame):
                                        default_checked=["traj_1_2"])
         n_opts = [(str(v), v, True) for v in (4, 6, 8, 12, 20, "all")]
         self.n_group = CheckGroup(right, "n_points", n_opts,
-                                  default_checked=[20])
+                                  default_checked=["all"])
         sel_opts = [(s, s, True) for s in SELECTIONS]
         self.sel_group = CheckGroup(right, "selections", sel_opts,
-                                    default_checked=["flight_run_drop"])
+                                    default_checked=["all"])
         self.method_group.pack(fill="x", pady=2)
         self.n_group.pack(fill="x", pady=2)
         self.sel_group.pack(fill="x", pady=2)
@@ -861,8 +861,8 @@ class RunSuitePane(ttk.Frame):
         locked = bool(self.v4_bundle_var.get())
         if locked:
             self.method_group.set_selected(["traj_1_2"])
-            self.n_group.set_selected([20])
-            self.sel_group.set_selected(["flight_run_drop"])
+            self.n_group.set_selected(["all"])
+            self.sel_group.set_selected(["all"])
             self.takeoff_prior_var.set(True)
             self.sv_flags_var.set(True)
             self.out_cal_var.set("scale")

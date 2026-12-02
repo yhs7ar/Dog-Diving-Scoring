@@ -50,6 +50,20 @@ def _detect_takeoff_frame(frames: np.ndarray, x: np.ndarray, y: np.ndarray, s_x:
     return float(frames[0])
 
 
+def detect_stationary_clusters(
+    x: np.ndarray,
+    y: np.ndarray,
+    radius_px: float = 5.0,
+    min_frames: int = 3,
+) -> np.ndarray:
+    """Return boolean mask of detections belonging to a stationary spatial cluster."""
+    n = len(x)
+    if n < min_frames:
+        return np.zeros(n, dtype=bool)
+    dist = np.hypot(x[:, None] - x[None, :], y[:, None] - y[None, :])
+    return (dist <= radius_px).sum(axis=1) >= min_frames
+
+
 def fit_ransac_parabola_conf_px(
     t: np.ndarray,
     x: np.ndarray,
@@ -58,15 +72,20 @@ def fit_ransac_parabola_conf_px(
     n_iter: int = 80,
     inlier_thresh_px: float = 25.0,
     seed: int = 42,
+    non_stationary: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Fit 2D parabola in pixel space via deterministic confidence-gated RANSAC."""
     n = len(t)
     if n < 4:
         z = np.zeros(n, dtype=np.float32)
         return z, z, z, np.ones(n, dtype=np.float32), np.ones(n, dtype=bool)
-    pool = np.where(conf >= 0.30)[0]
+    ns_mask = np.ones(n, dtype=bool) if non_stationary is None else np.asarray(non_stationary, dtype=bool)
+    pool = np.where((conf >= 0.30) & ns_mask)[0]
     if len(pool) < 6:
+        pool = np.where(ns_mask)[0]
+    if len(pool) < 3:
         pool = np.arange(n)
+    score_mask = ns_mask if int(ns_mask.sum()) >= 3 else np.ones(n, dtype=bool)
     rng = np.random.default_rng(seed)
     A = np.column_stack([t ** 2, t, np.ones(n, dtype=np.float64)])
     best_inliers = None
@@ -83,7 +102,7 @@ def fit_ransac_parabola_conf_px(
         except np.linalg.LinAlgError:
             continue
         res = np.hypot((A @ cx) - x, (A @ cy) - y)
-        inl = res <= inlier_thresh_px
+        inl = (res <= inlier_thresh_px) & score_mask
         cnt = int(inl.sum())
         err = float(res[inl].sum()) if cnt > 0 else float("inf")
         if cnt > best_cnt or (cnt == best_cnt and err < best_err):
@@ -91,7 +110,7 @@ def fit_ransac_parabola_conf_px(
             best_err = err
             best_inliers = inl
     if best_inliers is None or best_cnt < 3:
-        best_inliers = np.ones(n, dtype=bool)
+        best_inliers = score_mask.copy()
     A_in = A[best_inliers]
     cx, _, _, _ = np.linalg.lstsq(A_in, x[best_inliers], rcond=None)
     cy, _, _, _ = np.linalg.lstsq(A_in, y[best_inliers], rcond=None)
@@ -163,7 +182,11 @@ def extract_clip_features_v5(
         dt_next[:-1] = np.maximum(1.0, np.diff(frames)).astype(np.float32)
 
     t64 = t_norm.astype(np.float64)
-    resid_px, resid_x, resid_y, ransac_inl, inl_mask = fit_ransac_parabola_conf_px(t64, x, y, tail_conf)
+    stat_mask = detect_stationary_clusters(x, y)
+    non_stat = ~stat_mask
+    resid_px, resid_x, resid_y, ransac_inl, inl_mask = fit_ransac_parabola_conf_px(
+        t64, x, y, tail_conf, non_stationary=non_stat
+    )
     loo_rmse = loo_delta_rmse_inliers(t64, x, y, inl_mask)
 
     x_in = x[inl_mask] if inl_mask.sum() >= 2 else x
@@ -179,13 +202,23 @@ def extract_clip_features_v5(
         if n > 2:
             vx, vy = np.gradient(x, frames), np.gradient(y, frames)
             accel_mag = np.hypot(np.gradient(vx, frames), np.gradient(vy, frames)).astype(np.float32)
-    med_speed = float(np.median(speed[1:])) if n > 1 else 1.0
+    ns_speeds = speed[1:][non_stat[1:]] if n > 1 and non_stat[1:].any() else speed[1:]
+    med_speed = float(np.median(ns_speeds)) if len(ns_speeds) > 0 else 1.0
     speed_ratio = (speed / max(1e-3, med_speed)).astype(np.float32)
 
-    if inl_mask.sum() >= 3:
+    active_inl = inl_mask & non_stat
+    if active_inl.sum() >= 3:
+        in_idx = np.where(active_inl)[0]
+        apex_idx = int(in_idx[int(np.argmin(y[in_idx]))])
+        t_takeoff = _detect_takeoff_frame(frames[in_idx], x[in_idx], y[in_idx], s_x)
+    elif inl_mask.sum() >= 3:
         in_idx = np.where(inl_mask)[0]
         apex_idx = int(in_idx[int(np.argmin(y[in_idx]))])
         t_takeoff = _detect_takeoff_frame(frames[in_idx], x[in_idx], y[in_idx], s_x)
+    elif non_stat.sum() >= 3:
+        ns_idx = np.where(non_stat)[0]
+        apex_idx = int(ns_idx[int(np.argmin(y[ns_idx]))])
+        t_takeoff = _detect_takeoff_frame(frames[ns_idx], x[ns_idx], y[ns_idx], s_x)
     else:
         apex_idx = int(np.argmin(y)) if n > 0 else 0
         t_takeoff = _detect_takeoff_frame(frames, x, y, s_x)

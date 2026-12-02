@@ -25,6 +25,7 @@ no longer calls them for a distance.
 
 from __future__ import annotations
 
+import math
 from typing import Any, Iterable, Sequence
 
 import numpy as np
@@ -33,9 +34,72 @@ from . import distance as _distance
 from . import trajectory as _trajectory
 from .pool import calib as _calib
 from .pool import geometry as _geometry
+from .pool import homography as _homography
 from .pool import intersection as _inter
 from .pool import lens as _lens
 from .pool import pipeline as _pipeline
+
+_YOLO_FLOOR_FRAC = 0.005  # 0.5% operating-distance floor (Proposal §2.2)
+_SIGMA_SCALE_K = 1.0      # Empirical coverage scale factor (Proposal §2.3.3)
+
+
+def local_in_per_px(plane_doc: dict[str, Any] | None, x_px: float | None, y_px: float | None) -> float | None:
+    """Compute local horizontal scale ``s_px`` (in/px) at ``(x_px, y_px)`` from the pool homography."""
+    if not isinstance(plane_doc, dict) or x_px is None or y_px is None:
+        return None
+    H = plane_doc.get("homography") or (plane_doc.get("homography_info") or {}).get("H")
+    if H is None:
+        return None
+    try:
+        pts_px = np.array([[float(x_px) - 0.5, float(y_px)], [float(x_px) + 0.5, float(y_px)]], dtype=float)
+        lens_block = plane_doc.get("lens") or {}
+        if any(float(v) != 0.0 for v in (lens_block.get("dist") or ())):
+            pts_px = _lens.undistort_points(pts_px, _calib.lens_from_document(plane_doc))
+        pts = _homography.apply_homography_inv(np.asarray(H, dtype=float), pts_px)
+        return float(abs(pts[1, 0] - pts[0, 0]) * 12.0)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def compute_rss_sigma_in(
+    result: dict[str, Any],
+    plane_doc: dict[str, Any] | None,
+    *,
+    scale_k: float = _SIGMA_SCALE_K,
+    yolo_floor_frac: float = _YOLO_FLOOR_FRAC,
+) -> tuple[float | None, dict[str, float | None] | None]:
+    """Compute RSS uncertainty (in inches) from local px scale, arc residual, and 0.5% floor."""
+    dist_in = result.get("distance_in") if result.get("distance_in") is not None else result.get("total_inches")
+    if dist_in is None or (result.get("status") is not None and result.get("status") != "ok"):
+        return None, None
+    s_px = local_in_per_px(plane_doc, result.get("x_px"), result.get("y_px"))
+    sigma_px = (s_px / math.sqrt(12.0)) if s_px is not None else 0.0
+    fit = result.get("fit") or {}
+    rms_ft = (
+        fit.get("arc_rms_ft") if fit.get("arc_rms_ft") is not None
+        else fit.get("rms_ft") if fit.get("rms_ft") is not None
+        else result.get("arc_rms_ft")
+    )
+    if rms_ft is not None:
+        sigma_kp_fit = abs(float(rms_ft)) * 12.0
+    elif fit.get("rms_in") is not None:
+        sigma_kp_fit = abs(float(fit["rms_in"]))
+    elif fit.get("rms_px") is not None and s_px is not None:
+        sigma_kp_fit = abs(float(fit["rms_px"])) * s_px
+    else:
+        sigma_kp_fit = 0.0
+    sigma_kp_floor = yolo_floor_frac * abs(float(dist_in))
+    sigma_kp = max(sigma_kp_fit, sigma_kp_floor)
+    sigma_in = float(scale_k) * math.hypot(sigma_kp, sigma_px)
+    terms = {
+        "kp_in": sigma_kp,
+        "kp_fit_in": sigma_kp_fit,
+        "kp_floor_in": sigma_kp_floor,
+        "px_in": sigma_px,
+        "s_px_in_per_px": s_px,
+        "scale_k": float(scale_k),
+    }
+    return sigma_in, terms
 
 ROUTE = "plane"
 #: What ``entry_coordinate`` tags a record built from a **fitted 3-D trajectory** (the plane method's
@@ -172,6 +236,9 @@ def plane_distance(
         out["warnings"].append(
             "the point maps OUTSIDE the plane's extent — it is reported, but it means either the "
             "detection or the plane is wrong")
+    sigma_in, sigma_terms = compute_rss_sigma_in(out, plane_doc)
+    out["sigma_in"] = sigma_in
+    out["sigma_terms"] = sigma_terms
     return out
 
 
@@ -385,4 +452,7 @@ def trajectory_plane_distance(
         out["warnings"].append(
             "the entry maps OUTSIDE the plane's extent — reported, but it means the detections or "
             "the plane is wrong")
+    sigma_in, sigma_terms = compute_rss_sigma_in(out, plane_doc)
+    out["sigma_in"] = sigma_in
+    out["sigma_terms"] = sigma_terms
     return out

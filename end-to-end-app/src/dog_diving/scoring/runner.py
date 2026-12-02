@@ -9,6 +9,9 @@ from dog_diving.pipeline_config import PipelineConfig
 
 from . import calibrate_output, registry, single_view, two_view
 
+_local_in_per_px = _measure.local_in_per_px
+_compute_sigma_in = _measure.compute_rss_sigma_in
+
 
 def _sv_summary(sv: dict[str, Any] | None) -> dict[str, Any] | None:
     if sv is None:
@@ -92,6 +95,12 @@ def score_clip_v2(
 
     dist_in = score.get("distance_in")
     dist_ft = score.get("distance_ft")
+    active_plane_doc = (
+        partner_plane_doc
+        if partner_plane_doc is not None and score.get("selected_camera") == "camera1"
+        else plane_doc
+    )
+    sigma_in, sigma_terms = _compute_sigma_in(score, active_plane_doc)
     return {
         "route": score.get("route") or cfg.method,
         "pipeline_version": cfg.version,
@@ -100,7 +109,8 @@ def score_clip_v2(
         "total_inches": None if dist_in is None else float(dist_in),
         "distance_ft": None if dist_ft is None else float(dist_ft),
         "display": "n/a" if dist_in is None else _distance.format_feet_inches(float(dist_in)),
-        "sigma_in": None,
+        "sigma_in": sigma_in,
+        "sigma_terms": sigma_terms,
         "frame": score.get("entry_frame"),
         "point_source": "model",
         "point_origin": "trajectory_fit",

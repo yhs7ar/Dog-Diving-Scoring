@@ -282,9 +282,10 @@ def eval_deselection_metrics(
 
 def eval_bigru_pt_vs_trt_parity(
     clip_ids: list[str], manifests: dict[str, Any], det_root: Path, clf_pt: Any, clf_trt: Any,
-    thresh: float = 0.90, few_points_fallback: bool = True,
+    thresh: float = 0.75, few_points_fallback: bool = True,
 ) -> dict[str, Any]:
     prob_diffs, exact_clips, total_clips, agreed_frames, total_frames = [], 0, 0, 0, 0
+    pt_times_ms, trt_times_ms = [], []
     for cid in clip_ids:
         man = manifests[cid]
         if man.get("classification") == "recording_error":
@@ -292,8 +293,12 @@ def eval_bigru_pt_vs_trt_parity(
         w, h = int(man["meta"]["width"]), int(man["meta"]["height"])
         r_pt = copy.deepcopy(man_mod.read_json(det_root / cid / "detections_v4.json"))
         r_trt = copy.deepcopy(r_pt)
+        t0 = time.perf_counter()
         p_pt = run_deselect_v5(r_pt, (w, h), clf_pt, thresh=thresh, few_points_fallback=few_points_fallback)
+        pt_times_ms.append((time.perf_counter() - t0) * 1000.0)
+        t1 = time.perf_counter()
         p_trt = run_deselect_v5(r_trt, (w, h), clf_trt, thresh=thresh, few_points_fallback=few_points_fallback)
+        trt_times_ms.append((time.perf_counter() - t1) * 1000.0)
         if len(p_pt) > 0:
             prob_diffs.extend(np.abs(p_pt - p_trt).tolist())
         m_pt = [bool(r.get("accepted")) for r in r_pt]
@@ -303,6 +308,10 @@ def eval_bigru_pt_vs_trt_parity(
             exact_clips += 1
         total_frames += len(m_pt)
         agreed_frames += sum(a == b for a, b in zip(m_pt, m_trt))
+    pt_tot = sum(pt_times_ms)
+    trt_tot = sum(trt_times_ms)
+    pt_mean = pt_tot / max(1, total_clips)
+    trt_mean = trt_tot / max(1, total_clips)
     return {
         "n_clips": total_clips,
         "exact_mask_match_clips": exact_clips,
@@ -311,6 +320,12 @@ def eval_bigru_pt_vs_trt_parity(
         "frame_agreement_rate": round(agreed_frames / max(1, total_frames), 6),
         "max_abs_prob_diff": round(float(max(prob_diffs)), 6) if prob_diffs else 0.0,
         "mean_abs_prob_diff": round(float(sum(prob_diffs) / len(prob_diffs)), 6) if prob_diffs else 0.0,
+        "pt_total_ms": round(pt_tot, 2),
+        "trt_total_ms": round(trt_tot, 2),
+        "pt_mean_ms_per_clip": round(pt_mean, 3),
+        "trt_mean_ms_per_clip": round(trt_mean, 3),
+        "latency_diff_ms_per_clip": round(pt_mean - trt_mean, 3),
+        "trt_speedup": round(pt_tot / max(1e-6, trt_tot), 3),
     }
 
 
@@ -475,12 +490,12 @@ def main() -> int:
         ("Oracle", lambda cid, m: man_mod.read_json(CLIPS_DIR / cid / "detections.json")),
         ("SemiOracle_PT", lambda cid, m: semi_oracle_records(cid, PT_DIR)),
         ("SemiOracle_TRT", lambda cid, m: semi_oracle_records(cid, TRT_DIR)),
-        ("Auto_v5_TRT_det_TRT_bigru_fb1", lambda cid, m: auto_records(cid, m, TRT_DIR, clf_trt, 0.90, True)),
-        ("Auto_v5_TRT_det_PT_bigru_fb1", lambda cid, m: auto_records(cid, m, TRT_DIR, clf_pt, 0.90, True)),
-        ("Auto_v5_PT_det_TRT_bigru_fb1", lambda cid, m: auto_records(cid, m, PT_DIR, clf_trt, 0.90, True)),
-        ("Auto_v5_PT_det_PT_bigru_fb1", lambda cid, m: auto_records(cid, m, PT_DIR, clf_pt, 0.90, True)),
-        ("Auto_v5_TRT_det_TRT_bigru_fb0", lambda cid, m: auto_records(cid, m, TRT_DIR, clf_trt, 0.90, False)),
-        ("Auto_v5_PT_det_PT_bigru_fb0", lambda cid, m: auto_records(cid, m, PT_DIR, clf_pt, 0.90, False)),
+        ("Auto_v5_TRT_det_TRT_bigru_fb1", lambda cid, m: auto_records(cid, m, TRT_DIR, clf_trt, 0.75, True)),
+        ("Auto_v5_TRT_det_PT_bigru_fb1", lambda cid, m: auto_records(cid, m, TRT_DIR, clf_pt, 0.75, True)),
+        ("Auto_v5_PT_det_TRT_bigru_fb1", lambda cid, m: auto_records(cid, m, PT_DIR, clf_trt, 0.75, True)),
+        ("Auto_v5_PT_det_PT_bigru_fb1", lambda cid, m: auto_records(cid, m, PT_DIR, clf_pt, 0.75, True)),
+        ("Auto_v5_TRT_det_TRT_bigru_fb0", lambda cid, m: auto_records(cid, m, TRT_DIR, clf_trt, 0.75, False)),
+        ("Auto_v5_PT_det_PT_bigru_fb0", lambda cid, m: auto_records(cid, m, PT_DIR, clf_pt, 0.75, False)),
     ]
 
     p2_scoring: dict[str, Any] = {}

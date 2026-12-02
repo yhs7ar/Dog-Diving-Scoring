@@ -351,6 +351,81 @@ def annotated_frame(
     )
 
 
+def confidence_badge_spec(sigma_in: Any) -> dict[str, str]:
+    """Return tier label, badge text, and colors for RSS ``sigma_in`` (in inches).
+
+    Tiers align with Proposal accuracy targets:
+      * High (<= 3.0 in): green — within primary +/-3 in target.
+      * Moderate (3.0 < sigma <= 6.0 in): amber — within PoC +/-6 in threshold; Verify.
+      * Low / Unavailable (> 6.0 in or None): red — Judge Review Required.
+    """
+    if sigma_in is not None:
+        try:
+            s = float(sigma_in)
+            if math.isfinite(s) and s >= 0.0:
+                if s <= 3.0:
+                    return {
+                        "tier": "High",
+                        "text": f"HIGH (±{s:.2f} in)",
+                        "fg": "#1b5e20",
+                        "bg": "#e8f5e9",
+                    }
+                if s <= 6.0:
+                    return {
+                        "tier": "Moderate",
+                        "text": f"VERIFY (±{s:.2f} in)",
+                        "fg": "#8a5300",
+                        "bg": "#fff8e1",
+                    }
+                return {
+                    "tier": "Low",
+                    "text": f"JUDGE REVIEW REQUIRED (±{s:.2f} in)",
+                    "fg": "#b71c1c",
+                    "bg": "#fdecea",
+                }
+        except (TypeError, ValueError):
+            pass
+    return {
+        "tier": "Unavailable",
+        "text": "JUDGE REVIEW REQUIRED",
+        "fg": "#b71c1c",
+        "bg": "#fdecea",
+    }
+
+
+def format_sigma_breakdown(meas: dict | None) -> str:
+    """Format all RSS uncertainty factors contributing to ``sigma_in`` for display."""
+    if not meas:
+        return "No measurement available."
+    sigma_in = meas.get("sigma_in")
+    terms = meas.get("sigma_terms") or {}
+    if sigma_in is None and not terms:
+        return "Uncertainty unavailable — no RSS terms (missing calibration or failed fit)."
+
+    def _fmt(v: Any, suffix: str = " in", prec: int = 3) -> str:
+        if v is None:
+            return "—"
+        try:
+            return f"{float(v):.{prec}f}{suffix}"
+        except (TypeError, ValueError):
+            return "—"
+
+    if "kp_in" in terms or "px_in" in terms:
+        kp_in = terms.get("kp_in")
+        kp_fit = terms.get("kp_fit_in")
+        kp_floor = terms.get("kp_floor_in")
+        px_in = terms.get("px_in")
+        s_px = terms.get("s_px_in_per_px")
+        return (
+            f"Combined uncertainty: ±{_fmt(sigma_in, ' in', 2)} — combines flight-path wobble and camera pixel precision.\n"
+            f"• Flight-path fit (σ_kp): {_fmt(kp_in)} — how closely the detected points follow a smooth jump arc (fit {_fmt(kp_fit)}, 0.5% distance minimum {_fmt(kp_floor)}).\n"
+            f"• Pixel precision (σ_px): {_fmt(px_in)} — rounding uncertainty from video pixel size at the landing spot ({_fmt(s_px, ' in/px', 2)})."
+        )
+
+    parts = [f"{k}={_fmt(v, '', 3)}" for k, v in terms.items()]
+    return f"σ_in = ±{_fmt(sigma_in, ' in', 2)}  |  terms: " + (", ".join(parts) if parts else "—")
+
+
 def measurement_rows(meas: dict | None) -> list[tuple[str, str]]:
     """Results-pane rows.  Inches stay ``None`` without a calibration — never invented."""
     if not meas:
@@ -411,8 +486,10 @@ def measurement_rows(meas: dict | None) -> list[tuple[str, str]]:
             extra.append(("Deselected in Review",
                           f"{len(meas['excluded_frames'])} point(s) out of the trajectory"))
         return rows + extra
+    badge = confidence_badge_spec(meas.get("sigma_in"))
     return rows + [
         ("Uncertainty", "—" if meas.get("sigma_in") is None else f"± {meas['sigma_in']:.2f} in"),
+        ("Confidence", badge["tier"]),
         ("Uncertainty complete", str(meas.get("sigma_complete"))),
         ("Point source", str(meas.get("point_source") or "—")),
         ("Measured at (px)", "—" if meas.get("x_px") is None
@@ -1619,35 +1696,62 @@ class App:
         score_box = ttk.LabelFrame(f, text="Score & Ledger", padding=(8, 4))
         score_box.pack(fill="x", pady=(0, 4))
 
-        self.readout = ttk.Label(score_box, text="no run yet", font=("", 15, "bold"), foreground="#1f6feb")
-        self.readout.pack(side="left", padx=(4, 16))
+        score_row = ttk.Frame(score_box)
+        score_row.pack(fill="x")
 
-        ttk.Separator(score_box, orient="vertical").pack(side="left", fill="y", padx=8)
+        self.readout = ttk.Label(score_row, text="no run yet", font=("", 15, "bold"), foreground="#1f6feb")
+        self.readout.pack(side="left", padx=(4, 8))
 
-        ttk.Label(score_box, text="Dog:").pack(side="left", padx=(4, 2))
+        self._confidence_expanded = False
+        self._last_meas: dict | None = None
+        self.confidence_badge = tk.Label(
+            score_row, text="", font=("", 9, "bold"), padx=6, pady=2, relief="flat", cursor="hand2",
+        )
+        self.confidence_badge.pack(side="left", padx=(0, 12))
+        self.confidence_badge.bind("<Button-1>", self._toggle_confidence_detail)
+
+        ttk.Separator(score_row, orient="vertical").pack(side="left", fill="y", padx=8)
+
+        ttk.Label(score_row, text="Dog:").pack(side="left", padx=(4, 2))
         self.dog_name_var = tk.StringVar()
         self.dog_name_box = ttk.Combobox(
-            score_box, textvariable=self.dog_name_var, width=16, values=list(self.dog_names)
+            score_row, textvariable=self.dog_name_var, width=16, values=list(self.dog_names)
         )
         self.dog_name_box.pack(side="left", padx=2)
         self.dog_name_box.bind("<<ComboboxSelected>>", self.on_dog_name_change)
         self.dog_name_box.bind("<FocusOut>", self.on_dog_name_change)
 
-        ttk.Label(score_box, text="Jump #:").pack(side="left", padx=(6, 2))
+        ttk.Label(score_row, text="Jump #:").pack(side="left", padx=(6, 2))
         self.jump_num_var = tk.IntVar(value=1)
-        self.jump_spin = ttk.Spinbox(score_box, from_=1, to=20, textvariable=self.jump_num_var, width=4)
+        self.jump_spin = ttk.Spinbox(score_row, from_=1, to=20, textvariable=self.jump_num_var, width=4)
         self.jump_spin.pack(side="left", padx=2)
 
         # Primary Blue Save Button
-        self.btn_save = self._blue_button(score_box, "Save Score", self.on_save_ledger)
+        self.btn_save = self._blue_button(score_row, "Save Score", self.on_save_ledger)
         self.btn_save.pack(side="left", padx=(10, 4))
 
-        ttk.Button(score_box, text="Open Excel", width=11, command=self.on_open_excel).pack(side="left", padx=2)
-        ttk.Button(score_box, text="Accept", width=8, command=self.on_accept).pack(side="left", padx=2)
+        ttk.Button(score_row, text="Open Excel", width=11, command=self.on_open_excel).pack(side="left", padx=2)
+        ttk.Button(score_row, text="Accept", width=8, command=self.on_accept).pack(side="left", padx=2)
 
-        self.save_label = ttk.Label(score_box, text="", font=("", 9))
+        self.save_label = ttk.Label(score_row, text="", font=("", 9))
         self.save_label.pack(side="left", padx=8)
-        self.accept_label = ttk.Label(score_box, text="", font=("", 8), foreground="#666")
+        self.accept_label = ttk.Label(score_row, text="", font=("", 8), foreground="#666")
+
+        self.confidence_detail_frame = ttk.Frame(score_box)
+        self.confidence_detail_label = tk.Label(
+            self.confidence_detail_frame,
+            text="",
+            font=("", 9),
+            justify="left",
+            anchor="w",
+            bg="#f6f8fa",
+            fg="#24292f",
+            padx=8,
+            pady=4,
+            relief="groove",
+            bd=1,
+        )
+        self.confidence_detail_label.pack(fill="x")
 
         # Row 2: Playback, Frame Scrubber & Entry Adjustment
         ctrl_row = ttk.Frame(f)
@@ -1984,14 +2088,27 @@ class App:
         """Estimate the landing/water-entry frame by measuring frame-to-frame speed along detections."""
         if not pts or len(pts) < 2:
             return None
-        ordered = sorted(pts, key=lambda p: int(p["frame"]))
+        def _xy(p: dict) -> tuple[float, float] | None:
+            ts = p.get("tailset")
+            if ts is not None and len(ts) >= 2:
+                return float(ts[0]), float(ts[1])
+            if p.get("x") is not None and p.get("y") is not None:
+                return float(p["x"]), float(p["y"])
+            return None
+
+        ordered = [p for p in sorted(pts, key=lambda p: int(p["frame"])) if _xy(p) is not None]
+        if len(ordered) < 2:
+            return None
         speeds: list[float] = []
         for a, b in zip(ordered[-6:], ordered[-5:]):
             dt = int(b["frame"]) - int(a["frame"])
             if dt <= 0:
                 continue
-            xa, ya = float(a["tailset"][0]), float(a["tailset"][1])
-            xb, yb = float(b["tailset"][0]), float(b["tailset"][1])
+            pa, pb = _xy(a), _xy(b)
+            if pa is None or pb is None:
+                continue
+            xa, ya = pa
+            xb, yb = pb
             speeds.append(float(((xb - xa) ** 2 + (yb - ya) ** 2) ** 0.5) / dt)
         if not speeds:
             return None
@@ -2002,7 +2119,10 @@ class App:
         last_frame = int(last_pt["frame"])
         if entry_xy is None:
             return last_frame
-        lx, ly = float(last_pt["tailset"][0]), float(last_pt["tailset"][1])
+        lxy = _xy(last_pt)
+        if lxy is None:
+            return last_frame
+        lx, ly = lxy
         dist = float(((float(entry_xy[0]) - lx) ** 2 + (float(entry_xy[1]) - ly) ** 2) ** 0.5)
         extra_frames = int(round(dist / speed))
         est = last_frame + max(0, extra_frames)
@@ -4416,7 +4536,7 @@ class App:
                     else:
                         text = f"not available: {fit.get('status')} — {fit.get('detail', '')}"[:140]
             else:
-                text = "image-space arc; the entry is the final detection assumed on the plane"
+                text = ""
         except Exception as exc:                                    # noqa: BLE001
             text = f"(method note unavailable: {exc})"
         note.configure(text=text)
@@ -5272,6 +5392,27 @@ class App:
         c.create_oval(x - rr, y - rr, x + rr, y + rr, dash=(2, 2), width=1, tags="overlay",
                       outline=self._blend(ENTRY_INK, cur, max(0.35, self._opacity())))
 
+    def _toggle_confidence_detail(self, _event=None) -> None:
+        self._confidence_expanded = not getattr(self, "_confidence_expanded", False)
+        self._sync_confidence_badge(getattr(self, "_last_meas", None))
+
+    def _sync_confidence_badge(self, meas: dict | None) -> None:
+        self._last_meas = meas
+        if not hasattr(self, "confidence_badge"):
+            return
+        badge = confidence_badge_spec(None if meas is None else meas.get("sigma_in"))
+        arrow = " \u25be" if getattr(self, "_confidence_expanded", False) else " \u25b8"
+        self.confidence_badge.configure(
+            text=f"{badge['text']}{arrow}", fg=badge["fg"], bg=badge["bg"],
+        )
+        if not hasattr(self, "confidence_detail_frame"):
+            return
+        if getattr(self, "_confidence_expanded", False):
+            self.confidence_detail_label.configure(text=format_sigma_breakdown(meas))
+            self.confidence_detail_frame.pack(fill="x", pady=(4, 0))
+        else:
+            self.confidence_detail_frame.pack_forget()
+
     def _redraw_review(self) -> None:
         if self.review is None:
             return
@@ -5290,6 +5431,7 @@ class App:
                               arc=None, excluded=())
         self.review_view.show(vis)
         self.readout.configure(text=self.review.readout())
+        self._sync_confidence_badge(meas)
         self._redraw_plan()
 
     # -- Results ------------------------------------------------------------
