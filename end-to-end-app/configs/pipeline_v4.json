@@ -3,7 +3,7 @@
   "schema": "dog_diving.pipeline_config/4",
   "description": "Single-pass high-recall YOLO pose detection pipeline (imgsz=1280, conf=0.01, kp_conf=0.15, max_det=3) with recording_error clip exclusion and detections_v4.json staging.",
   "method": "traj_1_2",
-  "selection": "all",
+  "selection": "linear_flight_inliers",
   "n_points": 20,
   "takeoff_prior": true,
   "triangulate_y": false,
@@ -20,7 +20,7 @@
     "fallback_two_round": false
   },
   "deselection": {
-    "mode": "manual",
+    "mode": "v4_bigru",
     "fallback_two_round": false
   },
   "exclude_classifications": [

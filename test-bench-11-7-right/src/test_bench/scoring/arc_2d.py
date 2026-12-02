@@ -114,14 +114,27 @@ def _flight_arc_ransac(points: list[dict]) -> list[dict]:
     return cleaned if len(cleaned) >= MIN_POINTS else inliers
 
 
+def _filter_stationary_points(
+    points: list[dict], radius_px: float = 5.0, min_cluster: int = 3
+) -> list[dict]:
+    """Drop stationary background clusters within ``radius_px`` before fitting."""
+    if len(points) < min_cluster:
+        return points
+    coords = np.asarray([[float(p["x"]), float(p["y"])] for p in points], dtype=float)
+    dists = np.hypot(coords[:, 0:1] - coords[:, 0:1].T, coords[:, 1:2] - coords[:, 1:2].T)
+    counts = np.sum(dists <= radius_px, axis=1)
+    return [p for p, c in zip(points, counts) if int(c) < min_cluster]
+
+
 def _linear_flight_inliers(points: list[dict]) -> list[dict]:
     """Linear-regression selector in (t, x, y) with asymmetric downward gating."""
+    points = _filter_stationary_points(points)
     if len(points) < MIN_POINTS:
         return points
     t = np.asarray([float(p["frame"]) for p in points], dtype=float)
     x = np.asarray([float(p["x"]) for p in points], dtype=float)
     y = np.asarray([float(p["y"]) for p in points], dtype=float)
-    if np.ptp(t) < 1e-6:
+    if np.ptp(t) < 1e-6 or len(np.unique(t)) < 2:
         return points
     mx, cx = np.polyfit(t, x, 1)
     my, cy = np.polyfit(t, y, 1)

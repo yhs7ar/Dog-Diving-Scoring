@@ -1,0 +1,524 @@
+{
+  "model": "/home/dogdiving/Documents/Captstone-Repo/end-to-end-app/models/bigru_v4.pt",
+  "thresh": 0.7,
+  "sources": {
+    "PT": {
+      "phase1": {
+        "tp": 1022,
+        "fp": 138,
+        "fn": 14,
+        "precision": 0.881,
+        "recall": 0.9865,
+        "f1": 0.9308,
+        "iou": 0.8705,
+        "f1_loc25": 0.9308,
+        "n_zero_acc": 9,
+        "n_lt8_acc": 24,
+        "n_low_f1_lt05": 10
+      },
+      "phase2": {
+        "traj_1_2_linear_flight_inliers_n20": {
+          "overall": {
+            "n_gt": 90,
+            "n_ok": 83,
+            "n_failed": 7,
+            "fail_reasons": {
+              "no_fit": 4,
+              "few_points": 3,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 10.59,
+            "rmse": 14.461,
+            "bias": 1.417,
+            "median_err": 6.87,
+            "within_6in": 36,
+            "within_12in": 54
+          },
+          "normal_only": {
+            "n_gt": 84,
+            "n_ok": 79,
+            "n_failed": 5,
+            "fail_reasons": {
+              "no_fit": 3,
+              "few_points": 2,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 10.419,
+            "rmse": 14.287,
+            "bias": 2.171,
+            "median_err": 6.819,
+            "within_6in": 35,
+            "within_12in": 52
+          },
+          "missing_frames": {
+            "n_gt": 6,
+            "n_ok": 4,
+            "n_failed": 2,
+            "fail_reasons": {
+              "no_fit": 1,
+              "few_points": 1,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 13.955,
+            "rmse": 17.544,
+            "bias": -13.49,
+            "median_err": 12.217,
+            "within_6in": 1,
+            "within_12in": 2
+          },
+          "camera0": {
+            "n_gt": 46,
+            "n_ok": 44,
+            "n_failed": 2,
+            "fail_reasons": {
+              "no_fit": 2,
+              "few_points": 0,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 6.738,
+            "rmse": 9.138,
+            "bias": 1.018,
+            "median_err": 5.18,
+            "within_6in": 26,
+            "within_12in": 35
+          },
+          "camera1": {
+            "n_gt": 44,
+            "n_ok": 39,
+            "n_failed": 5,
+            "fail_reasons": {
+              "no_fit": 2,
+              "few_points": 3,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 14.936,
+            "rmse": 18.731,
+            "bias": 1.866,
+            "median_err": 12.3,
+            "within_6in": 10,
+            "within_12in": 19
+          },
+          "two_view_prefer_cam0": {
+            "n_gt": 46,
+            "n_ok": 46,
+            "n_failed": 0,
+            "fail_reasons": {
+              "no_fit": 0,
+              "few_points": 0,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 7.663,
+            "rmse": 10.688,
+            "bias": 0.867,
+            "median_err": 5.373,
+            "within_6in": 26,
+            "within_12in": 35
+          },
+          "two_view_triangulate_y": {
+            "n_gt": 46,
+            "n_ok": 46,
+            "n_failed": 0,
+            "fail_reasons": {
+              "no_fit": 0,
+              "few_points": 0,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 9.269,
+            "rmse": 11.727,
+            "bias": -3.053,
+            "median_err": 7.472,
+            "within_6in": 18,
+            "within_12in": 32
+          }
+        },
+        "traj_1_2_all_n20": {
+          "overall": {
+            "n_gt": 90,
+            "n_ok": 84,
+            "n_failed": 6,
+            "fail_reasons": {
+              "no_fit": 3,
+              "few_points": 3,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 11.058,
+            "rmse": 15.048,
+            "bias": 0.826,
+            "median_err": 6.898,
+            "within_6in": 36,
+            "within_12in": 53
+          },
+          "normal_only": {
+            "n_gt": 84,
+            "n_ok": 80,
+            "n_failed": 4,
+            "fail_reasons": {
+              "no_fit": 2,
+              "few_points": 2,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 10.914,
+            "rmse": 14.913,
+            "bias": 1.542,
+            "median_err": 6.844,
+            "within_6in": 35,
+            "within_12in": 51
+          },
+          "missing_frames": {
+            "n_gt": 6,
+            "n_ok": 4,
+            "n_failed": 2,
+            "fail_reasons": {
+              "no_fit": 1,
+              "few_points": 1,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 13.955,
+            "rmse": 17.544,
+            "bias": -13.49,
+            "median_err": 12.217,
+            "within_6in": 1,
+            "within_12in": 2
+          },
+          "camera0": {
+            "n_gt": 46,
+            "n_ok": 45,
+            "n_failed": 1,
+            "fail_reasons": {
+              "no_fit": 1,
+              "few_points": 0,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 7.688,
+            "rmse": 10.601,
+            "bias": -0.294,
+            "median_err": 5.322,
+            "within_6in": 26,
+            "within_12in": 34
+          },
+          "camera1": {
+            "n_gt": 44,
+            "n_ok": 39,
+            "n_failed": 5,
+            "fail_reasons": {
+              "no_fit": 2,
+              "few_points": 3,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 14.947,
+            "rmse": 18.923,
+            "bias": 2.119,
+            "median_err": 12.549,
+            "within_6in": 10,
+            "within_12in": 19
+          },
+          "two_view_prefer_cam0": {
+            "n_gt": 46,
+            "n_ok": 46,
+            "n_failed": 0,
+            "fail_reasons": {
+              "no_fit": 0,
+              "few_points": 0,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 8.183,
+            "rmse": 11.406,
+            "bias": -0.95,
+            "median_err": 5.373,
+            "within_6in": 26,
+            "within_12in": 34
+          },
+          "two_view_triangulate_y": {
+            "n_gt": 46,
+            "n_ok": 46,
+            "n_failed": 0,
+            "fail_reasons": {
+              "no_fit": 0,
+              "few_points": 0,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 9.647,
+            "rmse": 12.266,
+            "bias": -4.477,
+            "median_err": 7.901,
+            "within_6in": 18,
+            "within_12in": 32
+          }
+        }
+      }
+    },
+    "TRT": {
+      "phase1": {
+        "tp": 1022,
+        "fp": 138,
+        "fn": 14,
+        "precision": 0.881,
+        "recall": 0.9865,
+        "f1": 0.9308,
+        "iou": 0.8705,
+        "f1_loc25": 0.9308,
+        "n_zero_acc": 9,
+        "n_lt8_acc": 24,
+        "n_low_f1_lt05": 10
+      },
+      "phase2": {
+        "traj_1_2_linear_flight_inliers_n20": {
+          "overall": {
+            "n_gt": 90,
+            "n_ok": 83,
+            "n_failed": 7,
+            "fail_reasons": {
+              "no_fit": 4,
+              "few_points": 3,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 10.59,
+            "rmse": 14.461,
+            "bias": 1.417,
+            "median_err": 6.87,
+            "within_6in": 36,
+            "within_12in": 54
+          },
+          "normal_only": {
+            "n_gt": 84,
+            "n_ok": 79,
+            "n_failed": 5,
+            "fail_reasons": {
+              "no_fit": 3,
+              "few_points": 2,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 10.419,
+            "rmse": 14.287,
+            "bias": 2.171,
+            "median_err": 6.819,
+            "within_6in": 35,
+            "within_12in": 52
+          },
+          "missing_frames": {
+            "n_gt": 6,
+            "n_ok": 4,
+            "n_failed": 2,
+            "fail_reasons": {
+              "no_fit": 1,
+              "few_points": 1,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 13.955,
+            "rmse": 17.544,
+            "bias": -13.49,
+            "median_err": 12.217,
+            "within_6in": 1,
+            "within_12in": 2
+          },
+          "camera0": {
+            "n_gt": 46,
+            "n_ok": 44,
+            "n_failed": 2,
+            "fail_reasons": {
+              "no_fit": 2,
+              "few_points": 0,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 6.738,
+            "rmse": 9.138,
+            "bias": 1.018,
+            "median_err": 5.18,
+            "within_6in": 26,
+            "within_12in": 35
+          },
+          "camera1": {
+            "n_gt": 44,
+            "n_ok": 39,
+            "n_failed": 5,
+            "fail_reasons": {
+              "no_fit": 2,
+              "few_points": 3,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 14.936,
+            "rmse": 18.731,
+            "bias": 1.866,
+            "median_err": 12.3,
+            "within_6in": 10,
+            "within_12in": 19
+          },
+          "two_view_prefer_cam0": {
+            "n_gt": 46,
+            "n_ok": 46,
+            "n_failed": 0,
+            "fail_reasons": {
+              "no_fit": 0,
+              "few_points": 0,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 7.663,
+            "rmse": 10.688,
+            "bias": 0.867,
+            "median_err": 5.373,
+            "within_6in": 26,
+            "within_12in": 35
+          },
+          "two_view_triangulate_y": {
+            "n_gt": 46,
+            "n_ok": 46,
+            "n_failed": 0,
+            "fail_reasons": {
+              "no_fit": 0,
+              "few_points": 0,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 9.269,
+            "rmse": 11.727,
+            "bias": -3.053,
+            "median_err": 7.472,
+            "within_6in": 18,
+            "within_12in": 32
+          }
+        },
+        "traj_1_2_all_n20": {
+          "overall": {
+            "n_gt": 90,
+            "n_ok": 84,
+            "n_failed": 6,
+            "fail_reasons": {
+              "no_fit": 3,
+              "few_points": 3,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 11.058,
+            "rmse": 15.048,
+            "bias": 0.826,
+            "median_err": 6.898,
+            "within_6in": 36,
+            "within_12in": 53
+          },
+          "normal_only": {
+            "n_gt": 84,
+            "n_ok": 80,
+            "n_failed": 4,
+            "fail_reasons": {
+              "no_fit": 2,
+              "few_points": 2,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 10.914,
+            "rmse": 14.913,
+            "bias": 1.542,
+            "median_err": 6.844,
+            "within_6in": 35,
+            "within_12in": 51
+          },
+          "missing_frames": {
+            "n_gt": 6,
+            "n_ok": 4,
+            "n_failed": 2,
+            "fail_reasons": {
+              "no_fit": 1,
+              "few_points": 1,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 13.955,
+            "rmse": 17.544,
+            "bias": -13.49,
+            "median_err": 12.217,
+            "within_6in": 1,
+            "within_12in": 2
+          },
+          "camera0": {
+            "n_gt": 46,
+            "n_ok": 45,
+            "n_failed": 1,
+            "fail_reasons": {
+              "no_fit": 1,
+              "few_points": 0,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 7.688,
+            "rmse": 10.601,
+            "bias": -0.294,
+            "median_err": 5.322,
+            "within_6in": 26,
+            "within_12in": 34
+          },
+          "camera1": {
+            "n_gt": 44,
+            "n_ok": 39,
+            "n_failed": 5,
+            "fail_reasons": {
+              "no_fit": 2,
+              "few_points": 3,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 14.947,
+            "rmse": 18.923,
+            "bias": 2.119,
+            "median_err": 12.549,
+            "within_6in": 10,
+            "within_12in": 19
+          },
+          "two_view_prefer_cam0": {
+            "n_gt": 46,
+            "n_ok": 46,
+            "n_failed": 0,
+            "fail_reasons": {
+              "no_fit": 0,
+              "few_points": 0,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 8.183,
+            "rmse": 11.406,
+            "bias": -0.95,
+            "median_err": 5.373,
+            "within_6in": 26,
+            "within_12in": 34
+          },
+          "two_view_triangulate_y": {
+            "n_gt": 46,
+            "n_ok": 46,
+            "n_failed": 0,
+            "fail_reasons": {
+              "no_fit": 0,
+              "few_points": 0,
+              "no_crossing": 0,
+              "other": 0
+            },
+            "mae": 9.647,
+            "rmse": 12.266,
+            "bias": -4.477,
+            "median_err": 7.901,
+            "within_6in": 18,
+            "within_12in": 32
+          }
+        }
+      }
+    }
+  }
+}

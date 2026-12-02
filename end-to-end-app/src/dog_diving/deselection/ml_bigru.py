@@ -44,15 +44,29 @@ class BiGRUClassifier(nn.Module):
         out, _ = self.gru(h)
         return self.head(out).squeeze(-1)
 
+    @classmethod
+    def load(cls, model_path: str | Path = DEFAULT_MODEL_PATH) -> SequenceDeselector:
+        """Load a pretrained BiGRU checkpoint into a ``SequenceDeselector``."""
+        desel, _ = load_deselector(model_path)
+        return desel
+
 
 class SequenceDeselector:
     """Wrapper around BiGRUClassifier with feature standardization."""
 
-    def __init__(self, model: BiGRUClassifier, mean: np.ndarray, std: np.ndarray, device: str = "cpu") -> None:
+    def __init__(
+        self,
+        model: BiGRUClassifier,
+        mean: np.ndarray,
+        std: np.ndarray,
+        device: str = "cpu",
+        thresh: float = 0.70,
+    ) -> None:
         self.model = model.to(device).eval()
         self.mean = mean.astype(np.float32)
         self.std = np.where(std < 1e-6, 1.0, std).astype(np.float32)
         self.device = device
+        self.thresh = float(thresh)
 
     @torch.no_grad()
     def predict_clip_probs(self, X: np.ndarray) -> np.ndarray:
@@ -62,6 +76,10 @@ class SequenceDeselector:
         t = torch.from_numpy(xn).unsqueeze(0).to(self.device)
         logits = self.model(t).squeeze(0).cpu().numpy()
         return 1.0 / (1.0 + np.exp(-np.clip(logits, -30.0, 30.0)))
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        """Alias for ``predict_clip_probs`` matching scikit-learn / v4_deselect."""
+        return self.predict_clip_probs(X)
 
 
 def additive_fill(base_recs: list[dict[str, Any]], gated_raw: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -128,9 +146,10 @@ def load_deselector(model_path: str | Path = DEFAULT_MODEL_PATH) -> tuple[Sequen
     """Load pretrained BiGRU deselector and threshold."""
     ckpt = torch.load(Path(model_path), weights_only=False)
     in_dim = int(ckpt["mean"].shape[0])
+    thresh = float(ckpt.get("thresh", 0.70))
     net = BiGRUClassifier(in_dim=in_dim)
     net.load_state_dict(ckpt["state_dict"])
-    return SequenceDeselector(net, ckpt["mean"], ckpt["std"]), float(ckpt["thresh"])
+    return SequenceDeselector(net, ckpt["mean"], ckpt["std"], thresh=thresh), thresh
 
 
 def deselect_records(

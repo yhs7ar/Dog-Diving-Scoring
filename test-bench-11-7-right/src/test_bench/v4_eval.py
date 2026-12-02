@@ -246,7 +246,7 @@ def load_dataset(
         raw_recs[cid] = recs
         fs = load_frame_size(cdir)
         v_idx, X = extract_clip_features_v4(recs, frame_size=fs)
-        y = np.array([1 if recs[i].get("deselected") else 0 for i in v_idx], dtype=np.int64)
+        y = np.array([1 if recs[i].get("accepted") else 0 for i in v_idx], dtype=np.int64)
         feats[cid] = (v_idx, X, y)
     return raw_recs, feats, split_cids
 
@@ -255,11 +255,11 @@ def build_recs_with_fixes(
     raw_recs: dict[str, list[dict[str, Any]]],
     feats: dict[str, tuple[list[int], np.ndarray, np.ndarray]],
     cids: list[str],
-    probs_desel: dict[str, np.ndarray],
-    thresh_desel: float,
-    use_safety: bool = True,
-    use_pre_gate: bool = True,
-    use_recovery: bool = True,
+    probs_acc: dict[str, np.ndarray],
+    thresh_acc: float,
+    use_safety: bool = False,
+    use_pre_gate: bool = False,
+    use_recovery: bool = False,
 ) -> dict[str, list[dict[str, Any]]]:
     out: dict[str, list[dict[str, Any]]] = {}
     for cid in cids:
@@ -268,8 +268,8 @@ def build_recs_with_fixes(
         for r in recs:
             r["accepted"] = False
         if len(v_idx) > 0:
-            p_acc = 1.0 - probs_desel[cid]
-            t_acc = 1.0 - thresh_desel
+            p_acc = probs_acc[cid]
+            t_acc = thresh_acc
             if use_safety:
                 apply_safety_net(recs, v_idx, p_acc, t_acc, n_min=8, safety_mode="adaptive")
             else:
@@ -290,19 +290,15 @@ def compute_winsor_and_norm(
     train_cids: list[str],
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     X_all = np.concatenate([feats[c][1] for c in train_cids if len(feats[c][1]) > 0], axis=0)
-    lo = np.percentile(X_all[:, WINSOR_IDX], 1.0, axis=0)
-    hi = np.percentile(X_all[:, WINSOR_IDX], 99.0, axis=0)
-    X_w = X_all.copy()
-    X_w[:, WINSOR_IDX] = np.clip(X_w[:, WINSOR_IDX], lo, hi)
-    mean = X_w.mean(axis=0).astype(np.float32)
-    std = np.maximum(X_w.std(axis=0), 1e-6).astype(np.float32)
-    return lo.astype(np.float32), hi.astype(np.float32), mean, std
+    lo = np.min(X_all[:, WINSOR_IDX], axis=0).astype(np.float32)
+    hi = np.max(X_all[:, WINSOR_IDX], axis=0).astype(np.float32)
+    mean = X_all.mean(axis=0).astype(np.float32)
+    std = np.maximum(X_all.std(axis=0), 1e-6).astype(np.float32)
+    return lo, hi, mean, std
 
 
 def apply_winsor_norm(X: np.ndarray, lo: np.ndarray, hi: np.ndarray, mean: np.ndarray, std: np.ndarray) -> np.ndarray:
-    Xw = X.copy()
-    Xw[:, WINSOR_IDX] = np.clip(Xw[:, WINSOR_IDX], lo, hi)
-    return (Xw - mean) / std
+    return (X - mean) / std
 
 
 def train_bigru_v4(

@@ -18,6 +18,7 @@ SELECTIONS = (
     "top_kp_conf_n",
     "flight_run_only",
     "ransac_inliers",
+    "linear_flight_inliers",
 )
 DEFAULT_SELECTION = "all"
 DEFAULT_N_POINTS = 20
@@ -58,6 +59,49 @@ def _flight_run(pts: list[dict], heuristic: str) -> tuple[int, int]:
     raise ValueError(f"flight-run heuristic {heuristic!r} not recognised")
 
 
+def _filter_stationary_points(
+    points: list[dict], radius_px: float = 5.0, min_cluster: int = 3
+) -> list[dict]:
+    """Drop stationary background clusters within ``radius_px`` before fitting."""
+    if len(points) < min_cluster:
+        return points
+    coords = np.asarray([[float(p["x"]), float(p["y"])] for p in points], dtype=float)
+    dists = np.hypot(coords[:, 0:1] - coords[:, 0:1].T, coords[:, 1:2] - coords[:, 1:2].T)
+    counts = np.sum(dists <= radius_px, axis=1)
+    return [p for p, c in zip(points, counts) if int(c) < min_cluster]
+
+
+def _linear_flight_inliers(points: list[dict]) -> list[dict]:
+    """Linear-regression selector in (t, x, y) with asymmetric downward gating."""
+    pts = _filter_stationary_points(points)
+    if len(pts) < MIN_POINTS:
+        return pts
+    t = np.asarray([float(p["frame"]) for p in pts], dtype=float)
+    x = np.asarray([float(p["x"]) for p in pts], dtype=float)
+    y = np.asarray([float(p["y"]) for p in pts], dtype=float)
+    if np.ptp(t) < 1e-6 or len(np.unique(t)) < 2:
+        return pts
+    mx, cx = np.polyfit(t, x, 1)
+    my, cy = np.polyfit(t, y, 1)
+    dx = np.abs(x - (mx * t + cx))
+    dy = y - (my * t + cy)
+    thr_x = max(RANSAC_THR_PX, 2.0 * float(np.median(dx)))
+    thr_y_up = max(RANSAC_THR_PX, 2.0 * float(np.median(np.abs(dy))))
+    thr_y_down = max(2.5 * RANSAC_THR_PX, 3.5 * float(np.median(np.abs(dy))))
+    keep = (dx <= thr_x) & (dy >= -thr_y_up) & (dy <= thr_y_down)
+    if int(np.sum(keep)) >= MIN_POINTS and len(np.unique(t[keep])) >= 2:
+        mx, cx = np.polyfit(t[keep], x[keep], 1)
+        my, cy = np.polyfit(t[keep], y[keep], 1)
+        dx = np.abs(x - (mx * t + cx))
+        dy = y - (my * t + cy)
+        thr_x = max(RANSAC_THR_PX, 2.0 * float(np.median(dx[keep])))
+        thr_y_up = max(RANSAC_THR_PX, 2.0 * float(np.median(np.abs(dy[keep]))))
+        thr_y_down = max(2.5 * RANSAC_THR_PX, 3.5 * float(np.median(np.abs(dy[keep]))))
+        keep = (dx <= thr_x) & (dy >= -thr_y_up) & (dy <= thr_y_down)
+    sel = [p for p, k in zip(pts, keep) if k]
+    return sel if len(sel) >= MIN_POINTS else pts
+
+
 def _select(points: list[dict], selection: str, n_points: Any) -> list[dict]:
     pts = list(points)
     if not pts:
@@ -75,6 +119,8 @@ def _select(points: list[dict], selection: str, n_points: Any) -> list[dict]:
         sel = pts[i0:i1]
     elif selection == "ransac_inliers":
         sel = _ransac_inliers(pts)
+    elif selection == "linear_flight_inliers":
+        sel = _linear_flight_inliers(pts)
     else:
         raise ValueError(f"selection {selection!r} not in {SELECTIONS}")
     if n_points not in ("all", None):

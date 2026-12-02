@@ -1,0 +1,1734 @@
+{
+  "PT": {
+    "A_no_desel": {
+      "n_ok": 3,
+      "n_failed": 6,
+      "fail_reasons": {
+        "no_fit": 5,
+        "few_points": 0,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": 3.98,
+      "rmse": 4.88,
+      "within_6in": 2,
+      "within_12in": 3,
+      "acc": 645,
+      "des": 855,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 130,
+          "des": 20
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 16,
+          "des": 134
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 136,
+          "des": 14
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": 232.39,
+          "err_in": 5.92,
+          "status": "ok",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 105,
+          "des": 45
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": 227.77,
+          "err_in": -6.04,
+          "status": "ok",
+          "acc": 13,
+          "des": 137
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": 206.83,
+          "err_in": -0.0,
+          "status": "ok",
+          "acc": 129,
+          "des": 21
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 23,
+          "des": 127
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 56,
+          "des": 94
+        }
+      ]
+    },
+    "C1_bigru_only": {
+      "n_ok": 0,
+      "n_failed": 9,
+      "fail_reasons": {
+        "no_fit": 3,
+        "few_points": 5,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": null,
+      "rmse": null,
+      "within_6in": 0,
+      "within_12in": 0,
+      "acc": 533,
+      "des": 967,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 119,
+          "des": 31
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 0,
+          "des": 150
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 122,
+          "des": 28
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 2,
+          "des": 148
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 100,
+          "des": 50
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 2,
+          "des": 148
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 37,
+          "des": 113
+        }
+      ]
+    },
+    "C2_bigru_safety": {
+      "n_ok": 2,
+      "n_failed": 7,
+      "fail_reasons": {
+        "no_fit": 3,
+        "few_points": 3,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": 2.17,
+      "rmse": 2.17,
+      "within_6in": 2,
+      "within_12in": 2,
+      "acc": 553,
+      "des": 947,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 119,
+          "des": 31
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 122,
+          "des": 28
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": 228.66,
+          "err_in": 2.19,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 100,
+          "des": 50
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": 231.65,
+          "err_in": -2.16,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 37,
+          "des": 113
+        }
+      ]
+    },
+    "C3_bigru_safety_pretakeoff": {
+      "n_ok": 2,
+      "n_failed": 7,
+      "fail_reasons": {
+        "no_fit": 3,
+        "few_points": 3,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": 7.09,
+      "rmse": 7.09,
+      "within_6in": 0,
+      "within_12in": 2,
+      "acc": 484,
+      "des": 1016,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 118,
+          "des": 32
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": 233.46,
+          "err_in": 6.99,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 53,
+          "des": 97
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": 226.61,
+          "err_in": -7.2,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 24,
+          "des": 126
+        }
+      ]
+    },
+    "B_full_v4": {
+      "n_ok": 2,
+      "n_failed": 7,
+      "fail_reasons": {
+        "no_fit": 3,
+        "few_points": 3,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": 7.09,
+      "rmse": 7.09,
+      "within_6in": 0,
+      "within_12in": 2,
+      "acc": 484,
+      "des": 1016,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 118,
+          "des": 32
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": 233.46,
+          "err_in": 6.99,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 53,
+          "des": 97
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": 226.61,
+          "err_in": -7.2,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 24,
+          "des": 126
+        }
+      ]
+    },
+    "OFAT_no_pretakeoff": {
+      "n_ok": 2,
+      "n_failed": 7,
+      "fail_reasons": {
+        "no_fit": 3,
+        "few_points": 3,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": 2.17,
+      "rmse": 2.17,
+      "within_6in": 2,
+      "within_12in": 2,
+      "acc": 553,
+      "des": 947,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 119,
+          "des": 31
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 122,
+          "des": 28
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": 228.66,
+          "err_in": 2.19,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 100,
+          "des": 50
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": 231.65,
+          "err_in": -2.16,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 37,
+          "des": 113
+        }
+      ]
+    },
+    "OFAT_no_safety": {
+      "n_ok": 0,
+      "n_failed": 9,
+      "fail_reasons": {
+        "no_fit": 3,
+        "few_points": 5,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": null,
+      "rmse": null,
+      "within_6in": 0,
+      "within_12in": 0,
+      "acc": 462,
+      "des": 1038,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 118,
+          "des": 32
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 0,
+          "des": 150
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 0,
+          "des": 150
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 53,
+          "des": 97
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 2,
+          "des": 148
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 24,
+          "des": 126
+        }
+      ]
+    },
+    "OFAT_no_recover": {
+      "n_ok": 2,
+      "n_failed": 7,
+      "fail_reasons": {
+        "no_fit": 3,
+        "few_points": 3,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": 7.09,
+      "rmse": 7.09,
+      "within_6in": 0,
+      "within_12in": 2,
+      "acc": 484,
+      "des": 1016,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 118,
+          "des": 32
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": 233.46,
+          "err_in": 6.99,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 53,
+          "des": 97
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": 226.61,
+          "err_in": -7.2,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 24,
+          "des": 126
+        }
+      ]
+    }
+  },
+  "TRT": {
+    "A_no_desel": {
+      "n_ok": 3,
+      "n_failed": 6,
+      "fail_reasons": {
+        "no_fit": 5,
+        "few_points": 0,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": 3.98,
+      "rmse": 4.88,
+      "within_6in": 2,
+      "within_12in": 3,
+      "acc": 645,
+      "des": 855,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 130,
+          "des": 20
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 16,
+          "des": 134
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 136,
+          "des": 14
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": 232.39,
+          "err_in": 5.92,
+          "status": "ok",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 105,
+          "des": 45
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": 227.77,
+          "err_in": -6.04,
+          "status": "ok",
+          "acc": 13,
+          "des": 137
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": 206.83,
+          "err_in": -0.0,
+          "status": "ok",
+          "acc": 129,
+          "des": 21
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 23,
+          "des": 127
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 56,
+          "des": 94
+        }
+      ]
+    },
+    "C1_bigru_only": {
+      "n_ok": 0,
+      "n_failed": 9,
+      "fail_reasons": {
+        "no_fit": 3,
+        "few_points": 5,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": null,
+      "rmse": null,
+      "within_6in": 0,
+      "within_12in": 0,
+      "acc": 533,
+      "des": 967,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 119,
+          "des": 31
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 0,
+          "des": 150
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 122,
+          "des": 28
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 2,
+          "des": 148
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 100,
+          "des": 50
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 2,
+          "des": 148
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 37,
+          "des": 113
+        }
+      ]
+    },
+    "C2_bigru_safety": {
+      "n_ok": 2,
+      "n_failed": 7,
+      "fail_reasons": {
+        "no_fit": 3,
+        "few_points": 3,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": 2.17,
+      "rmse": 2.17,
+      "within_6in": 2,
+      "within_12in": 2,
+      "acc": 553,
+      "des": 947,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 119,
+          "des": 31
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 122,
+          "des": 28
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": 228.66,
+          "err_in": 2.19,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 100,
+          "des": 50
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": 231.65,
+          "err_in": -2.16,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 37,
+          "des": 113
+        }
+      ]
+    },
+    "C3_bigru_safety_pretakeoff": {
+      "n_ok": 2,
+      "n_failed": 7,
+      "fail_reasons": {
+        "no_fit": 3,
+        "few_points": 3,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": 7.09,
+      "rmse": 7.09,
+      "within_6in": 0,
+      "within_12in": 2,
+      "acc": 484,
+      "des": 1016,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 118,
+          "des": 32
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": 233.46,
+          "err_in": 6.99,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 53,
+          "des": 97
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": 226.61,
+          "err_in": -7.2,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 24,
+          "des": 126
+        }
+      ]
+    },
+    "B_full_v4": {
+      "n_ok": 2,
+      "n_failed": 7,
+      "fail_reasons": {
+        "no_fit": 3,
+        "few_points": 3,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": 7.09,
+      "rmse": 7.09,
+      "within_6in": 0,
+      "within_12in": 2,
+      "acc": 484,
+      "des": 1016,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 118,
+          "des": 32
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": 233.46,
+          "err_in": 6.99,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 53,
+          "des": 97
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": 226.61,
+          "err_in": -7.2,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 24,
+          "des": 126
+        }
+      ]
+    },
+    "OFAT_no_pretakeoff": {
+      "n_ok": 2,
+      "n_failed": 7,
+      "fail_reasons": {
+        "no_fit": 3,
+        "few_points": 3,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": 2.17,
+      "rmse": 2.17,
+      "within_6in": 2,
+      "within_12in": 2,
+      "acc": 553,
+      "des": 947,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 119,
+          "des": 31
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 122,
+          "des": 28
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": 228.66,
+          "err_in": 2.19,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 100,
+          "des": 50
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": 231.65,
+          "err_in": -2.16,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 37,
+          "des": 113
+        }
+      ]
+    },
+    "OFAT_no_safety": {
+      "n_ok": 0,
+      "n_failed": 9,
+      "fail_reasons": {
+        "no_fit": 3,
+        "few_points": 5,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": null,
+      "rmse": null,
+      "within_6in": 0,
+      "within_12in": 0,
+      "acc": 462,
+      "des": 1038,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 118,
+          "des": 32
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 0,
+          "des": 150
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 0,
+          "des": 150
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 53,
+          "des": 97
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 2,
+          "des": 148
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 24,
+          "des": 126
+        }
+      ]
+    },
+    "OFAT_no_recover": {
+      "n_ok": 2,
+      "n_failed": 7,
+      "fail_reasons": {
+        "no_fit": 3,
+        "few_points": 3,
+        "no_crossing": 1,
+        "other": 0
+      },
+      "mae": 7.09,
+      "rmse": 7.09,
+      "within_6in": 0,
+      "within_12in": 2,
+      "acc": 484,
+      "des": 1016,
+      "per_clip": [
+        {
+          "clip_id": "190321_camera0",
+          "gt_in": 227.3271929539983,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 118,
+          "des": 32
+        },
+        {
+          "clip_id": "190321_camera1",
+          "gt_in": 227.3752161058119,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190347_camera1",
+          "gt_in": null,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 20,
+          "des": 130
+        },
+        {
+          "clip_id": "190401_camera0",
+          "gt_in": 239.09551180286144,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_crossing",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190401_camera1",
+          "gt_in": 226.469309500492,
+          "pred_in": 233.46,
+          "err_in": 6.99,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190453_camera0",
+          "gt_in": 242.40651683041165,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 53,
+          "des": 97
+        },
+        {
+          "clip_id": "190453_camera1",
+          "gt_in": 233.80738714069687,
+          "pred_in": 226.61,
+          "err_in": -7.2,
+          "status": "ok",
+          "acc": 8,
+          "des": 142
+        },
+        {
+          "clip_id": "190623_camera0",
+          "gt_in": 206.8304917902889,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 114,
+          "des": 36
+        },
+        {
+          "clip_id": "190623_camera1",
+          "gt_in": 208.57198942984218,
+          "pred_in": null,
+          "err_in": null,
+          "status": "few_points",
+          "acc": 17,
+          "des": 133
+        },
+        {
+          "clip_id": "190746_camera0",
+          "gt_in": 209.152595298498,
+          "pred_in": null,
+          "err_in": null,
+          "status": "no_fit",
+          "acc": 24,
+          "des": 126
+        }
+      ]
+    }
+  }
+}

@@ -198,6 +198,7 @@ def run_pipeline_for_source(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compare PT vs TRT on test-bench-11-7-right.")
     parser.add_argument("--clips-dir", type=Path, default=DEFAULT_CLIPS_DIR)
+    parser.add_argument("--pt-dir", type=Path, default=None)
     parser.add_argument("--trt-dir", type=Path, default=DEFAULT_TRT_DIR)
     parser.add_argument("--bigru", type=Path, default=DEFAULT_BIGRU)
     parser.add_argument("--config", type=Path, default=DEFAULT_E2E_CFG)
@@ -207,7 +208,7 @@ def main() -> int:
     cfg = man_mod.read_json(args.config)
     print(f"Using config: {args.config} (method={cfg['methods'][0]['method']}, selection={cfg['methods'][0]['selection']})")
 
-    pt_res = run_pipeline_for_source("pytorch", args.clips_dir, None, args.bigru, cfg)
+    pt_res = run_pipeline_for_source("pytorch", args.clips_dir, args.pt_dir, args.bigru, cfg)
     trt_res = run_pipeline_for_source("tensorrt", args.clips_dir, args.trt_dir, args.bigru, cfg)
 
     # Error analysis diff

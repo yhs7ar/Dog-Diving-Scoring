@@ -97,38 +97,103 @@ def recover_candidates(
     return recovered
 
 
+def _rank_candidates_pre_deselect(
+    recs: list[dict[str, Any]],
+    max_resid_px: float = 25.0,
+) -> int:
+    """Swap in better-fitting ``candidates[1:]`` before feature extraction."""
+    pts = [
+        (i, int(r.get("frame", i)), r["tailset"])
+        for i, r in enumerate(recs)
+        if r.get("tailset") is not None and len(r["tailset"]) >= 2
+    ]
+    if len(pts) < 5:
+        return 0
+    pts.sort(key=lambda t: t[1])
+    f0, f1 = pts[0][1], pts[-1][1]
+    span = max(1.0, float(f1 - f0))
+    t_arr = np.array([(f - f0) / span for _, f, _ in pts], dtype=np.float64)
+    x_arr = np.array([float(ts[0]) for _, _, ts in pts], dtype=np.float64)
+    y_arr = np.array([float(ts[1]) for _, _, ts in pts], dtype=np.float64)
+    _, _, _, inl_mask, _ = _fit_ransac_parabola_px(t_arr, x_arr, y_arr)
+    inl = inl_mask > 0.5
+    if int(inl.sum()) < 4:
+        return 0
+    cx = np.polyfit(t_arr[inl], x_arr[inl], 1)
+    cy = np.polyfit(t_arr[inl], y_arr[inl], 2)
+
+    swapped = 0
+    for i, r in enumerate(recs):
+        cands = r.get("candidates") or []
+        if len(cands) <= 1 or r.get("tailset") is None:
+            continue
+        f = int(r.get("frame", i))
+        t = (f - f0) / span
+        px, py = float(np.polyval(cx, t)), float(np.polyval(cy, t))
+        cur_res = float(np.hypot(float(r["tailset"][0]) - px, float(r["tailset"][1]) - py))
+        if cur_res <= max_resid_px:
+            continue
+        best_cand = None
+        best_res = max_resid_px
+        for cand in cands[1:]:
+            ts = cand.get("tailset")
+            if ts is None or len(ts) < 2:
+                continue
+            res = float(np.hypot(float(ts[0]) - px, float(ts[1]) - py))
+            if res < best_res:
+                best_res = res
+                best_cand = cand
+        if best_cand is not None:
+            r["tailset"] = list(best_cand["tailset"])
+            r["nose"] = best_cand.get("nose", r.get("nose"))
+            r["box_conf"] = float(best_cand.get("box_conf", r.get("box_conf", 0.0)))
+            swapped += 1
+    return swapped
+
+
 def deselect_v4(
     recs: list[dict[str, Any]],
-    frame_size: tuple[int, int] = (1200, 720),
+    frame_size: tuple[int, int] = (960, 600),
     bigru_path: Path | None = None,
-    thresh: float = 0.5,
+    thresh: float | None = None,
+    use_pre_takeoff: bool = False,
+    use_safety_net: bool = False,
+    few_points_fallback: bool = False,
+    rank_candidates: bool = False,
 ) -> list[dict[str, Any]]:
-    """Run v4 BiGRU deselection + safety net + pre-takeoff gate + candidate recovery in-place."""
+    """Run v4 BiGRU deselection (native P(accept)) with optional heuristics."""
     if not recs:
         return recs
+    if rank_candidates:
+        _rank_candidates_pre_deselect(recs)
     v_idx, X = extract_clip_features_v4(recs, frame_size=frame_size)
     if len(v_idx) == 0:
         return recs
 
     bp = Path(bigru_path) if bigru_path is not None else DEFAULT_BIGRU_PATH
+    if not bp.is_file():
+        return recs
 
-    probs: np.ndarray | None = None
-    if bp.is_file():
-        clf = BiGRUClassifier.load(bp)
-        probs = clf.predict_proba(X)
+    clf = BiGRUClassifier.load(bp)
+    probs = clf.predict_proba(X)
+    eff_thresh = float(thresh) if thresh is not None else float(getattr(clf, "thresh", 0.70))
 
-    if probs is not None:
-        # Apply pre-takeoff gate + adaptive safety net
-        pre_mask = X[:, PRE_TAKEOFF_IDX] > 0.5
-        p_adj = probs.copy()
-        p_adj[pre_mask] = 0.0
-        for idx_i, p_i in zip(v_idx, p_adj):
-            recs[idx_i]["accepted"] = bool(p_i >= thresh)
-            if not recs[idx_i]["accepted"]:
-                recs[idx_i]["reject_reason"] = "v4_deselect"
-            else:
-                recs[idx_i]["reject_reason"] = None
-        apply_safety_net(recs, v_idx, p_adj, thresh, n_min=8, safety_mode="adaptive")
+    p_adj = probs.copy()
+    if use_pre_takeoff:
+        p_adj[X[:, PRE_TAKEOFF_IDX] > 0.5] = 0.0
 
-    recover_candidates(recs)
+    for idx_i, p_i in zip(v_idx, p_adj):
+        recs[idx_i]["accepted"] = bool(p_i >= eff_thresh)
+        recs[idx_i]["reject_reason"] = None if recs[idx_i]["accepted"] else "v4_deselect"
+
+    if use_safety_net:
+        apply_safety_net(recs, v_idx, p_adj, eff_thresh, n_min=8, safety_mode="adaptive")
+    elif few_points_fallback:
+        n_acc = sum(1 for idx_i in v_idx if recs[idx_i].get("accepted"))
+        if 4 <= n_acc < 8:
+            for idx_i, p_i in zip(v_idx, p_adj):
+                if p_i >= 0.30:
+                    recs[idx_i]["accepted"] = True
+                    recs[idx_i]["reject_reason"] = None
+
     return recs
