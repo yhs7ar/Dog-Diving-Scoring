@@ -99,6 +99,13 @@ def _app_or_skip():
     return root, app_gui.App(root)
 
 
+def _real_reader(monkeypatch) -> None:
+    """Older tests (m20, m25) replace ``app_gui.read_frame`` without restoring it; these tests need
+    the loaded clip's real pixels, so pin the real reader for their duration."""
+    import app_gui
+    monkeypatch.setattr(app_gui, "read_frame", lambda clip, idx: dual_view.read_first_frame(clip, idx))
+
+
 def _photo(view) -> np.ndarray:
     """The photo inside the dark margin (``content_box``), as BGR."""
     x0, y0, x1, y1 = (int(round(v)) for v in view.content_box)
@@ -159,8 +166,9 @@ def test_missing_pair_shows_black_with_message(tmp_path: Path) -> None:
         root.destroy()
 
 
-def test_partner_sits_where_the_loaded_clip_sits(tmp_path: Path) -> None:
+def test_partner_sits_where_the_loaded_clip_sits(tmp_path: Path, monkeypatch) -> None:
     """Both feeds use the plane's margin + content box, so they land in the same place on screen."""
+    _real_reader(monkeypatch)
     right = _write_clip(tmp_path / "live_jump_20261120_191517_right.mp4", (0, 0, 200))
     _write_clip(tmp_path / "live_jump_20261120_191517_left.mp4", (200, 0, 0))
     root, app = _app_or_skip()
@@ -257,13 +265,6 @@ def _write_frames(path: Path, frame: np.ndarray, n: int = 3) -> Path:
         wr.write(frame)
     wr.release()
     return path
-
-
-def _real_reader(monkeypatch) -> None:
-    """Older tests (m20, m25) replace ``app_gui.read_frame`` without restoring it; these tests need
-    the loaded clip's real pixels, so pin the real reader for their duration."""
-    import app_gui
-    monkeypatch.setattr(app_gui, "read_frame", lambda clip, idx: dual_view.read_first_frame(clip, idx))
 
 
 def _overlay_lines(view) -> int:

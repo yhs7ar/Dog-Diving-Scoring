@@ -135,3 +135,30 @@ def map_points(H: np.ndarray, pts) -> np.ndarray:
     """Apply a homography to ``(N, 2)`` points."""
     a = np.asarray(pts, dtype=np.float64).reshape(-1, 1, 2)
     return cv2.perspectiveTransform(a, np.asarray(H, dtype=np.float64)).reshape(-1, 2)
+
+
+def first_ok(*sources: H12Source) -> H12Source:
+    """A source that tries ``sources`` in order and returns the first success.
+
+    The status of a success also says why the earlier sources were skipped (e.g. "depth+fusion: no
+    Fusion JSON …"), so the operator can tell which method actually produced the plane.
+    """
+
+    def chained(frame1: np.ndarray, frame2: np.ndarray, mask1: np.ndarray | None = None) -> H12Result:
+        skipped: list[str] = []
+        last: H12Result | None = None
+        for src in sources:
+            try:
+                last = src(frame1, frame2, mask1)
+            except Exception as exc:  # noqa: BLE001
+                last = H12Result(None, f"{getattr(src, 'name', 'source')}: {exc}")
+            if last.ok:
+                if skipped:
+                    last.message += "  [skipped: " + "; ".join(skipped) + "]"
+                return last
+            skipped.append(last.message)
+        return H12Result(None, " | ".join(skipped) or "no H12 source",
+                         source=last.source if last else "none")
+
+    chained.sources = sources  # type: ignore[attr-defined]
+    return chained

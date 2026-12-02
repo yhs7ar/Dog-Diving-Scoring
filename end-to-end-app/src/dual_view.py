@@ -15,7 +15,8 @@ Calibrate view so the operator can look at either feed.  It is deliberately **di
 The plane is fitted on the loaded clip ONLY.  The paired view draws the same plane read-only,
 derived through ``pair_homography`` (``H_world->cam2 = H12 @ H_world->cam1``); nothing about the
 paired camera is stored, so there is nothing to keep in sync.  ``H12`` is estimated when the paired
-view is opened (cached per clip pair / frame / plane footprint) by a swappable source — see
+view is opened (cached per clip pair / frame / plane footprint) by a swappable source — by default
+depth + Fusion JSON (``depth_h12``), falling back to image-feature matching; see
 :meth:`PairView.set_h12_source`.
 
 Hooking it in is three lines in ``app_gui.py`` (search for ``dual_view``): ``attach_pair_view`` in
@@ -143,7 +144,11 @@ class PairView:
         self._partner_cache: tuple[Path | None, Any] | None = None
         self._saved: tuple[Any, Any] | None = None   # (overlay, content_box) of the clip's view
         #: Where H12 comes from: ``(frame1, frame2, mask1) -> pair_homography.H12Result``.
-        self.h12_source: ph.H12Source = ph.estimate_h12_from_images
+        #: Default: depth + Fusion JSON (``depth_h12``) first, image-feature matching if that is
+        #: unavailable.  The status note says which one produced the plane.
+        import depth_h12
+        self.h12_source: ph.H12Source = ph.first_ok(
+            depth_h12.DepthFusionSource(lambda: self.pair), ph.estimate_h12_from_images)
         self._h12_cache: tuple[Any, ph.H12Result] | None = None
         self.h12: ph.H12Result | None = None          # the last alignment shown (for status/tests)
 
