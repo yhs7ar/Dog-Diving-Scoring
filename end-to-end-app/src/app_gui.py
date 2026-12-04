@@ -81,6 +81,7 @@ import sys
 import threading
 import time
 import traceback
+import dataclasses
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
@@ -1207,6 +1208,11 @@ class App:
         #: Waterline detections cached per clip sha256 — "detect once per clip", so New Plane on a
         #: clip already looked at places its quad instantly instead of re-running the detector.
         self._seed_cache: dict[str, tuple[Any, Any]] = {}
+        #: Manual waterline ROI (order 2026-12-04): which waterline the next drag on the calibrate
+        #: canvas selects a search rectangle for ("far" = top, "near" = bottom, None = not armed), and
+        #: the rectangle being dragged, as (x0, y0, x1, y1) frame px.  Used once, then discarded.
+        self._roi_target: str | None = None
+        self._roi_drag: tuple[float, float, float, float] | None = None
         #: Canvas-px positions of the four per-edge lock icons, rebuilt on every overlay draw and
         #: used by ``_lock_at`` so a click on a lock toggles that edge instead of grabbing a handle.
         self._lock_hotspots: dict[str, tuple[float, float]] = {}
@@ -1516,6 +1522,15 @@ class App:
         self.detect_btn = ttk.Button(plane_row, text="Re-fit Waterline",
                                      command=self.on_refit_waterline)
         self.detect_btn.pack(side="left", padx=(8, 0))
+        # Manual ROI re-fit, one waterline at a time (order 2026-12-04): arm, drag a rectangle around
+        # that waterline on the frame, and detection re-runs at once inside it.  The other waterline
+        # keeps its current fit.
+        self.roi_top_btn = ttk.Button(plane_row, text="Re-fit Top (draw ROI)",
+                                      command=lambda: self.on_arm_waterline_roi("far"))
+        self.roi_top_btn.pack(side="left", padx=(4, 0))
+        self.roi_bottom_btn = ttk.Button(plane_row, text="Re-fit Bottom (draw ROI)",
+                                         command=lambda: self.on_arm_waterline_roi("near"))
+        self.roi_bottom_btn.pack(side="left", padx=(4, 0))
         # Snapping is a per-EDGE property now (2026-10-27): every edge carries a lock icon on the
         # canvas, all four are locked to begin with, and the master switch behind them stays on.
         # The old toggle and its checkboxes are still built for the primitives and the tests, but
@@ -1577,6 +1592,7 @@ class App:
         # image px at a time.
         self.calib_canvas.bind("<B1-Motion>", self.on_calib_drag)
         self.calib_canvas.bind("<ButtonRelease-1>", self.on_calib_release)
+        self.calib_canvas.bind("<Escape>", lambda e: self._disarm_waterline_roi("cancelled"))
         for key, dx, dy in (("<Left>", -1, 0), ("<Right>", 1, 0), ("<Up>", 0, -1), ("<Down>", 0, 1)):
             self.calib_canvas.bind(key, lambda e, a=dx, b=dy: self.on_arrow_key(e, a, b))
         self._build_nudge_pad(f)
@@ -2728,7 +2744,16 @@ class App:
         self._redraw_plane()
 
     def on_calib_click(self, event) -> None:
-        """Press: a lock icon first, then a corner/side handle, else place a missing corner."""
+        """Press: a lock icon first, then a corner/side handle, else place a missing corner.
+
+        While a waterline ROI is armed the press starts that rectangle instead, and nothing else.
+        """
+        if self._roi_target is not None:
+            x, y = self._roi_frame_point(event)
+            self._roi_drag = (x, y, x, y)
+            self.calib_canvas.focus_set()          # so Escape reaches the cancel binding
+            self._redraw_plane()
+            return
         lock = self._lock_at(event)
         if lock is not None:
             self.on_toggle_side_snap(lock)
@@ -2742,6 +2767,12 @@ class App:
             self._sync_plane_widgets()
 
     def on_calib_drag(self, event) -> None:
+        if self._roi_target is not None:
+            if self._roi_drag is not None:
+                x, y = self._roi_frame_point(event)
+                self._roi_drag = (self._roi_drag[0], self._roi_drag[1], x, y)
+                self._redraw_plane()
+            return
         if self.plane_session is None or self.plane_session.dragging is None:
             return
         x, y = self.calib_view.to_image(event.x, event.y)
@@ -2749,13 +2780,85 @@ class App:
         self._maybe_snap_edges()
         self._redraw_plane()
 
-    def on_calib_release(self, _event) -> None:
+    def on_calib_release(self, event) -> None:
+        if self._roi_target is not None:
+            if self._roi_drag is not None:
+                x, y = self._roi_frame_point(event)
+                self._roi_drag = (self._roi_drag[0], self._roi_drag[1], x, y)
+                self._finish_waterline_roi()
+            return
         if self.plane_session is None:
             return
         if self.plane_session.release() is not None:
             self._maybe_snap_edges()
             self._sync_plane_widgets()
             self._redraw_plane()
+
+    # -- manual waterline ROI (order 2026-12-04) ------------------------------
+    #: Smallest rectangle side (frame px) accepted as a deliberate ROI rather than a stray click.
+    ROI_MIN_PX = 8
+
+    def on_arm_waterline_roi(self, which: str) -> None:
+        """Arm the next drag on the frame as the search rectangle for one waterline.
+
+        ``which`` is ``"far"`` (top waterline) or ``"near"`` (bottom).  Pressing the same button
+        again, or Escape, cancels.  On release detection runs at once for that waterline only.
+        """
+        label = "top" if which == "far" else "bottom"
+        if self._roi_target == which:
+            self._disarm_waterline_roi("cancelled")
+            return
+        if not self.clip:
+            self.log("load a clip first")
+            return
+        if self.plane_session is None:
+            self.log("press New Plane first — the ROI re-fit adjusts an existing plane")
+            return
+        if str(self.detect_btn.cget("state")) == "disabled":
+            self.log("waterline detection is already running — wait for it to finish")
+            return
+        self._roi_target, self._roi_drag = which, None
+        self.calib_canvas.configure(cursor="crosshair")
+        self.calib_canvas.focus_set()
+        self.log(f"drag a rectangle around the {label} waterline on the frame "
+                 f"(Esc or the button again cancels); detection starts when you let go")
+
+    def _disarm_waterline_roi(self, why: str | None = None) -> None:
+        if self._roi_target is None:
+            return
+        label = "top" if self._roi_target == "far" else "bottom"
+        self._roi_target, self._roi_drag = None, None
+        self.calib_canvas.configure(cursor="")
+        if why:
+            self.log(f"{label} waterline ROI {why}")
+        self._redraw_plane()
+
+    def _roi_frame_point(self, event) -> tuple[float, float]:
+        """Canvas event -> frame px, clamped to the frame (the ROI may not leave it)."""
+        x, y = self.calib_view.to_image(event.x, event.y)
+        s = self.plane_session
+        if s is None:
+            return x, y
+        x, y = s.from_display(x, y)
+        h, w = int(s.frame_shape[0]), int(s.frame_shape[1])
+        return (min(max(x, 0.0), w - 1.0), min(max(y, 0.0), h - 1.0))
+
+    def _finish_waterline_roi(self) -> None:
+        """Release: turn the dragged rectangle into that waterline's ROI and detect at once."""
+        which, rect = self._roi_target, self._roi_drag
+        self._disarm_waterline_roi()
+        if which is None or rect is None:
+            return
+        x0, y0, x1, y1 = rect
+        label = "top" if which == "far" else "bottom"
+        if abs(x1 - x0) < self.ROI_MIN_PX or abs(y1 - y0) < self.ROI_MIN_PX:
+            self.log(f"{label} waterline ROI too small ({abs(x1 - x0):.0f} x {abs(y1 - y0):.0f} px) "
+                     f"— press the button and drag again")
+            return
+        poly = waterline_mod.rect_poly(x0, y0, x1, y1)
+        self.log(f"{label} waterline ROI: x {poly[0, 0]:.0f}-{poly[1, 0]:.0f}, "
+                 f"y {poly[0, 1]:.0f}-{poly[2, 1]:.0f} px — re-fitting the {label} waterline only")
+        self._start_waterline_detection(only=which, roi_rect=poly)
 
     def on_new_plane(self, seed: bool = True) -> None:
         """New Plane: make/reset the quad, detect the waterlines, snap to them, arm the toggle.
@@ -3065,11 +3168,18 @@ class App:
                 return
         self._start_waterline_detection()
 
-    def _start_waterline_detection(self) -> None:
-        """Run the detector on the clip's first frames and hand the result to ``_apply_seed``."""
+    def _start_waterline_detection(self, only: str | None = None,
+                                   roi_rect: np.ndarray | None = None) -> None:
+        """Run the detector on the clip's first frames and hand the result to ``_apply_seed``.
+
+        ``only`` = ``"far"`` / ``"near"`` re-fits that one long waterline (the manual ROI tool):
+        ``roi_rect`` (frame px) replaces its default search band, and the OTHER long waterline is
+        carried over from the previous detection unchanged, if there is one.
+        """
         s = self.plane_session
         if s is None or not self.clip:
             return
+        prev = self.seed_edges if only in ("far", "near") else None
         # The FIT is the full metric axis: the quad snaps to the pool's corners at 0 ft (the dock)
         # and METRIC_LENGTH_FT (35 ft), whatever the anchor boxes say.  The anchors are a manual
         # label adjustment applied afterwards and are never read by the fit (order 2026-10-27).
@@ -3078,6 +3188,13 @@ class App:
         snapshot = plane_mod.PlaneSession.from_doc({"plane": s.as_dict()})
         roi = self._seed_roi(snapshot)
         edge_rois = self._waterline_rois(shape)
+        if only in ("far", "near") and roi_rect is not None:
+            edge_rois[only] = np.asarray(roi_rect, dtype=float)
+        needed = (only,) if only in ("far", "near") else ("far", "near")
+        keep = {"far": "near", "near": "far"}.get(only or "")
+        if keep is not None and prev is None:
+            self.log(f"no earlier detection to keep the {'bottom' if keep == 'near' else 'top'} "
+                     f"waterline from — it is detected in its default band this time")
         clip = Path(self.clip)
         window = (0, SEED_FRAME_COUNT)
         accepted = self._accepted_frames()
@@ -3091,12 +3208,17 @@ class App:
             if hint is None:
                 self.log("no detections yet, so the dock side is unknown — set the dock-side control "
                          "or run the clip first; X = 0 will be whichever short end the detector picks")
-        self.detect_btn.configure(state="disabled")
+        self._set_detect_buttons("disabled")
         self.log(f"detecting waterlines on {clip.name}: frames {window[0]}-{window[1] - 1} "
                  f"(the clip's opening {SEED_FRAME_COUNT}) — a second or two")
         for name, poly in edge_rois.items():
-            self.log(f"  {name} waterline search band: rows y={poly[:, 1].min():.0f}-"
-                     f"{poly[:, 1].max():.0f}, full width")
+            if keep is not None and name == keep and prev is not None:
+                continue
+            full = poly[0, 0] <= 0.5 and poly[1, 0] >= shape[1] - 1.5
+            self.log(f"  {name} waterline search region: rows y={poly[:, 1].min():.0f}-"
+                     f"{poly[:, 1].max():.0f}, "
+                     + ("full width" if full else
+                        f"cols x={poly[:, 0].min():.0f}-{poly[:, 0].max():.0f}"))
 
         def work() -> None:
             try:
@@ -3106,12 +3228,19 @@ class App:
                 # 10 frames are still moving (the dog is often already in shot) the temporal map only
                 # separates the near waterline.  When the long edges are not both there, one wider look
                 # at the clip's calm stretch is bought and the operator is told why.
-                if not (edges.far.found and edges.near.found):
+                if not all(getattr(edges, n).found for n in needed):
                     found = ", ".join(edges.found) or "none"
                     self.q.put(("log", f"the first {SEED_FRAME_COUNT} frames gave only: {found} — "
                                        f"widening the waterline window to the clip's calm stretch"))
                     edges = waterline_mod.detect_edges(clip, accepted_frames=accepted, roi_poly=roi,
                                                        edge_rois=edge_rois)
+                if keep is not None and prev is not None:
+                    # One-waterline re-fit: the other long edge stays exactly as it was.
+                    edges = dataclasses.replace(edges, **{keep: getattr(prev, keep)})
+                    self.q.put(("log", f"kept the previous "
+                                       f"{'bottom' if keep == 'near' else 'top'} waterline; "
+                                       f"re-fitted {'top' if only == 'far' else 'bottom'}: "
+                                       f"{'found' if getattr(edges, only).found else 'NOT found'}"))
                 res = seed_mod.seed_from_edges(edges, length_ft=L, width_ft=Wd,
                                                frame_shape=shape, current=snapshot,
                                                dock_side=forced if forced in ("left", "right") else None,
@@ -3130,10 +3259,17 @@ class App:
 
         Full-width bands from ``waterline_mod.WATERLINE_BANDS`` (order 2026-12-04): the near/bottom
         waterline in the bottom half of the frame, the far/top waterline in the quarter above it.
-        The manual rectangle-selection tool will supply its rectangles here instead.
+        The manual ROI tool replaces one of them per re-fit (``_start_waterline_detection``).
         """
         h, w = int(shape[0]), int(shape[1])
         return waterline_mod.band_rects(w, h)
+
+    def _set_detect_buttons(self, state: str) -> None:
+        """Enable/disable every control that starts a waterline detection, together."""
+        for b in (self.detect_btn, getattr(self, "roi_top_btn", None),
+                  getattr(self, "roi_bottom_btn", None)):
+            if b is not None:
+                b.configure(state=state)
 
     @staticmethod
     def _seed_roi(session):
@@ -3402,6 +3538,17 @@ class App:
                         qx, qy = P(q)
                         c.create_rectangle(qx - 1.5, qy - 1.5, qx + 1.5, qy + 1.5,
                                            outline=colour, tags="overlay")
+
+        # The manual waterline ROI being dragged, in that waterline's colour.
+        if self._roi_target is not None and self._roi_drag is not None:
+            colour = "#ffcc44" if self._roi_target == "far" else "#ff8ce0"
+            rx0, ry0 = P(self._roi_drag[:2])
+            rx1, ry1 = P(self._roi_drag[2:])
+            c.create_rectangle(rx0, ry0, rx1, ry1, outline=colour, width=2, dash=(4, 3),
+                               tags="overlay")
+            c.create_text(min(rx0, rx1) + 4, min(ry0, ry1) + 4, anchor="nw", fill=colour,
+                          text=f"{'top' if self._roi_target == 'far' else 'bottom'} waterline ROI",
+                          tags="overlay")
 
         if not s.placed:
             for tag in plane_mod.CORNER_TAGS:
@@ -5711,10 +5858,10 @@ class App:
                 elif kind == "seed":
                     self._apply_seed(*payload)
                 elif kind == "seed_error":
-                    self.detect_btn.configure(state="normal")
+                    self._set_detect_buttons("normal")
                     self.log(f"waterline detection failed: {payload}")
                 elif kind == "seed_done":
-                    self.detect_btn.configure(state="normal")
+                    self._set_detect_buttons("normal")
                 elif kind == "calib_done":
                     self.btn_calibrate.configure(state="normal")
         except queue.Empty:
