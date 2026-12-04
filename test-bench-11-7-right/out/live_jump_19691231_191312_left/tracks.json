@@ -1,0 +1,2207 @@
+{
+  "version": 5,
+  "clip_id": "live_jump_19691231_191312_left",
+  "entries": {
+    "f39980f98be7dd53": {
+      "key": {
+        "detector": "predict_v1",
+        "clip_sha": "c23790f3dc65030d93e4910729918d2cd39658f0b99a9300290795df833611f0",
+        "model_sha": "bdb7688775ee39201d4a77ef0041c7c3e9eb9202f7a5df287a11c98e80ef82e4",
+        "imgsz": 1280,
+        "conf": 0.01,
+        "kp_conf": 0.15,
+        "clahe": {
+          "enabled": true,
+          "clip": 2.5,
+          "grid": [
+            8,
+            8
+          ]
+        },
+        "track_coverage_min": 0.5,
+        "frame_range": null
+      },
+      "model_sha": "bdb7688775ee39201d4a77ef0041c7c3e9eb9202f7a5df287a11c98e80ef82e4",
+      "detector": "predict_v1",
+      "layout": "dog-2kpt",
+      "tailset_derived": false,
+      "frame_range": null,
+      "records": [
+        {
+          "frame": 0,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 1,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 2,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 3,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 4,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 5,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 6,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 7,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 8,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 9,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 10,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 11,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 12,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 13,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 14,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 15,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 16,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 17,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 18,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 19,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 20,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 21,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 22,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 23,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 24,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 25,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 26,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 27,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 28,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 29,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 30,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 31,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 32,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 33,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 34,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 35,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 36,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 37,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 38,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 39,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 40,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 41,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 42,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 43,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 44,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 45,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 46,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 47,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 48,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 49,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 50,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 51,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 52,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 53,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 54,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 55,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 56,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 57,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 58,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 59,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 60,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 61,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 62,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 63,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 64,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 65,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 66,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 67,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 68,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 69,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 70,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 71,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 72,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 73,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 74,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 75,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 76,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 77,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 78,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 79,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 80,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 81,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 82,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 83,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 84,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 85,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 86,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 87,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 88,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 89,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 90,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 91,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 92,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 93,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 94,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 95,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 96,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 97,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 98,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 99,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 100,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 101,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 102,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 103,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 104,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 105,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 106,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 107,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 108,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 109,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 110,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 111,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 112,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 113,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 114,
+          "candidates": [
+            {
+              "nose": [
+                928.9571533203125,
+                266.0344543457031,
+                0.9646440148353577
+              ],
+              "tailset": [
+                893.7509765625,
+                271.505615234375,
+                0.9472835659980774
+              ],
+              "box_conf": 0.05713316798210144,
+              "box": [
+                892.4864501953125,
+                264.0140380859375,
+                927.427734375,
+                271.88824462890625
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                929.5416259765625,
+                266.5440673828125,
+                0.9707334637641907
+              ],
+              "tailset": [
+                890.2304077148438,
+                272.8104553222656,
+                0.9358034729957581
+              ],
+              "box_conf": 0.022913571447134018,
+              "box": [
+                890.3014526367188,
+                267.020751953125,
+                927.7694091796875,
+                272.73919677734375
+              ],
+              "track_id": null,
+              "accepted": true
+            }
+          ],
+          "chosen": 0,
+          "nose": [
+            928.9571533203125,
+            266.0344543457031,
+            0.9646440148353577
+          ],
+          "tailset": [
+            893.7509765625,
+            271.505615234375,
+            0.9472835659980774
+          ],
+          "box_conf": 0.05713316798210144,
+          "track_id": null,
+          "accepted": true
+        },
+        {
+          "frame": 115,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 116,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 117,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 118,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 119,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 120,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 121,
+          "candidates": [
+            {
+              "nose": [
+                925.2373046875,
+                260.70989990234375,
+                0.9255861639976501
+              ],
+              "tailset": [
+                958.3450927734375,
+                292.671875,
+                0.768469512462616
+              ],
+              "box_conf": 0.09301085770130157,
+              "box": [
+                925.3269653320312,
+                261.88616943359375,
+                959.8273315429688,
+                291.250244140625
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                924.8641357421875,
+                262.77496337890625,
+                0.8038058876991272
+              ],
+              "tailset": [
+                960.0,
+                280.2077331542969,
+                0.6583905220031738
+              ],
+              "box_conf": 0.05453619733452797,
+              "box": [
+                925.1119995117188,
+                259.2397155761719,
+                959.5116577148438,
+                281.2164001464844
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                923.8881225585938,
+                262.53802490234375,
+                0.8823691606521606
+              ],
+              "tailset": [
+                957.8101806640625,
+                277.6651611328125,
+                0.7665970921516418
+              ],
+              "box_conf": 0.012087207287549973,
+              "box": [
+                924.7080688476562,
+                261.62872314453125,
+                959.9481811523438,
+                277.27423095703125
+              ],
+              "track_id": null,
+              "accepted": true
+            }
+          ],
+          "chosen": 0,
+          "nose": [
+            925.2373046875,
+            260.70989990234375,
+            0.9255861639976501
+          ],
+          "tailset": [
+            958.3450927734375,
+            292.671875,
+            0.768469512462616
+          ],
+          "box_conf": 0.09301085770130157,
+          "track_id": null,
+          "accepted": true
+        },
+        {
+          "frame": 122,
+          "candidates": [
+            {
+              "nose": [
+                921.2225341796875,
+                262.4105529785156,
+                0.9864979982376099
+              ],
+              "tailset": [
+                960.0,
+                293.6195983886719,
+                0.9366822838783264
+              ],
+              "box_conf": 0.5254765748977661,
+              "box": [
+                921.2799682617188,
+                263.0677795410156,
+                960.0,
+                292.507568359375
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                919.7164306640625,
+                264.7575988769531,
+                0.9355331063270569
+              ],
+              "tailset": [
+                959.386962890625,
+                297.83575439453125,
+                0.8130084276199341
+              ],
+              "box_conf": 0.3214958906173706,
+              "box": [
+                919.04833984375,
+                265.7145080566406,
+                959.8724365234375,
+                297.1937255859375
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                921.3330688476562,
+                264.4893798828125,
+                0.7473565340042114
+              ],
+              "tailset": [
+                955.1265869140625,
+                281.8567199707031,
+                0.6293767690658569
+              ],
+              "box_conf": 0.10305386036634445,
+              "box": [
+                920.1315307617188,
+                261.53125,
+                959.5109252929688,
+                284.24951171875
+              ],
+              "track_id": null,
+              "accepted": true
+            }
+          ],
+          "chosen": 0,
+          "nose": [
+            921.2225341796875,
+            262.4105529785156,
+            0.9864979982376099
+          ],
+          "tailset": [
+            960.0,
+            293.6195983886719,
+            0.9366822838783264
+          ],
+          "box_conf": 0.5254765748977661,
+          "track_id": null,
+          "accepted": true
+        },
+        {
+          "frame": 123,
+          "candidates": [
+            {
+              "nose": [
+                909.5436401367188,
+                271.6993408203125,
+                0.9852728247642517
+              ],
+              "tailset": [
+                960.0,
+                300.03326416015625,
+                0.9408546090126038
+              ],
+              "box_conf": 0.7473192811012268,
+              "box": [
+                909.692138671875,
+                271.1851806640625,
+                960.0,
+                299.418212890625
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                907.4832763671875,
+                272.5653381347656,
+                0.933672308921814
+              ],
+              "tailset": [
+                959.2744140625,
+                308.81292724609375,
+                0.8492432832717896
+              ],
+              "box_conf": 0.3280104398727417,
+              "box": [
+                906.5601196289062,
+                272.7344970703125,
+                959.2304077148438,
+                305.474365234375
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                909.2360229492188,
+                272.93890380859375,
+                0.9150949120521545
+              ],
+              "tailset": [
+                956.4896850585938,
+                293.621337890625,
+                0.8498995304107666
+              ],
+              "box_conf": 0.09199976176023483,
+              "box": [
+                911.3677368164062,
+                272.187744140625,
+                957.9179077148438,
+                292.5948486328125
+              ],
+              "track_id": null,
+              "accepted": true
+            }
+          ],
+          "chosen": 0,
+          "nose": [
+            909.5436401367188,
+            271.6993408203125,
+            0.9852728247642517
+          ],
+          "tailset": [
+            960.0,
+            300.03326416015625,
+            0.9408546090126038
+          ],
+          "box_conf": 0.7473192811012268,
+          "track_id": null,
+          "accepted": true
+        },
+        {
+          "frame": 124,
+          "candidates": [
+            {
+              "nose": [
+                885.1527099609375,
+                275.7210693359375,
+                0.9884916543960571
+              ],
+              "tailset": [
+                960.0,
+                301.48193359375,
+                0.9705349206924438
+              ],
+              "box_conf": 0.5974551439285278,
+              "box": [
+                885.1294555664062,
+                277.06298828125,
+                960.0,
+                300.8488464355469
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                885.5875244140625,
+                273.7190856933594,
+                0.9901332855224609
+              ],
+              "tailset": [
+                954.0338134765625,
+                297.94989013671875,
+                0.9725608825683594
+              ],
+              "box_conf": 0.38936764001846313,
+              "box": [
+                885.755126953125,
+                273.5986328125,
+                954.262939453125,
+                297.6526184082031
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                897.4779052734375,
+                298.62371826171875,
+                0.9117528200149536
+              ],
+              "tailset": [
+                958.476806640625,
+                302.7691650390625,
+                0.826767086982727
+              ],
+              "box_conf": 0.03358585387468338,
+              "box": [
+                899.276123046875,
+                295.64801025390625,
+                959.453369140625,
+                304.9826965332031
+              ],
+              "track_id": null,
+              "accepted": true
+            }
+          ],
+          "chosen": 0,
+          "nose": [
+            885.1527099609375,
+            275.7210693359375,
+            0.9884916543960571
+          ],
+          "tailset": [
+            960.0,
+            301.48193359375,
+            0.9705349206924438
+          ],
+          "box_conf": 0.5974551439285278,
+          "track_id": null,
+          "accepted": true
+        },
+        {
+          "frame": 125,
+          "candidates": [
+            {
+              "nose": [
+                880.0751953125,
+                287.6033935546875,
+                0.9828341007232666
+              ],
+              "tailset": [
+                955.7740478515625,
+                305.33197021484375,
+                0.9682832956314087
+              ],
+              "box_conf": 0.39944884181022644,
+              "box": [
+                880.5841064453125,
+                287.6223449707031,
+                954.747314453125,
+                304.9163818359375
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                880.2880859375,
+                285.4329528808594,
+                0.968752384185791
+              ],
+              "tailset": [
+                951.6220092773438,
+                302.7961730957031,
+                0.9558970928192139
+              ],
+              "box_conf": 0.09778916090726852,
+              "box": [
+                880.1394653320312,
+                285.12548828125,
+                951.0386352539062,
+                301.6412353515625
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                881.484130859375,
+                281.5281066894531,
+                0.9584810733795166
+              ],
+              "tailset": [
+                947.2439575195312,
+                300.7455139160156,
+                0.9508264064788818
+              ],
+              "box_conf": 0.05948939546942711,
+              "box": [
+                881.344482421875,
+                279.09613037109375,
+                945.39697265625,
+                299.575927734375
+              ],
+              "track_id": null,
+              "accepted": true
+            }
+          ],
+          "chosen": 0,
+          "nose": [
+            880.0751953125,
+            287.6033935546875,
+            0.9828341007232666
+          ],
+          "tailset": [
+            955.7740478515625,
+            305.33197021484375,
+            0.9682832956314087
+          ],
+          "box_conf": 0.39944884181022644,
+          "track_id": null,
+          "accepted": true
+        },
+        {
+          "frame": 126,
+          "candidates": [
+            {
+              "nose": [
+                861.2681884765625,
+                301.8309020996094,
+                0.9807819128036499
+              ],
+              "tailset": [
+                942.7474365234375,
+                308.7020568847656,
+                0.9678899049758911
+              ],
+              "box_conf": 0.29845893383026123,
+              "box": [
+                861.1876831054688,
+                301.8580017089844,
+                943.2442016601562,
+                308.8701477050781
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                861.9882202148438,
+                302.3989562988281,
+                0.9349731206893921
+              ],
+              "tailset": [
+                945.4332275390625,
+                311.18194580078125,
+                0.9559561610221863
+              ],
+              "box_conf": 0.06771362572908401,
+              "box": [
+                861.7186279296875,
+                300.8175354003906,
+                945.972900390625,
+                311.54302978515625
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                861.496826171875,
+                303.29931640625,
+                0.9793619513511658
+              ],
+              "tailset": [
+                943.2784423828125,
+                309.8356628417969,
+                0.9703972935676575
+              ],
+              "box_conf": 0.036492861807346344,
+              "box": [
+                862.8612670898438,
+                303.3534240722656,
+                942.7827758789062,
+                310.2956237792969
+              ],
+              "track_id": null,
+              "accepted": true
+            }
+          ],
+          "chosen": 0,
+          "nose": [
+            861.2681884765625,
+            301.8309020996094,
+            0.9807819128036499
+          ],
+          "tailset": [
+            942.7474365234375,
+            308.7020568847656,
+            0.9678899049758911
+          ],
+          "box_conf": 0.29845893383026123,
+          "track_id": null,
+          "accepted": true
+        },
+        {
+          "frame": 127,
+          "candidates": [
+            {
+              "nose": [
+                838.9165649414062,
+                316.6879577636719,
+                0.9753367304801941
+              ],
+              "tailset": [
+                912.837646484375,
+                316.22271728515625,
+                0.9714350700378418
+              ],
+              "box_conf": 0.18233466148376465,
+              "box": [
+                839.0835571289062,
+                314.2829284667969,
+                913.1998901367188,
+                318.2278137207031
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                841.3524169921875,
+                316.79278564453125,
+                0.98605877161026
+              ],
+              "tailset": [
+                915.67529296875,
+                317.0411376953125,
+                0.9643732905387878
+              ],
+              "box_conf": 0.15177477896213531,
+              "box": [
+                842.0859375,
+                315.673828125,
+                916.751220703125,
+                318.4655456542969
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                841.923583984375,
+                317.6451110839844,
+                0.9846140146255493
+              ],
+              "tailset": [
+                916.5828857421875,
+                317.0690612792969,
+                0.9572097063064575
+              ],
+              "box_conf": 0.0936354249715805,
+              "box": [
+                842.0443725585938,
+                316.29815673828125,
+                918.2459106445312,
+                318.98828125
+              ],
+              "track_id": null,
+              "accepted": true
+            }
+          ],
+          "chosen": 0,
+          "nose": [
+            838.9165649414062,
+            316.6879577636719,
+            0.9753367304801941
+          ],
+          "tailset": [
+            912.837646484375,
+            316.22271728515625,
+            0.9714350700378418
+          ],
+          "box_conf": 0.18233466148376465,
+          "track_id": null,
+          "accepted": true
+        },
+        {
+          "frame": 128,
+          "candidates": [
+            {
+              "nose": [
+                829.8450927734375,
+                318.3040771484375,
+                0.985421359539032
+              ],
+              "tailset": [
+                903.369873046875,
+                328.09637451171875,
+                0.9709787964820862
+              ],
+              "box_conf": 0.5507352948188782,
+              "box": [
+                830.7421875,
+                318.0140380859375,
+                903.1483154296875,
+                327.76751708984375
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                830.8895263671875,
+                319.651123046875,
+                0.9752146005630493
+              ],
+              "tailset": [
+                903.1221923828125,
+                325.69183349609375,
+                0.9639859795570374
+              ],
+              "box_conf": 0.2328089326620102,
+              "box": [
+                833.0883178710938,
+                319.42681884765625,
+                902.9302368164062,
+                325.066162109375
+              ],
+              "track_id": null,
+              "accepted": true
+            },
+            {
+              "nose": [
+                830.0509033203125,
+                322.695556640625,
+                0.981674075126648
+              ],
+              "tailset": [
+                902.132568359375,
+                326.44061279296875,
+                0.9608213901519775
+              ],
+              "box_conf": 0.09852472692728043,
+              "box": [
+                831.3485107421875,
+                322.3017883300781,
+                901.4049072265625,
+                326.7417297363281
+              ],
+              "track_id": null,
+              "accepted": true
+            }
+          ],
+          "chosen": 0,
+          "nose": [
+            829.8450927734375,
+            318.3040771484375,
+            0.985421359539032
+          ],
+          "tailset": [
+            903.369873046875,
+            328.09637451171875,
+            0.9709787964820862
+          ],
+          "box_conf": 0.5507352948188782,
+          "track_id": null,
+          "accepted": true
+        },
+        {
+          "frame": 129,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 130,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 131,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 132,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 133,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 134,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 135,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 136,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 137,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 138,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 139,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 140,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 141,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 142,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 143,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 144,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 145,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 146,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 147,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 148,
+          "candidates": [],
+          "chosen": null,
+          "nose": null,
+          "tailset": null,
+          "box_conf": null,
+          "track_id": null,
+          "accepted": false
+        },
+        {
+          "frame": 149,
+          "candidates": [
+            {
+              "nose": [
+                808.3505859375,
+                326.0966796875,
+                0.972413957118988
+              ],
+              "tailset": [
+                777.938232421875,
+                339.7743225097656,
+                0.9368651509284973
+              ],
+              "box_conf": 0.021213920786976814,
+              "box": [
+                776.5098266601562,
+                326.098876953125,
+                810.0646362304688,
+                339.4361572265625
+              ],
+              "track_id": null,
+              "accepted": true
+            }
+          ],
+          "chosen": 0,
+          "nose": [
+            808.3505859375,
+            326.0966796875,
+            0.972413957118988
+          ],
+          "tailset": [
+            777.938232421875,
+            339.7743225097656,
+            0.9368651509284973
+          ],
+          "box_conf": 0.021213920786976814,
+          "track_id": null,
+          "accepted": true
+        }
+      ],
+      "dominant_track": null,
+      "tracking_available": false,
+      "track_coverage": 0.0,
+      "n_frames_clip": 150,
+      "n_frames_processed": 150,
+      "n_detections": 10,
+      "n_accepted": 10,
+      "timings": {
+        "total_s": 12.023758528000144,
+        "ms_per_frame": 80.15839018666762,
+        "inference_ms_per_frame": NaN,
+        "fps": 12.475300435441197,
+        "projected_clip_s": 12.023758528000144,
+        "cancelled": 0.0
+      }
+    }
+  },
+  "clip_sha": "c23790f3dc65030d93e4910729918d2cd39658f0b99a9300290795df833611f0",
+  "model_sha": "bdb7688775ee39201d4a77ef0041c7c3e9eb9202f7a5df287a11c98e80ef82e4"
+}

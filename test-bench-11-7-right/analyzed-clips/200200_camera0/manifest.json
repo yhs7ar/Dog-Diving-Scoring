@@ -1,0 +1,105 @@
+{
+  "schema": "test_bench.manifest/1",
+  "clip_id": "200200_camera0",
+  "source": {
+    "original_path": "/home/dogdiving/Documents/Captstone-Repo/end-to-end-app/data/clips/live_jump_19691231_200200_camera0.mp4",
+    "sha256": "6027e024ab901c24f48bc3f00987e8012013a866f54e50d331660ce483e43532",
+    "kind": "mp4",
+    "filename": "live_jump_19691231_200200_camera0.mp4"
+  },
+  "meta": {
+    "width": 960,
+    "height": 600,
+    "fps": 30.0,
+    "codec": "FMP4",
+    "n_frames": 150,
+    "vfr": false,
+    "declared_vs_decoded": [
+      150,
+      150
+    ],
+    "duration_s": 5.0,
+    "backend": "cv2",
+    "probe_warnings": [
+      "ffprobe unavailable \u2014 metadata from cv2 only (no VFR detection)"
+    ]
+  },
+  "plane": {
+    "setup_id": "camera0_11-7",
+    "present": false
+  },
+  "detections": {},
+  "trajectory": {
+    "n_points": 9
+  },
+  "ground_truth": {
+    "path": "ground_truth.json",
+    "judge_present": false
+  },
+  "results": [],
+  "labels": {
+    "dog": "surfer",
+    "judge_score_in": 152,
+    "score_raw": "12'8\"",
+    "csv_line": 67,
+    "camera": "camera0",
+    "jump_time": "200200"
+  },
+  "excluded_frames": [
+    6,
+    9,
+    11,
+    14,
+    15,
+    16,
+    17,
+    25,
+    57,
+    58,
+    60,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    83,
+    84,
+    86,
+    87,
+    88,
+    91,
+    101,
+    102,
+    103,
+    108,
+    109,
+    110,
+    112,
+    121,
+    126,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    140,
+    141,
+    143,
+    144,
+    145
+  ],
+  "classification": "missing_frames"
+}
