@@ -3077,6 +3077,7 @@ class App:
         shape = (int(s.frame_shape[0]), int(s.frame_shape[1]))
         snapshot = plane_mod.PlaneSession.from_doc({"plane": s.as_dict()})
         roi = self._seed_roi(snapshot)
+        edge_rois = self._waterline_rois(shape)
         clip = Path(self.clip)
         window = (0, SEED_FRAME_COUNT)
         accepted = self._accepted_frames()
@@ -3093,10 +3094,14 @@ class App:
         self.detect_btn.configure(state="disabled")
         self.log(f"detecting waterlines on {clip.name}: frames {window[0]}-{window[1] - 1} "
                  f"(the clip's opening {SEED_FRAME_COUNT}) — a second or two")
+        for name, poly in edge_rois.items():
+            self.log(f"  {name} waterline search band: rows y={poly[:, 1].min():.0f}-"
+                     f"{poly[:, 1].max():.0f}, full width")
 
         def work() -> None:
             try:
-                edges = waterline_mod.detect_edges(clip, window=window, roi_poly=roi)
+                edges = waterline_mod.detect_edges(clip, window=window, roi_poly=roi,
+                                                   edge_rois=edge_rois)
                 # The opening frames are the asked-for default, not a guarantee: on a clip whose first
                 # 10 frames are still moving (the dog is often already in shot) the temporal map only
                 # separates the near waterline.  When the long edges are not both there, one wider look
@@ -3105,7 +3110,8 @@ class App:
                     found = ", ".join(edges.found) or "none"
                     self.q.put(("log", f"the first {SEED_FRAME_COUNT} frames gave only: {found} — "
                                        f"widening the waterline window to the clip's calm stretch"))
-                    edges = waterline_mod.detect_edges(clip, accepted_frames=accepted, roi_poly=roi)
+                    edges = waterline_mod.detect_edges(clip, accepted_frames=accepted, roi_poly=roi,
+                                                       edge_rois=edge_rois)
                 res = seed_mod.seed_from_edges(edges, length_ft=L, width_ft=Wd,
                                                frame_shape=shape, current=snapshot,
                                                dock_side=forced if forced in ("left", "right") else None,
@@ -3117,6 +3123,17 @@ class App:
                 self.q.put(("seed_done", None))
 
         threading.Thread(target=work, daemon=True).start()
+
+    @staticmethod
+    def _waterline_rois(shape: tuple[int, int]) -> dict[str, np.ndarray]:
+        """Per-edge waterline search regions (original px) for a frame of ``shape`` = (h, w).
+
+        Full-width bands from ``waterline_mod.WATERLINE_BANDS`` (order 2026-12-04): the near/bottom
+        waterline in the bottom half of the frame, the far/top waterline in the quarter above it.
+        The manual rectangle-selection tool will supply its rectangles here instead.
+        """
+        h, w = int(shape[0]), int(shape[1])
+        return waterline_mod.band_rects(w, h)
 
     @staticmethod
     def _seed_roi(session):

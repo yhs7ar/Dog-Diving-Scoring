@@ -92,6 +92,34 @@ SHORT_EDGE_METHODS = ("current", "A", "B", "M1")
 #: end as a line through one crossing per band, finds the 12.2 deg dock waterline instead.
 SHORT_EDGE_METHOD = (os.environ.get("DD_SHORT_EDGE_METHOD") or "M1").strip()
 
+#: Per-edge waterline search bands (order 2026-12-04).  Fractions of the frame HEIGHT measured from
+#: the BOTTOM of the frame (0.0 = bottom row, 1.0 = top row); every band spans the full frame width.
+#: ``near`` (bottom waterline) is the bottom half; ``far`` (top waterline) is the quarter above it.
+#: A waterline lying on a band's edge is treated as a crop artefact and dropped, so a band must
+#: contain its waterline with some margin.
+WATERLINE_BANDS: dict[str, tuple[float, float]] = {"near": (0.0, 0.5), "far": (0.5, 0.75)}
+
+
+def rect_poly(x0: float, y0: float, x1: float, y1: float) -> np.ndarray:
+    """A rectangle (original px, any corner order) as the 4x2 polygon ``roi_to_mask`` takes."""
+    xa, xb = sorted((float(x0), float(x1)))
+    ya, yb = sorted((float(y0), float(y1)))
+    return np.array([[xa, ya], [xb, ya], [xb, yb], [xa, yb]], dtype=float)
+
+
+def band_rects(frame_w: int, frame_h: int,
+               bands: dict[str, tuple[float, float]] | None = None) -> dict[str, np.ndarray]:
+    """Full-width search rectangles (original px) for each edge in ``bands`` (default
+    :data:`WATERLINE_BANDS`), converting bottom-up height fractions to image rows."""
+    w, h = int(frame_w), int(frame_h)
+    out: dict[str, np.ndarray] = {}
+    for name, (lo, hi) in (bands or WATERLINE_BANDS).items():
+        lo, hi = sorted((min(max(float(lo), 0.0), 1.0), min(max(float(hi), 0.0), 1.0)))
+        y_top = (1.0 - hi) * (h - 1)
+        y_bot = (1.0 - lo) * (h - 1)
+        out[name] = rect_poly(0.0, y_top, w - 1.0, y_bot)
+    return out
+
 #: Band scan shared by methods A and B.  Bands are laid ABOVE the near waterline (towards the far
 #: one), band 0 nearest the near waterline — the band an overhanging banner cannot reach, which is
 #: where the domain statement puts the always-visible water/wall contact.
@@ -494,14 +522,17 @@ def _perp_offset(fit: dict, p: Sequence[float]) -> float:
 
 
 def _refit_here(mask: np.ndarray, roi_mask: np.ndarray, kind: str, side: str,
-                baseline: np.ndarray, scale_back: float) -> dict | None:
+                baseline: np.ndarray, scale_back: float,
+                edge_roi: np.ndarray | None = None) -> dict | None:
     """Re-detect the SAME edge in another window's mask, keeping the run that overlaps it.
 
     Overlap, not "the best run": in the second sample a different wall may win the score, and
     comparing that line to the baseline would report a large "instability" that is really a different
-    edge.
+    edge.  ``edge_roi`` (far/near only) is that edge's own search band, applied as in :func:`analyze`.
     """
     vertical = kind in ("dock", "left", "right")
+    if edge_roi is not None and kind in ("far", "near"):
+        mask, roi_mask = cv2.bitwise_and(mask, edge_roi), edge_roi
     if kind == "far":
         cand = column_boundaries(mask, roi_mask)[0] * scale_back
     elif kind == "near":
@@ -864,18 +895,33 @@ def analyze(frames: np.ndarray, *, scale: float = 1.0,
             pre_blur: int = 3, post_blur: int = 5, diff_lag: int = 1,
             open_size: int = 5, close_size: int = 15,
             window: tuple[int, int] = (0, 0), window_reason: str = "",
-            short_method: str | None = None) -> WaterlineEdges:
+            short_method: str | None = None,
+            edge_rois: dict[str, np.ndarray] | None = None) -> WaterlineEdges:
     """Detect the three edges in an in-memory stack of frames.
 
     ``frames`` are the *working* resolution (already scaled); every coordinate returned is multiplied
     back by ``1/scale`` so callers only ever see original pixels.  Kept separate from
     :func:`detect_edges` so tests can drive the whole classification with a synthetic stack.
+
+    ``edge_rois`` maps ``"far"`` / ``"near"`` to a polygon (original px) that edge is searched in
+    (see :func:`band_rects`).  When given without ``roi_poly``, the noise threshold is fitted on the
+    union of the bands, so the sky/roof outside them no longer drags it.
     """
     t0 = time.time()
     if frames is None or len(frames) < 2:
         raise ValueError("need at least 2 frames for a temporal noise map")
     shape = frames.shape[1:3]
     roi_mask = wl.roi_to_mask(roi_poly, shape, 1.0 if roi_poly is None else scale)
+    edge_masks: dict[str, np.ndarray] = {}
+    for name, poly in (edge_rois or {}).items():
+        if name in ("far", "near") and poly is not None:
+            m = wl.roi_to_mask(np.asarray(poly, dtype=float), shape, scale)
+            edge_masks[name] = m if roi_poly is None else cv2.bitwise_and(m, roi_mask)
+    if edge_masks and roi_poly is None:
+        roi_mask = np.zeros(shape, np.uint8)
+        for m in edge_masks.values():
+            roi_mask = cv2.bitwise_or(roi_mask, m)
+    has_roi = roi_poly is not None or bool(edge_masks)
     maps = wl.compute_noise_maps(frames, pre_blur, diff_lag)
 
     # Pick the statistic by upstream's own separability score, with a bias to `detrended`: it is the
@@ -916,7 +962,15 @@ def analyze(frames: np.ndarray, *, scale: float = 1.0,
                         f"{c['saturated_fraction']:.0%} saturated: likely glare, not water")
 
     scale_back = 1.0 / float(scale)
-    top_w, bot_w = column_boundaries(mask, roi_mask)
+    if edge_masks:
+        # Each long edge is read only inside its own band: the far (top) boundary of the water within
+        # the far band, the near (bottom) boundary within the near band.
+        far_roi = edge_masks.get("far", roi_mask)
+        near_roi = edge_masks.get("near", roi_mask)
+        top_w = column_boundaries(cv2.bitwise_and(mask, far_roi), far_roi)[0]
+        bot_w = column_boundaries(cv2.bitwise_and(mask, near_roi), near_roi)[1]
+    else:
+        top_w, bot_w = column_boundaries(mask, roi_mask)
     left_w, right_w = row_boundaries(mask, roi_mask)
     top, bot = _median_smooth(top_w * scale_back, vertical=False), _median_smooth(
         bot_w * scale_back, vertical=False)
@@ -935,14 +989,14 @@ def analyze(frames: np.ndarray, *, scale: float = 1.0,
         # dock edge measured on video004 seg01 is 12 deg from horizontal, so the old near-vertical
         # test and the common-x consensus both rejected the correct edge by construction.
         sides = short_end_lines((mask > 0).astype(np.float32), near, far, scale=float(scale),
-                                roi_mask=roi_mask if roi_poly is not None else None,
+                                roi_mask=roi_mask if has_roi else None,
                                 frame_w=float(frame_size[0]) if frame_size else None)
     elif short_how in ("A", "B"):
         # Methods A/B (2026-10-27): the extreme-pixel row scan above is what latched onto the
         # building and the ramp on video004 seg01, so these scan the water strip in bands instead.
         sides = short_end_edges((mask > 0).astype(np.float32) if short_how == "A" else norm_map,
                                near, far, method=short_how, scale=float(scale),
-                               roi_mask=roi_mask if roi_poly is not None else None)
+                               roi_mask=roi_mask if has_roi else None)
     else:
         sides = {
             "left": _edge("left", split_runs(left, vertical=True), vertical=True,
@@ -983,7 +1037,8 @@ def analyze(frames: np.ndarray, *, scale: float = 1.0,
             hraw, _ = wl.threshold_noise_map(hnorm, threshold_mode, threshold_value, roi_mask)
             hmask = wl.clean_mask(hraw, open_size, close_size, keep_largest=False,
                                   min_area=MIN_RUN_POINTS * 4)
-            refit = _refit_here(hmask, roi_mask, e.name, side or dock_side, e.points, scale_back)
+            refit = _refit_here(hmask, roi_mask, e.name, side or dock_side, e.points, scale_back,
+                                edge_roi=edge_masks.get(e.name))
             if refit is None or e.midpoint is None:
                 continue
             # A half that locked onto a different edge is not evidence about this one.  Two parallel
@@ -1025,7 +1080,10 @@ def analyze(frames: np.ndarray, *, scale: float = 1.0,
         params={"pre_blur": pre_blur, "post_blur": post_blur, "diff_lag": diff_lag,
                 "open_size": open_size, "close_size": close_size,
                 "threshold_mode": threshold_mode, "threshold_value": threshold_value,
-                "roi": "poly" if roi_poly is not None else "frame",
+                "roi": "poly" if roi_poly is not None else ("bands" if edge_masks else "frame"),
+                "edge_rois": {k: np.asarray(v, dtype=float).round(1).tolist()
+                              for k, v in (edge_rois or {}).items()
+                              if k in edge_masks},
                 "short_edge_method": short_how,
                 "scale": float(scale)})
 
@@ -1048,6 +1106,7 @@ def detect_edges(clip: str | Path, *, first_accepted: int | None = None,
                  roi_poly: np.ndarray | None = None,
                  threshold_mode: str = "otsu", threshold_value: float | None = None,
                  short_method: str | None = None,
+                 edge_rois: dict[str, np.ndarray] | None = None,
                  ) -> WaterlineEdges:
     """Load a calm window from ``clip`` and detect the three edges.
 
@@ -1070,7 +1129,8 @@ def detect_edges(clip: str | Path, *, first_accepted: int | None = None,
     frames = wl.load_frames(clip, start, end, False, int(step), float(scale))
     out = analyze(frames, scale=scale, frame_size=(info.width, info.height), roi_poly=roi_poly,
                   threshold_mode=threshold_mode, threshold_value=threshold_value,
-                  window=(start, end), window_reason=reason, short_method=short_method)
+                  window=(start, end), window_reason=reason, short_method=short_method,
+                  edge_rois=edge_rois)
     out.params["step"] = int(step)
     return out
 
