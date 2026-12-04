@@ -1516,21 +1516,22 @@ class App:
         # tools — the seed and the flip use the same primitives — but they are no longer buttons.
         self.new_plane_btn = self._blue_button(plane_row, "New Plane", self.on_new_plane)
         self.new_plane_btn.pack(side="left")
-        # Re-fit (was Re-detect): puts the quad back on the waterlines detected for THIS clip.  It is
-        # deliberately not a fresh detection — the first fit is the reference, so an operator who has
-        # dragged things around can always get the detected shape back.  Operator order 2026-10-27.
-        self.detect_btn = ttk.Button(plane_row, text="Re-fit Waterline",
-                                     command=self.on_refit_waterline)
+        # "Re-fit Waterline" is a dropdown (order 2026-12-04) holding every way to re-fit:
+        # * Re-fit Top / Re-fit Bottom (draw ROI): arm, drag a rectangle around that waterline on the
+        #   frame, and detection re-runs at once inside it; the other waterline keeps its current fit.
+        # * Re-run Fit Waterline: the old button — puts the quad back on the waterlines detected for
+        #   THIS clip.  Deliberately not a fresh detection: the first fit is the reference, so an
+        #   operator who has dragged things around can always get the detected shape back (2026-10-27).
+        self.detect_btn = ttk.Menubutton(plane_row, text="Re-fit Waterline", direction="below")
+        self.refit_menu = tk.Menu(self.detect_btn, tearoff=False)
+        self.refit_menu.add_command(label="Re-fit Top (draw ROI)",
+                                    command=lambda: self.on_arm_waterline_roi("far"))
+        self.refit_menu.add_command(label="Re-fit Bottom (draw ROI)",
+                                    command=lambda: self.on_arm_waterline_roi("near"))
+        self.refit_menu.add_separator()
+        self.refit_menu.add_command(label="Re-run Fit Waterline", command=self.on_refit_waterline)
+        self.detect_btn.configure(menu=self.refit_menu)
         self.detect_btn.pack(side="left", padx=(8, 0))
-        # Manual ROI re-fit, one waterline at a time (order 2026-12-04): arm, drag a rectangle around
-        # that waterline on the frame, and detection re-runs at once inside it.  The other waterline
-        # keeps its current fit.
-        self.roi_top_btn = ttk.Button(plane_row, text="Re-fit Top (draw ROI)",
-                                      command=lambda: self.on_arm_waterline_roi("far"))
-        self.roi_top_btn.pack(side="left", padx=(4, 0))
-        self.roi_bottom_btn = ttk.Button(plane_row, text="Re-fit Bottom (draw ROI)",
-                                         command=lambda: self.on_arm_waterline_roi("near"))
-        self.roi_bottom_btn.pack(side="left", padx=(4, 0))
         # Snapping is a per-EDGE property now (2026-10-27): every edge carries a lock icon on the
         # canvas, all four are locked to begin with, and the master switch behind them stays on.
         # The old toggle and its checkboxes are still built for the primitives and the tests, but
@@ -3265,11 +3266,8 @@ class App:
         return waterline_mod.band_rects(w, h)
 
     def _set_detect_buttons(self, state: str) -> None:
-        """Enable/disable every control that starts a waterline detection, together."""
-        for b in (self.detect_btn, getattr(self, "roi_top_btn", None),
-                  getattr(self, "roi_bottom_btn", None)):
-            if b is not None:
-                b.configure(state=state)
+        """Enable/disable the Re-fit Waterline dropdown, which holds every detection control."""
+        self.detect_btn.configure(state=state)
 
     @staticmethod
     def _seed_roi(session):
