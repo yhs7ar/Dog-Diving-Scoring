@@ -269,8 +269,12 @@ def run_pipeline(
     thread can always report something to the UI.
     """
     clip = Path(clip)
-    cfg = cfg or detect_mod.DetectConfig(
-        imgsz=DEFAULT_IMGSZ, conf=DEFAULT_CONF, kp_conf=DEFAULT_KP_CONF
+    from dog_diving import pipeline_config as pipeline_config_mod
+    is_v5 = pipeline_config_mod.DEFAULT_PIPELINE_VERSION == "v5"
+    cfg = cfg or (
+        detect_mod.DetectConfig(imgsz=DEFAULT_IMGSZ, conf=0.01, kp_conf=0.15, max_det=3)
+        if is_v5
+        else detect_mod.DetectConfig(imgsz=DEFAULT_IMGSZ, conf=DEFAULT_CONF, kp_conf=DEFAULT_KP_CONF)
     )
 
     def emit(**kw: Any) -> None:
@@ -284,11 +288,17 @@ def run_pipeline(
         emit(stage=stage, message=stage)
 
     try:
-        det = detect_mod.detect_clip_adaptive(
-            clip, cfg, progress_cb=frame_cb, cancel_event=cancel_event,
-            frame_range=subclip, out_dir=out_dir, use_cache=use_cache, model=model,
-            min_points=min_points,
-        )
+        if is_v5:
+            det = detect_mod.detect_clip(
+                clip, cfg, progress_cb=frame_cb, cancel_event=cancel_event,
+                frame_range=subclip, out_dir=out_dir, use_cache=use_cache, model=model,
+            )
+        else:
+            det = detect_mod.detect_clip_adaptive(
+                clip, cfg, progress_cb=frame_cb, cancel_event=cancel_event,
+                frame_range=subclip, out_dir=out_dir, use_cache=use_cache, model=model,
+                min_points=min_points,
+            )
         cancelled = bool((getattr(det, "timings", None) or {}).get("cancelled"))
         emit(
             stage="detect",

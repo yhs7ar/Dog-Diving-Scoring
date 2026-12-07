@@ -68,8 +68,10 @@ def test_mean_ignores_none():
 def test_default_config():
     assert suite.default_config() == {
         "method": "traj_1_2",
-        "selection": "flight_run_drop",
+        "selection": "poly_t_inliers",
         "n_points": 20,
+        "takeoff_prior": True,
+        "fail_closed_routing": True,
     }
     assert suite.default_config("arc_2d")["method"] == "arc_2d"
 

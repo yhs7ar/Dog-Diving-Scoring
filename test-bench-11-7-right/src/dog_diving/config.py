@@ -278,10 +278,11 @@ MODEL_SPEC: ModelSpec | None = spec_for_path(MODEL_PATH)
 #: The backbone scale the resolved checkpoint runs at — ``"n"``, ``"s"``, or ``"custom"``.
 MODEL_SCALE: str = MODEL_SPEC.scale if MODEL_SPEC is not None else "custom"
 
-# reference-recipe defaults (PLAN §6 / draw_tail_trajectory.py)
+# v5 detection defaults (yolo26s-pose_dogs_inflated_clahe_720p)
 DEFAULT_IMGSZ = 1280
-DEFAULT_CONF = 0.12
-DEFAULT_KP_CONF = 0.30
+DEFAULT_CONF = 0.01
+DEFAULT_KP_CONF = 0.15
+DEFAULT_MAX_DET = 3
 DEFAULT_TRACKER = "bytetrack.yaml"
 import torch
 DEFAULT_DEVICE = "0" if torch.cuda.is_available() else "cpu"

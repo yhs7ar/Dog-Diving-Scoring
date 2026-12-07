@@ -35,7 +35,7 @@ METHOD = "arc_2d"
 SELECTIONS = ("all", "last_n", "top_kp_conf_n", "flight_run_only",
               "flight_run_drop", "ransac_inliers", "flight_arc_ransac",
               "linear_flight_inliers", "poly_t_inliers")
-DEFAULT_SELECTION = "flight_run_drop"
+DEFAULT_SELECTION = "poly_t_inliers"
 DEFAULT_N_POINTS = 20
 #: Degree-2 fit needs >= 3 points.  Deliberately lower than the fork's 6-point
 #: gate because the bench's ``n_points`` axis sweeps down to 4.

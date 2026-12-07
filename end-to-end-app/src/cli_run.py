@@ -236,24 +236,6 @@ def run_clip(
     frame_range = parse_subclip(subclip) if isinstance(subclip, str) else subclip
     if isinstance(subclip, tuple):
         frame_range = (int(subclip[0]), int(subclip[1]))
-    cfg = detect_cfg or detect_mod.DetectConfig(imgsz=int(imgsz), conf=float(conf),
-                                                kp_conf=float(kp_conf))
-    cdir = (Path(out_dir) if out_dir is not None else OUT_DIR) / clip.stem
-    cdir.mkdir(parents=True, exist_ok=True)
-    report_stage: Callable[[str], None] = lambda s: progress and progress(s, {})
-
-    # 1. detect (or load the cache) -----------------------------------------
-    # PLAN §5's fixed thresholds plus the operator's adaptive ladder (2026-10-12): when the base
-    # rung cannot yield `min_points` accepted rows the threshold is lowered until it can, and every
-    # point that bought is marked `low_conf` and disclosed in the artifacts (see
-    # `detect.detect_clip_adaptive`).  `min_points=0` restores the fixed-threshold behaviour.
-    report_stage("detect")
-    det = detect_mod.detect_clip_adaptive(clip, cfg, frame_range=frame_range, out_dir=out_dir,
-                                          use_cache=use_cache, model=model,
-                                          min_points=min_points)
-    ladder = det.ladder
-    info = video_mod.probe(clip, count_frames=False)
-
     plane_mode = bool((pool_calib or {}).get("plane"))
     pcfg: pipeline_config_mod.PipelineConfig | None = None
     if isinstance(pipeline_config, pipeline_config_mod.PipelineConfig):
@@ -263,8 +245,33 @@ def run_clip(
             pipeline_config if pipeline_config is not None else pipeline_version,
             overrides=pipeline_overrides,
         )
+    is_v5 = pcfg is None or pcfg.version == "v5"
+    if detect_cfg is not None:
+        cfg = detect_cfg
+    elif is_v5 and float(conf) == float(DEFAULT_CONF) and float(kp_conf) == float(DEFAULT_KP_CONF):
+        cfg = detect_mod.DetectConfig(imgsz=int(imgsz), conf=0.01, kp_conf=0.15, max_det=3)
+    else:
+        cfg = detect_mod.DetectConfig(imgsz=int(imgsz), conf=float(conf), kp_conf=float(kp_conf))
+    cdir = (Path(out_dir) if out_dir is not None else OUT_DIR) / clip.stem
+    cdir.mkdir(parents=True, exist_ok=True)
+    report_stage: Callable[[str], None] = lambda s: progress and progress(s, {})
 
-    if (pcfg is None or pcfg.version == "v5") and getattr(det, "records", None):
+    # 1. detect (or load the cache) -----------------------------------------
+    report_stage("detect")
+    if is_v5:
+        det = detect_mod.detect_clip(
+            clip, cfg, frame_range=frame_range, out_dir=out_dir,
+            use_cache=use_cache, model=model,
+        )
+    else:
+        det = detect_mod.detect_clip_adaptive(
+            clip, cfg, frame_range=frame_range, out_dir=out_dir,
+            use_cache=use_cache, model=model, min_points=min_points,
+        )
+    ladder = det.ladder
+    info = video_mod.probe(clip, count_frames=False)
+
+    if is_v5 and getattr(det, "records", None):
         from dog_diving.deselection.v5_deselect import deselect_v5
         deselect_v5(det.records, frame_size=(int(info.width), int(info.height)))
 

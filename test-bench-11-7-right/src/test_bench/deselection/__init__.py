@@ -19,9 +19,21 @@ here is a defect, not a default.
 """
 from __future__ import annotations
 
-from . import features, geometry, runs
+from . import features, features_v5, geometry, runs, v5_deselect
+from .features_v5 import detect_stationary_clusters, extract_clip_features_v5
+from .v5_deselect import deselect_v5
 
 #: ``rule id -> the one physics/geometry sentence stored verbatim in every decision``.
 RULE_SENTENCES: dict[str, str] = {}
 
-__all__ = ["features", "geometry", "runs", "RULE_SENTENCES"]
+__all__ = [
+    "features",
+    "features_v5",
+    "geometry",
+    "runs",
+    "v5_deselect",
+    "deselect_v5",
+    "extract_clip_features_v5",
+    "detect_stationary_clusters",
+    "RULE_SENTENCES",
+]

@@ -129,7 +129,7 @@ def test_flight_run_heuristics_fall_back_to_all_points():
 
 
 def test_default_selection_and_n_points_constants():
-    assert DEFAULT_SELECTION == "flight_run_drop"
+    assert DEFAULT_SELECTION == "poly_t_inliers"
     assert DEFAULT_N_POINTS == 20
 
 
@@ -139,7 +139,7 @@ def test_flight_run_drop_n20_drops_clutter_and_caps_tail():
                for i in range(6)]
     flight = [{"frame": 30 + i, "x": float(200 + i * 15), "y": float(150 + i * 10), "kp_conf": 0.9}
               for i in range(25)]
-    sel = _select(clutter + flight, DEFAULT_SELECTION, DEFAULT_N_POINTS)
+    sel = _select(clutter + flight, "flight_run_drop", DEFAULT_N_POINTS)
     assert [p["frame"] for p in sel] == list(range(35, 55))
     assert len(sel) == 20
 
@@ -147,7 +147,7 @@ def test_flight_run_drop_n20_drops_clutter_and_caps_tail():
 def test_omitted_selection_and_n_points_use_s1_defaults(seg01):
     points, plane = seg01
     r = registry.run("traj_1_2", points, plane, {"frame_size": [960, 600]})
-    assert r["config"]["selection"] == "flight_run_drop"
+    assert r["config"]["selection"] == "poly_t_inliers"
     assert r["config"]["n_points"] == 20
     assert r["status"] == "ok"
     assert contract.validate(r) == []
