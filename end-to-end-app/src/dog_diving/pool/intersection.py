@@ -303,46 +303,29 @@ def entry_coordinate(
                 f"single-pixel ray/plane intersection instead — a different question, and the "
                 f"one that needs height_ft to be honest about parallax")
 
-        # --- both routes, always computed: they are the same map only if the pose is consistent ----
+        # --- homography route (3-D camera pose disabled when homography is available) ----
         prefer_homography = homography is not None
         Hw = (np.asarray(homography, dtype=float).reshape(3, 3) if prefer_homography
               else water.homography(pose))
         XY_h = apply_homography_inv(Hw, np.array([[float(pixel[0]), float(pixel[1])]]))[0]
-        hit = world_from_pixel(pose, pixel, water.z_ft)
-
-        if hit["status"] != "ok":
-            if not prefer_homography:
-                out["notes"].append(f"ray/plane intersection failed: {hit['status']} — {hit['detail']}")
-                out["flags"] = {"intersection_failed": True}
-                return out
+        if prefer_homography:
             out.update({"X_ft": float(XY_h[0]), "Y_ft": float(XY_h[1]), "Z_ft": float(water.z_ft),
                         "distance_ft": float(XY_h[0]), "transverse_ft": float(XY_h[1]),
                         "route": "homography"})
-            out["notes"].append(
-                f"the pose route failed ({hit['status']}) so the plane homography answered; that is "
-                f"sound only because this calibration's plane *is* the water surface")
-
         else:
+            hit = world_from_pixel(pose, pixel, water.z_ft)
+            if hit["status"] != "ok":
+                out["notes"].append(f"ray/plane intersection failed: {hit['status']} — {hit['detail']}")
+                out["flags"] = {"intersection_failed": True}
+                return out
             P = np.asarray(hit["point"], dtype=float)
             agree = float(np.linalg.norm(XY_h - P[:2]))
             out["homography_agreement_ft"] = agree
-            if prefer_homography:
-                chosen, z = XY_h[:2], float(water.z_ft)
-            else:
-                chosen, z = P[:2], float(P[2])
+            chosen, z = P[:2], float(P[2])
             out.update({"X_ft": float(chosen[0]), "Y_ft": float(chosen[1]), "Z_ft": z,
                         "distance_ft": float(chosen[0]), "transverse_ft": float(chosen[1]),
                         "ray_depth_ft": float(hit["s"]),
-                        "route": "homography" if prefer_homography else "ray_plane"})
-            if agree > 1e-6:
-                out["notes"].append(
-                    f"the homography route and the ray/plane route disagree by {agree:.3e} ft "
-                    f"({agree * 12:.3e} in); the answer came from "
-                    f"{'the homography' if prefer_homography else 'the ray/plane intersection'}. They "
-                    f"are the same map, so a disagreement means the pose is not self-consistent — with "
-                    f"an assumed lens it is not, and on the synthetic scene that costs the ray/plane "
-                    f"route several inches while the homography barely moves."
-                )
+                        "route": "ray_plane"})
 
     out["distance_in"] = float(out["distance_ft"]) * 12.0
     out["transverse_in"] = float(out["transverse_ft"]) * 12.0

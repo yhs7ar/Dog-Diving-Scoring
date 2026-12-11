@@ -1,0 +1,107 @@
+{
+  "schema": "test_bench.manifest/1",
+  "clip_id": "194011_camera0",
+  "source": {
+    "original_path": "C:\\Users\\harri\\Videos\\Dog-Diving-Videos\\11-7\\live_jump_19691231_194011_right.mp4",
+    "sha256": "849cc50cb08803b97ea9db08bc2d9603cb1a77cd011cdef3fd994d63c4273bc1",
+    "kind": "mp4",
+    "filename": "live_jump_19691231_194011_right.mp4"
+  },
+  "meta": {
+    "width": 960,
+    "height": 600,
+    "fps": 30.0,
+    "codec": "mpeg4",
+    "n_frames": 150,
+    "vfr": false,
+    "declared_vs_decoded": [
+      150,
+      150
+    ],
+    "duration_s": 5.0,
+    "backend": "ffprobe",
+    "probe_warnings": []
+  },
+  "plane": {
+    "setup_id": "camera0_11-7",
+    "present": false
+  },
+  "detections": {
+    "path": "detections.json",
+    "model_sha": "bdb7688775ee39201d4a77ef0041c7c3e9eb9202f7a5df287a11c98e80ef82e4",
+    "n_detections": 60,
+    "n_accepted": 60,
+    "status": "detected"
+  },
+  "trajectory": {
+    "path": "trajectory.json",
+    "n_points": 9
+  },
+  "ground_truth": {
+    "path": "ground_truth.json",
+    "judge_present": false,
+    "gt_in": 186.32569257386464
+  },
+  "results": [],
+  "labels": {
+    "dog": "sapper",
+    "judge_score_in": null,
+    "score_raw": "N/A",
+    "csv_line": 58,
+    "camera": "camera0",
+    "jump_time": "194011"
+  },
+  "excluded_frames": [
+    45,
+    46,
+    52,
+    53,
+    54,
+    55,
+    56,
+    59,
+    60,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    91,
+    92,
+    93,
+    94,
+    109,
+    110,
+    112,
+    113,
+    114,
+    116,
+    123,
+    124,
+    125,
+    126,
+    128
+  ]
+}

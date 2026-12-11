@@ -94,11 +94,13 @@ def traj_v2(points: Sequence[dict], plane_doc: dict | None,
     """Score with the unconstrained 1.0 fit and centerline entry; refuse concave-up fits."""
     res = arc_2d_centerline(points, plane_doc, {**dict(config), "traj_version": _v11.VERSION_1_0})
     resid_rejected = False
+    concave_up = False
     if res["status"] == "ok":
         fit = res.get("fit") or {}
         coeffs = fit.get("coeffs") or {}
         reject_reasons: list[str] = []
         if float(coeffs.get("a", 0.0)) < 0.0:
+            concave_up = True
             reject_reasons.append("fitted parabola is concave-up (a < 0)")
         resid_reject_px = config.get("resid_reject_px")
         if resid_reject_px is not None:
@@ -111,7 +113,7 @@ def traj_v2(points: Sequence[dict], plane_doc: dict | None,
             for key in ("entry_px", "entry_frame", "distance_in", "distance_ft", "x_px", "y_px"):
                 res[key] = None
             res["warnings"].extend(f"{r} — no score" for r in reject_reasons)
-    if config.get("takeoff_prior"):
+    if config.get("takeoff_prior") and not concave_up:
         res = apply_takeoff_prior(points, plane_doc, config, res)
     if res["status"] != "ok" and config.get("fail_closed_routing", True):
         new_status, failure = classify_postfit_failure(

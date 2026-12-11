@@ -124,7 +124,11 @@ def test_adopted_flight_run_drop_n20_and_i9_fail_closed(suite_83_corpus: dict) -
     assert cfg["two_view"] == "prefer_cam0"
     assert cfg["fail_closed_routing"] is True
     assert suite.default_config("traj_1_2") == {
-        "method": "traj_1_2", "selection": "flight_run_drop", "n_points": 20,
+        "method": "traj_1_2",
+        "selection": "poly_t_inliers",
+        "n_points": 20,
+        "takeoff_prior": True,
+        "fail_closed_routing": True,
     }
 
     res = suite.run_suite(suite_83_corpus["clips"], cfg["methods"])

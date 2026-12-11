@@ -18,8 +18,14 @@ from .scoring.arc_2d import DEFAULT_N_POINTS, DEFAULT_SELECTION
 
 
 def default_config(method: str = "traj_1_2") -> dict[str, Any]:
-    """Default single-cell pipeline config (I5 flight_run_drop + I4 n_points=20)."""
-    return {"method": method, "selection": DEFAULT_SELECTION, "n_points": DEFAULT_N_POINTS}
+    """Default single-cell pipeline config (v5: poly_t_inliers + n_points=20 + takeoff_prior + fail_closed_routing)."""
+    return {
+        "method": method,
+        "selection": DEFAULT_SELECTION,
+        "n_points": DEFAULT_N_POINTS,
+        "takeoff_prior": True,
+        "fail_closed_routing": True,
+    }
 
 
 def grid_configs(n_points_values: Sequence[Any], selection_values: Sequence[str],
@@ -75,8 +81,8 @@ def run_suite(
     configs: Sequence[dict],
     *,
     triangulate_y: bool = False,
-    output_calibration: str = "off",
-    single_view_flags: bool = False,
+    output_calibration: str = "scale",
+    single_view_flags: bool = True,
     records_by_clip: dict[str, list[dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
     clip_list = list(clips)

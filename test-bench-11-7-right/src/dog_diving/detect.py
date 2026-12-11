@@ -106,6 +106,7 @@ from .config import (
     DEFAULT_DEVICE,
     DEFAULT_IMGSZ,
     DEFAULT_KP_CONF,
+    DEFAULT_MAX_DET,
     DEFAULT_TRACKER,
     IMGSZ_LADDER,
     KP_CONF_LADDER,
@@ -115,6 +116,15 @@ from .config import (
     OUT_DIR,
     TAILSET_INDEX,
 )
+
+# Safe ZED SDK detection — mirrors zed_recorder.py / fusion.py.  ``detect`` must stay
+# importable without pyzed (Windows / CPU host), so the import is guarded and used only
+# to choose a TensorRT ``.engine`` vs the ``.pt`` checkpoint, never to open a camera.
+try:
+    import pyzed.sl  # noqa: F401  (presence test only)
+    HAS_ZED_SDK = True
+except ImportError:
+    HAS_ZED_SDK = False
 
 # The model of record is 2-keypoint dog pose with a single class, and its keypoint order is
 # ``[nose, tailset]``.  The *shape* is still the gate — pointing the pipeline at a 24-kpt
@@ -145,7 +155,7 @@ class DetectConfig:
     kp_conf: float = DEFAULT_KP_CONF
     tracker: str = DEFAULT_TRACKER
     device: str = DEFAULT_DEVICE
-    max_det: int = 2
+    max_det: int = DEFAULT_MAX_DET
     clahe: bool = True
     clahe_clip: float = DEFAULT_CLAHE_CLIP
     clahe_grid: tuple[int, int] = DEFAULT_CLAHE_GRID
@@ -237,6 +247,55 @@ def verify_checkpoint(model: Any) -> "pose_layout.PoseLayout":
     return pose_layout.layout_for_model(model)
 
 
+def resolve_runtime_model(
+    checkpoint: str | Path, *, has_zed_sdk: bool = HAS_ZED_SDK
+) -> tuple[Path, str | None]:
+    """Pick the runtime weights file for a selected checkpoint.
+
+    The ZED SDK is only present on the Jetson rig, where a checkpoint's TensorRT
+    ``.engine`` build is the intended weights file.  Everywhere else (Windows dev, CPU)
+    the ``.engine`` cannot run, so the ``.pt`` is used.
+    """
+    path = Path(str(checkpoint))
+    if has_zed_sdk:
+        engine = path.with_suffix(".engine")
+        if engine.is_file():
+            return engine, f"ZED SDK detected: using TensorRT engine {engine.name}"
+        return path, (f"ZED SDK detected but no TensorRT engine for {path.name} "
+                      f"({engine.name} missing) — falling back to the .pt checkpoint")
+    return path.with_suffix(".pt"), None
+
+
+def engine_export_target(
+    checkpoint: str | Path, *, has_zed_sdk: bool = HAS_ZED_SDK
+) -> Path | None:
+    """The ``.engine`` an on-demand build would produce, or ``None`` if none is warranted."""
+    if not has_zed_sdk:
+        return None
+    pt = Path(str(checkpoint)).with_suffix(".pt")
+    if not pt.is_file():
+        return None
+    engine = pt.with_suffix(".engine")
+    return None if engine.is_file() else engine
+
+
+def export_engine(
+    checkpoint: str | Path, *, imgsz: int = DEFAULT_IMGSZ, device: str = DEFAULT_DEVICE
+) -> Path:
+    """Build the TensorRT ``.engine`` for ``checkpoint`` — blocking; call it off the UI thread."""
+    pt = Path(str(checkpoint))
+    if not pt.is_file():
+        raise FileNotFoundError(f"checkpoint not found: {pt}")
+    engine = pt.with_suffix(".engine")
+    from ultralytics import YOLO  # local: heavy, GPU/TensorRT path only
+
+    model = YOLO(str(pt))
+    model.export(format="engine", device=device, imgsz=int(imgsz))
+    if not engine.is_file():
+        raise RuntimeError(f"export finished but {engine} was not created")
+    return engine
+
+
 def load_model(cfg: DetectConfig) -> Any:
     """Load + verify the checkpoint once.  Import of ultralytics is deferred so the
     module (and its cache/record helpers) stay importable without torch installed."""
@@ -246,18 +305,20 @@ def load_model(cfg: DetectConfig) -> Any:
     if not path.is_file():
         raise FileNotFoundError(f"checkpoint not found: {path}")
 
-    # Try TensorRT engine first
-    engine_path = path.with_suffix(".engine")
-    if engine_path.is_file():
+    runtime, _note = resolve_runtime_model(path)
+    # An engine can still fail to load (bad build, wrong device); fall back to the .pt
+    # that produced it rather than crash the run.
+    if runtime.suffix == ".engine":
         try:
-            model = YOLO(str(engine_path))
+            model = YOLO(str(runtime))
             verify_checkpoint(model)
             return model
-        except Exception:
-            # Fallback to .pt if engine fails
+        except Exception:  # noqa: BLE001 - a bad engine is a fallback trigger, not a crash
             pass
-
-    model = YOLO(str(path))
+    pt = runtime.with_suffix(".pt") if runtime.suffix == ".engine" else runtime
+    if not pt.is_file():
+        raise FileNotFoundError(f"checkpoint not found: {pt}")
+    model = YOLO(str(pt))
     verify_checkpoint(model)
     return model
 

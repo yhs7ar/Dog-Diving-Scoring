@@ -1,0 +1,50 @@
+% Note: Uses \st{...} from \usepackage{soul} (already enabled in preamble).
+\subsection{Test Plan}
+
+We \st{will validate} validated that the automated scoring system satisfies \st{all} the operational and technical constraints outlined in Table~\ref{tab:mvp-objectives} through a phased verification process. Our testing strategy \st{progresses} progressed from isolated subsystem unit benchmarks to hardware-in-the-loop integration on the Jetson Orin Nano, culminating in full-scale system tests with our client.
+
+\subsubsection{Subsystem Unit Testing}
+
+\paragraph{Water-Surface Calibration}
+Each camera must convert a pixel position into a distance in feet from the dock. The final system calibrates a flat plane on the water surface for each camera view, with $X = 0$ at the dock end of the pool, and reuses that calibration for every jump in an event.
+\begin{itemize}
+    \item \textbf{Methodology:} The waterline detector finds the far and near waterlines from the noise of the water surface and places an initial plane. The operator then adjusts anchor points along the pool edges to match the plane to the pool surface.
+    \item \textbf{Evaluation Metrics and Criteria:} \st{The calibration's accuracy was not measured on its own.} Standalone calibration accuracy at known reference distances was not measured directly; instead, consistency was assessed indirectly via cross-camera plane discrepancy and leave-one-out cross-validation. Its error is included in the full-system accuracy test, where any calibration error shows up in the final distance error. A separate calibration test at known reference distances is recommended as future work.
+\end{itemize}
+
+\paragraph{Dog Tailset Localization and Model Inference}
+The computer vision model must detect the dog in mid-air and accurately locate the tailset keypoint despite rapid motion blur and dynamic body postures.
+\begin{itemize}
+    \item \textbf{Methodology:} We \st{will evaluate} evaluated the keypoint localization model \st{offline against an annotated test set of at least 200 unseen jump images spanning different breeds, coat lengths, aerial trajectories, and splashes} on ground-truth annotated jump frames from recorded client runs. \st{Following offline validation, we will deploy} We deployed the TensorRT-optimized model directly onto the Jetson Orin Nano to benchmark real-time edge inference throughput alongside PyTorch.
+    \item \textbf{Evaluation Metrics and Criteria:} \st{We will score keypoint detection accuracy using Object Keypoint Similarity (OKS) and Mean Absolute Error (MAE) in pixel space. The model must limit average localization error to $\le 0.5\%$ of the operating distance (under 0.6 inches at 10~ft).} Keypoint detection accuracy was measured using pixel-space distance and recall within fixed pixel thresholds (OKS and a separate 200-image offline set were not evaluated). Furthermore, the Jetson Orin Nano inference pipeline \st{must have} was benchmarked against a target processing speed of $\ge 20$~FPS to guarantee sufficient temporal resolution during fast jumps.
+\end{itemize}
+
+\subsubsection{Integration and Operational Requirements Testing}
+
+\paragraph{Turnaround Latency and Real-Time Slow-Motion Playback}
+Dock diving event pacing requires the system to deliver jump scores and slow-motion replays rapidly before handlers queue the next dog.
+\begin{itemize}
+    \item \textbf{Methodology:} We \st{will benchmark} benchmarked system turnaround time by measuring \st{the elapsed interval between physical water contact and the appearance of the score, confidence interval, and slow-motion replay clip on the operator interface} end-to-end inference-to-score latency on the Jetson Orin Nano across recorded jump clips.
+    \item \textbf{Pass/Fail Criteria:} To satisfy Table~\ref{tab:mvp-objectives}, the system must output the calculated score \st{and initialize slow-motion replay playback} within \textbf{60 seconds} of water entry \st{across 10 consecutive simulated runs on the Jetson Orin Nano, without exhibiting memory leaks or thermal throttling} (UI replay initialization and 10-run thermal/memory-leak endurance checks were not formally executed).
+\end{itemize}
+
+\paragraph{Local Video Archival, Compression, and Spreadsheet Logging}
+\begin{itemize}
+    \item \textbf{Methodology:} \st{run consecutive jump recordings to test durability.} During live and recorded runs, for each jump, the system saves the raw recording from both cameras in the ZED SVO2 format with LOSSLESS compression, along with an MP4 copy for replay. When the operator accepts a score, it is added to a CSV score record with the jump's details [dog name, distance, uncertainty, video file, and camera].
+    \item \textbf{Pass/Fail Criteria:} The recording pipeline must drop no frames and produce no corrupt video files. The CSV record must contain every accepted score, with every entry matching the score shown in the interface.
+\end{itemize}
+
+\subsubsection{System-Level Accuracy and Live Field Acceptance Testing}
+
+The system recorded and scored live jumps during \st{(Oct. 2, and Nov. 7)} the November~7 client demonstration. We compared the distance scores against those produced by trained human judges. \st{Both the system score and the human judge score were compared against a separate ground truth measurement.}
+
+\paragraph{Live Canine Evaluation Against Human-Judged Ground Truth}
+\begin{itemize}
+    \item \textbf{Methodology:} From data collected on \st{October 2 and} November~7 client demonstrations, our system \st{will score} scored jumps alongside certified human judges. \st{Concurrently, an orthogonal ground-truth reference camera will record the landing splash line against the existing pool markers to establish true contact distances.}
+    \item \textbf{Acceptance Criteria:}
+    \begin{itemize}
+        \item \textit{Primary Objective:} Across at least 25 live jumps, the system's measured distance must remain within $\mathbf{\pm 3.0}$ \textbf{inches} of the \st{ground truth, matching human judge accuracy} human-judged reference score.
+        \item \textit{Proof-of-Concept Threshold:} We designate a maximum allowable error of $\le 6.0$ inches as an acceptable fallback tolerance.
+        \item \textit{Confidence Calibration:} \st{The system-reported confidence interval must correctly bound the true ground-truth error in at least 90\% of scored jumps.} (90\% confidence-interval calibration was not formally evaluated.)
+    \end{itemize}
+\end{itemize}

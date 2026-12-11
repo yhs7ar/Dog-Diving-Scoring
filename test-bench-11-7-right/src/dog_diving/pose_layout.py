@@ -172,6 +172,12 @@ def resolve(kpt_shape: Iterable[Any], names: Mapping[Any, Any] | None = None) ->
     """
     shape = tuple(int(v) for v in kpt_shape or ())
     layout = _BY_SHAPE.get(shape[:2])
+    if layout is None and not shape and names:
+        norm_names = {int(k): str(v) for k, v in dict(names).items()}
+        for cand in LAYOUTS:
+            if dict(cand.names) == norm_names:
+                layout = cand
+                break
     if layout is None:
         raise ValueError(
             f"unsupported checkpoint: kpt_shape={list(shape)} — known layouts are "

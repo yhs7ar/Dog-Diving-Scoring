@@ -180,3 +180,38 @@ def test_bigru_no_zed_uses_pt_even_if_engine_exists(tmp_path: Path) -> None:
     path, note = resolve_runtime_model(pt, has_zed_sdk=False)
     assert path == pt
     assert note is None
+
+
+def test_traj_v2_concave_up_not_rescued_by_takeoff_prior(monkeypatch) -> None:
+    import importlib
+    tv2 = importlib.import_module("dog_diving.scoring.traj_v2")
+
+    called = {"prior": False}
+
+    def fake_arc(_pts, _plane, _cfg):
+        return {
+            "status": "ok",
+            "entry_px": [500.0, 340.0],
+            "entry_frame": 100,
+            "distance_in": 120.0,
+            "distance_ft": 10.0,
+            "x_px": 500.0,
+            "y_px": 340.0,
+            "warnings": [],
+            "fit": {"coeffs": {"a": -0.01, "b": 1.0, "c": 100.0}, "n_selected": 6, "selected_frames": [1, 2, 3, 4, 5, 6]},
+        }
+
+    def fake_prior(*_args, **_kwargs):
+        called["prior"] = True
+        return {"status": "ok", "distance_in": 120.0}
+
+    monkeypatch.setattr(tv2, "arc_2d_centerline", fake_arc)
+    monkeypatch.setattr(tv2, "apply_takeoff_prior", fake_prior)
+    res = tv2.traj_v2(
+        [{"frame": f, "x": 100.0 + f * 10, "y": 200.0} for f in range(1, 7)],
+        None,
+        {"takeoff_prior": True, "fail_closed_routing": True},
+    )
+    assert not called["prior"]
+    assert res["status"] == "no_fit"
+    assert res["failure"]["reason"].startswith("concave_up_short_arc")

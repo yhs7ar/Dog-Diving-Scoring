@@ -39,7 +39,7 @@ from .pool import intersection as _inter
 from .pool import lens as _lens
 from .pool import pipeline as _pipeline
 
-_YOLO_FLOOR_FRAC = 0.005  # 0.5% operating-distance floor (Proposal §2.2)
+_YOLO_FLOOR_IN = 1.500  # AI Detection (YOLO Pose) cohort estimate (in)
 _SIGMA_SCALE_K = 1.0      # Empirical coverage scale factor (Proposal §2.3.3)
 
 
@@ -66,9 +66,9 @@ def compute_rss_sigma_in(
     plane_doc: dict[str, Any] | None,
     *,
     scale_k: float = _SIGMA_SCALE_K,
-    yolo_floor_frac: float = _YOLO_FLOOR_FRAC,
+    yolo_floor_in: float = _YOLO_FLOOR_IN,
 ) -> tuple[float | None, dict[str, float | None] | None]:
-    """Compute RSS uncertainty (in inches) from local px scale, arc residual, and 0.5% floor."""
+    """Compute RSS uncertainty (in inches) from local px scale, arc residual, and YOLO Pose floor."""
     dist_in = result.get("distance_in") if result.get("distance_in") is not None else result.get("total_inches")
     if dist_in is None or (result.get("status") is not None and result.get("status") != "ok"):
         return None, None
@@ -88,7 +88,7 @@ def compute_rss_sigma_in(
         sigma_kp_fit = abs(float(fit["rms_px"])) * s_px
     else:
         sigma_kp_fit = 0.0
-    sigma_kp_floor = yolo_floor_frac * abs(float(dist_in))
+    sigma_kp_floor = float(yolo_floor_in)
     sigma_kp = max(sigma_kp_fit, sigma_kp_floor)
     sigma_in = float(scale_k) * math.hypot(sigma_kp, sigma_px)
     terms = {

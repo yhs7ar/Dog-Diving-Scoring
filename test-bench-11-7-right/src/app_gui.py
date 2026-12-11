@@ -64,6 +64,25 @@ def _load_frame(clip_dir: Path, man: dict, frame_index: int):
     return frame if ok else None
 
 
+def _style_clip_dropdown(clip_box, app):
+    """Highlight clips without a numeric judge_score_in in the dropdown list."""
+    try:
+        popdown = clip_box.tk.call("ttk::combobox::PopdownWindow", clip_box)
+        lb = clip_box.nametowidget(f"{popdown}.f.l")
+        for idx, cid in enumerate(clip_box["values"]):
+            try:
+                man = manifest_mod.read_manifest(app.clip_dir(cid))
+                has_score = (man.get("labels") or {}).get("judge_score_in") is not None
+            except Exception:
+                has_score = True
+            if not has_score:
+                lb.itemconfigure(idx, background="#fff3cd", foreground="#7a4f01")
+            else:
+                lb.itemconfigure(idx, background="", foreground="")
+    except Exception:
+        pass
+
+
 class _FramePane(ttk.Frame):
     """A clip selector + frame scrubber + zoomable FrameView, shared by GT/Compare."""
     def __init__(self, parent, app):
@@ -74,7 +93,8 @@ class _FramePane(ttk.Frame):
         self.clip_bar = bar
         ttk.Label(bar, text="Clip:").pack(side="left")
         self.clip_var = tk.StringVar()
-        self.clip_box = ttk.Combobox(bar, textvariable=self.clip_var, width=42, state="readonly")
+        self.clip_box = ttk.Combobox(bar, textvariable=self.clip_var, width=42, state="readonly",
+                                     postcommand=lambda: _style_clip_dropdown(self.clip_box, self.app))
         self.clip_box.pack(side="left", padx=4)
         self.clip_box.bind("<<ComboboxSelected>>", lambda e: self._on_clip())
         self.frame_lbl = ttk.Label(bar, text="")
@@ -1532,7 +1552,8 @@ class CalibratePane(ttk.Frame):
         bar.pack(fill="x", padx=8, pady=4)
         ttk.Label(bar, text="Clip:").pack(side="left")
         self.clip_var = tk.StringVar()
-        self.clip_box = ttk.Combobox(bar, textvariable=self.clip_var, width=44, state="readonly")
+        self.clip_box = ttk.Combobox(bar, textvariable=self.clip_var, width=44, state="readonly",
+                                     postcommand=lambda: _style_clip_dropdown(self.clip_box, self.app))
         self.clip_box.pack(side="left", padx=4)
         ttk.Button(bar, text="Load for calibration", command=self._load).pack(side="left", padx=4)
         self.cal = CalibrateTab(self, on_plane_saved=self._on_plane_saved)
@@ -1564,6 +1585,34 @@ def _fmt(v):
 
 def _fmt_pct(v):
     return "" if v is None else f"{v:.1f}%"
+
+
+def _save_figure(fig: Figure, default_name: str) -> None:
+    """Prompt the user for a destination and save a matplotlib Figure."""
+    path = filedialog.asksaveasfilename(
+        defaultextension=".png",
+        initialfile=f"{default_name}.png",
+        filetypes=[
+            ("PNG image", "*.png"),
+            ("PDF document", "*.pdf"),
+            ("SVG vector", "*.svg"),
+            ("All files", "*.*"),
+        ],
+    )
+    if path:
+        fig.savefig(path, dpi=200, bbox_inches="tight")
+
+
+def _pack_plot_with_download(parent, fig: Figure, default_name: str) -> FigureCanvasTkAgg:
+    """Pack a FigureCanvasTkAgg with a Save Plot button underneath."""
+    cell = ttk.Frame(parent)
+    cell.pack(side="left", fill="both", expand=True)
+    canvas = FigureCanvasTkAgg(fig, master=cell)
+    canvas.get_tk_widget().pack(fill="both", expand=True)
+    ttk.Button(cell, text="Save Plot", command=lambda: _save_figure(fig, default_name)).pack(
+        anchor="e", padx=4, pady=(0, 2)
+    )
+    return canvas
 
 
 class AccuracyPane(ttk.Frame):
@@ -1662,20 +1711,16 @@ class AccuracyPane(ttk.Frame):
         bot.pack(fill="x")
         self.fig_cfg = Figure(figsize=(3.6, 2.2), dpi=100, tight_layout=True)
         self.ax_cfg = self.fig_cfg.add_subplot(111)
-        self.canvas_cfg = FigureCanvasTkAgg(self.fig_cfg, master=top)
-        self.canvas_cfg.get_tk_widget().pack(side="left", fill="both", expand=True)
+        self.canvas_cfg = _pack_plot_with_download(top, self.fig_cfg, "accuracy_by_config")
         self.fig_land = Figure(figsize=(3.6, 2.2), dpi=100, tight_layout=True)
         self.ax_land = self.fig_land.add_subplot(111)
-        self.canvas_land = FigureCanvasTkAgg(self.fig_land, master=top)
-        self.canvas_land.get_tk_widget().pack(side="left", fill="both", expand=True)
+        self.canvas_land = _pack_plot_with_download(top, self.fig_land, "accuracy_vs_landing")
         self.fig_sel = Figure(figsize=(3.6, 2.2), dpi=100, tight_layout=True)
         self.ax_sel = self.fig_sel.add_subplot(111)
-        self.canvas_sel = FigureCanvasTkAgg(self.fig_sel, master=bot)
-        self.canvas_sel.get_tk_widget().pack(side="left", fill="both", expand=True)
+        self.canvas_sel = _pack_plot_with_download(bot, self.fig_sel, "accuracy_per_clip")
         self.fig_judge = Figure(figsize=(3.6, 2.2), dpi=100, tight_layout=True)
         self.ax_judge = self.fig_judge.add_subplot(111)
-        self.canvas_judge = FigureCanvasTkAgg(self.fig_judge, master=bot)
-        self.canvas_judge.get_tk_widget().pack(side="left", fill="both", expand=True)
+        self.canvas_judge = _pack_plot_with_download(bot, self.fig_judge, "accuracy_vs_judge")
 
         body = ttk.Frame(self)
         body.pack(fill="both", expand=True, padx=8, pady=4)
@@ -2138,9 +2183,14 @@ class DetectionStatsPane(ttk.Frame):
 
         bar2 = ttk.Frame(self)
         bar2.pack(fill="x", padx=8, pady=(0, 2))
-        ttk.Label(bar2, text="Accuracy config:").pack(side="left")
+        ttk.Label(bar2, text="Run:").pack(side="left")
+        self.run_var = tk.StringVar()
+        self.run_box = ttk.Combobox(bar2, textvariable=self.run_var, width=28, state="readonly")
+        self.run_box.pack(side="left", padx=4)
+        self.run_box.bind("<<ComboboxSelected>>", lambda e: self._on_run_select())
+        ttk.Label(bar2, text="Accuracy config:").pack(side="left", padx=(12, 0))
         self.cfg_var = tk.StringVar()
-        self.cfg_box = ttk.Combobox(bar2, textvariable=self.cfg_var, width=38, state="readonly")
+        self.cfg_box = ttk.Combobox(bar2, textvariable=self.cfg_var, width=34, state="readonly")
         self.cfg_box.pack(side="left", padx=4)
         self.cfg_box.bind("<<ComboboxSelected>>", lambda e: self._render_plots())
         ttk.Label(bar2, text="Group by:").pack(side="left", padx=(12, 0))
@@ -2149,12 +2199,15 @@ class DetectionStatsPane(ttk.Frame):
                                       state="readonly", values=("camera", "dog", "distance"))
         self.group_box.pack(side="left", padx=4)
         self.group_box.bind("<<ComboboxSelected>>", lambda e: self._render_plots())
+        self._run_paths: dict = {}
         self._run_doc = None
         self._configs = []
         self._cfg_labels = []
 
-        hold = ttk.Frame(self)
-        hold.pack(fill="x", padx=8, pady=(0, 4))
+        paned = ttk.PanedWindow(self, orient="vertical")
+        paned.pack(fill="both", expand=True, padx=8, pady=(0, 4))
+
+        hold = ttk.Frame(paned)
         headings = {"clip": "clip", "camera": "camera", "dog": "dog",
                     "distance_in": "dist (in)", "n_frames": "frames",
                     "n_detections": "detected", "n_accepted": "accepted",
@@ -2173,29 +2226,26 @@ class DetectionStatsPane(ttk.Frame):
         sb = ttk.Scrollbar(hold, orient="vertical", command=self.tree.yview)
         self.tree.configure(yscrollcommand=sb.set)
         sb.pack(side="right", fill="y")
+        paned.add(hold, weight=1)
 
-        self._plots = ttk.Frame(self)
-        self._plots.pack(fill="x", padx=8, pady=(0, 4))
+        self._plots = ttk.Frame(paned)
         top = ttk.Frame(self._plots)
-        top.pack(fill="x")
+        top.pack(fill="both", expand=True)
         bot = ttk.Frame(self._plots)
-        bot.pack(fill="x")
+        bot.pack(fill="both", expand=True)
+        paned.add(self._plots, weight=3)
         self.fig_dist = Figure(figsize=(3.9, 2.5), dpi=100, tight_layout=True)
         self.ax_dist = self.fig_dist.add_subplot(111)
-        self.canvas_dist = FigureCanvasTkAgg(self.fig_dist, master=top)
-        self.canvas_dist.get_tk_widget().pack(side="left", fill="both", expand=True)
+        self.canvas_dist = _pack_plot_with_download(top, self.fig_dist, "detection_rate_vs_distance")
         self.fig_acc = Figure(figsize=(3.9, 2.5), dpi=100, tight_layout=True)
         self.ax_acc = self.fig_acc.add_subplot(111)
-        self.canvas_acc = FigureCanvasTkAgg(self.fig_acc, master=top)
-        self.canvas_acc.get_tk_widget().pack(side="left", fill="both", expand=True)
+        self.canvas_acc = _pack_plot_with_download(top, self.fig_acc, "detection_rate_vs_accuracy")
         self.fig_cam = Figure(figsize=(3.9, 2.5), dpi=100, tight_layout=True)
         self.ax_grp = self.fig_cam.add_subplot(111)
-        self.canvas_grp = FigureCanvasTkAgg(self.fig_cam, master=bot)
-        self.canvas_grp.get_tk_widget().pack(side="left", fill="both", expand=True)
+        self.canvas_grp = _pack_plot_with_download(bot, self.fig_cam, "detection_rate_by_group")
         self.fig_dog = Figure(figsize=(3.9, 2.5), dpi=100, tight_layout=True)
         self.ax_desel = self.fig_dog.add_subplot(111)
-        self.canvas_desel = FigureCanvasTkAgg(self.fig_dog, master=bot)
-        self.canvas_desel.get_tk_widget().pack(side="left", fill="both", expand=True)
+        self.canvas_desel = _pack_plot_with_download(bot, self.fig_dog, "deselected_points_by_group")
 
     def refresh(self):
         self._load()
@@ -2294,14 +2344,28 @@ class DetectionStatsPane(ttk.Frame):
             })
         self.rows = rows
 
-        # newest results run -> accuracy configs (for the rate-vs-accuracy plot)
-        self._run_doc = None
-        self._configs = []
+        # results runs -> accuracy configs (for the rate-vs-accuracy plot)
         rdir = self.app.root_dir / "results"
         files = sorted(rdir.glob("*.json"), key=lambda p: p.stat().st_mtime) if rdir.is_dir() else []
-        if files:
+        self._run_paths = {}
+        for p in files:
+            label = p.stem.split(".", 1)[0] if "." in p.stem else p.stem
+            self._run_paths[label] = p
+        labels = list(self._run_paths)
+        self.run_box["values"] = labels
+        if labels and self.run_var.get() not in self._run_paths:
+            self.run_var.set(labels[-1])
+        elif not labels:
+            self.run_var.set("")
+        self._load_run()
+
+    def _load_run(self):
+        self._run_doc = None
+        self._configs = []
+        path = self._run_paths.get(self.run_var.get())
+        if path is not None and path.is_file():
             try:
-                self._run_doc = json.loads(files[-1].read_text(encoding="utf-8"))
+                self._run_doc = json.loads(path.read_text(encoding="utf-8"))
             except Exception:  # noqa: BLE001
                 self._run_doc = None
         if self._run_doc:
@@ -2311,6 +2375,12 @@ class DetectionStatsPane(ttk.Frame):
         self.cfg_box["values"] = self._cfg_labels
         if self._cfg_labels and self.cfg_var.get() not in self._cfg_labels:
             self.cfg_var.set(self._cfg_labels[0])
+        elif not self._cfg_labels:
+            self.cfg_var.set("")
+
+    def _on_run_select(self):
+        self._load_run()
+        self._render_plots()
 
     def _render_table(self):
         self.tree.delete(*self.tree.get_children())
@@ -2346,7 +2416,7 @@ class DetectionStatsPane(ttk.Frame):
         ax.set_xticks(pos)
         ax.set_xticklabels(labels, rotation=90 if rotate else 0, fontsize=7)
         ax.set_ylabel("detection rate (%)")
-        ax.set_ylim(0, 105)
+        ax.margins(y=0.1)
         ax.set_xlim(-0.6, len(groups) - 0.4)
         ax.set_title(title, fontsize=10)
 
@@ -2370,7 +2440,7 @@ class DetectionStatsPane(ttk.Frame):
             ax.set_title("Detection rate vs distance", fontsize=10)
             ax.legend(fontsize=8, loc="best", frameon=False)
             ax.set_xlim(0, None)
-            ax.set_ylim(0, 105)
+            ax.margins(y=0.1)
         else:
             ax.set_title("Detection rate vs distance — no data", fontsize=10)
             ax.axis("off")

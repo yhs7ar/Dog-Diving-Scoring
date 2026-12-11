@@ -270,8 +270,12 @@ def run_pipeline(
     thread can always report something to the UI.
     """
     clip = Path(clip)
-    cfg = cfg or detect_mod.DetectConfig(
-        imgsz=DEFAULT_IMGSZ, conf=DEFAULT_CONF, kp_conf=DEFAULT_KP_CONF
+    from dog_diving import pipeline_config as pipeline_config_mod
+    is_v5 = pipeline_config_mod.DEFAULT_PIPELINE_VERSION == "v5"
+    cfg = cfg or (
+        detect_mod.DetectConfig(imgsz=DEFAULT_IMGSZ, conf=0.01, kp_conf=0.15, max_det=3)
+        if is_v5
+        else detect_mod.DetectConfig(imgsz=DEFAULT_IMGSZ, conf=DEFAULT_CONF, kp_conf=DEFAULT_KP_CONF)
     )
 
     def emit(**kw: Any) -> None:
@@ -285,11 +289,17 @@ def run_pipeline(
         emit(stage=stage, message=stage)
 
     try:
-        det = detect_mod.detect_clip_adaptive(
-            clip, cfg, progress_cb=frame_cb, cancel_event=cancel_event,
-            frame_range=subclip, out_dir=out_dir, use_cache=use_cache, model=model,
-            min_points=min_points,
-        )
+        if is_v5:
+            det = detect_mod.detect_clip(
+                clip, cfg, progress_cb=frame_cb, cancel_event=cancel_event,
+                frame_range=subclip, out_dir=out_dir, use_cache=use_cache, model=model,
+            )
+        else:
+            det = detect_mod.detect_clip_adaptive(
+                clip, cfg, progress_cb=frame_cb, cancel_event=cancel_event,
+                frame_range=subclip, out_dir=out_dir, use_cache=use_cache, model=model,
+                min_points=min_points,
+            )
         cancelled = bool((getattr(det, "timings", None) or {}).get("cancelled"))
         emit(
             stage="detect",
@@ -347,6 +357,7 @@ def annotated_frame(
     return annotate_mod.draw_frame(
         fr, frame_idx=int(index), traj=traj, contact=contact, calib=calib,
         measurement=measurement, show_grid=show_grid, show_candidates=False,
+        banner=False,
         pool_doc=pool_doc, pool_result=pool_result, entry_mark=entry_mark,
         fade_above_y=fade_above_y, arc=arc, excluded=excluded,
     )
@@ -859,6 +870,29 @@ class ReviewState:
             return measure_mod.trajectory_plane_distance(
                 self.traj, self.pool_doc, manual_point=self.manual_point, excluded=self.excluded,
                 frame=cut, frame_is_operator_choice=cut is not None, fit=self.plane_fit())
+        if self.manual_point is None and cut is None and self.pool_doc:
+            from dog_diving.scoring.arc_2d_centerline import arc_2d_centerline
+            pts = measure_mod.kept_points(self.traj, self.excluded)
+            frame_size = (self.pool_doc.get("camera") or {}).get("image_size") or [1920, 1080]
+            res = arc_2d_centerline(pts, self.pool_doc, {"frame_size": frame_size})
+            if res.get("status") == "ok" and res.get("distance_in") is not None:
+                inches = float(res["distance_in"])
+                return {
+                    "route": "arc_2d_centerline",
+                    "total_inches": inches,
+                    "distance_ft": float(res["distance_ft"]),
+                    "transverse_ft": (self.pool_doc.get("plane") or {}).get("width_ft", 21.0) / 2.0,
+                    "display": measure_mod._distance.format_feet_inches(inches),
+                    "x_px": float(res["x_px"]),
+                    "y_px": float(res["y_px"]),
+                    "fit": res.get("fit"),
+                    "frame": (res.get("fit") or {}).get("last_point_frame"),
+                    "point_source": "model",
+                    "point_origin": "centerline",
+                    "warnings": list(res.get("warnings") or []),
+                    "excluded_frames": sorted({int(f) for f in (self.excluded or ())}),
+                    "entry_override": False,
+                }
         return measure_mod.plane_distance(
             self.traj, self.pool_doc, manual_point=self.manual_point, excluded=self.excluded,
             frame=cut, frame_is_operator_choice=cut is not None)
@@ -1716,8 +1750,14 @@ class App:
         score_row = ttk.Frame(score_box)
         score_row.pack(fill="x")
 
-        self.readout = ttk.Label(score_row, text="no run yet", font=("", 15, "bold"), foreground="#1f6feb")
-        self.readout.pack(side="left", padx=(4, 8))
+        readout_col = ttk.Frame(score_row)
+        readout_col.pack(side="left", padx=(4, 8))
+
+        self.readout = ttk.Label(readout_col, text="no run yet", font=("", 15, "bold"), foreground="#1f6feb")
+        self.readout.pack(anchor="w")
+
+        self.division_label = ttk.Label(readout_col, text="", font=("", 10, "bold"), foreground="#1f6feb")
+        self.division_label.pack(anchor="w")
 
         self._confidence_expanded = False
         self._last_meas: dict | None = None
@@ -5593,6 +5633,8 @@ class App:
                               arc=None, excluded=())
         self.review_view.show(vis)
         self.readout.configure(text=self.review.readout())
+        if hasattr(self, "division_label"):
+            self.division_label.configure(text=ledger_mod.score_division(meas.get("total_inches")))
         self._sync_confidence_badge(meas)
         self._redraw_plan()
 

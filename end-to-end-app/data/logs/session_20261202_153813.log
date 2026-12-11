@@ -1,0 +1,28 @@
+2026-12-02 15:38:13,361 INFO    [15400:MainThread] dog_diving.app_logging: native stdio tee off on Windows (set DD_LOG_TEE=1 to force)
+2026-12-02 15:38:13,361 INFO    [15400:MainThread] dog_diving: logging started pid=15400 python=3.11.16 (main, Aug 25 2026, 13:59:19) [MSC v.1944 64 bit (AMD64)] platform=win32
+2026-12-02 15:38:13,361 INFO    [15400:MainThread] dog_diving: log paths: app=C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\data\logs\app.log; crash=C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\data\logs\crash.log; session=C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\data\logs\session_20261202_153813.log
+2026-12-02 15:38:13,824 INFO    [15400:MainThread] dog_diving.app_gui: debug logs: C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\data\logs
+2026-12-02 15:38:13,844 INFO    [15400:MainThread] dog_diving.app_gui: GUI ready (clip=None)
+2026-12-02 15:38:32,547 INFO    [15400:MainThread] dog_diving.app_gui: clip: 960x600 @ 30.000 fps · 150 frames · codec=mpeg4 · 5.00s
+2026-12-02 15:38:32,564 INFO    [15400:MainThread] dog_diving.app_gui:   gate W3 (informational, not a delivery gate) FAIL: pose orthonormality residual 1.6484 (block > 0.05)
+2026-12-02 15:38:32,573 INFO    [15400:MainThread] dog_diving.app_gui:   the W gates grade the reconstructed pose — informational on this route: the answer is the plane homography, so they can fail while every distance is right
+2026-12-02 15:38:32,573 INFO    [15400:MainThread] dog_diving.app_gui:   mapping: 19.6 px/ft along X at 0 ft, round-trip worst 5.9e-14 ft
+2026-12-02 15:38:32,573 INFO    [15400:MainThread] dog_diving.app_gui: pool calibration from C:\Users\harri\Documents\GitHub\Dog-Diving-Scoring\end-to-end-app\planes\191808_2026-11-26_11-10-23.pool.json
+2026-12-02 15:38:32,726 INFO    [15400:MainThread] dog_diving.app_gui: plane loaded — it is reused for every clip (no per-clip matching)
+2026-12-02 15:38:32,729 INFO    [15400:MainThread] dog_diving.app_gui: loaded live_jump_19691231_194059_right.mp4 (150 frames)
+2026-12-02 15:38:32,736 INFO    [15400:MainThread] dog_diving.app_gui: stability check…
+2026-12-02 15:38:33,413 INFO    [15400:MainThread] dog_diving.app_gui: stability: stable (0.19 px)
+2026-12-02 15:38:34,990 INFO    [15400:MainThread] dog_diving.app_gui:   gate W3 (informational, not a delivery gate) FAIL: pose orthonormality residual 1.6484 (block > 0.05)
+2026-12-02 15:38:35,000 INFO    [15400:MainThread] dog_diving.app_gui:   the W gates grade the reconstructed pose — informational on this route: the answer is the plane homography, so they can fail while every distance is right
+2026-12-02 15:38:35,002 INFO    [15400:MainThread] dog_diving.app_gui:   mapping: 19.6 px/ft along X at 0 ft, round-trip worst 5.9e-14 ft
+2026-12-02 15:38:35,004 INFO    [15400:MainThread] dog_diving.app_gui: pool calibration from aligned plane
+2026-12-02 15:38:35,004 INFO    [15400:MainThread] dog_diving.app_gui: plane calibration applied (not saved)
+2026-12-02 15:38:35,016 INFO    [15400:MainThread] dog_diving.app_gui: anchors now 10 / 15 ft: the quad's short edges moved 799.2 px, the plane 9.2e-12 px (it does not move)
+2026-12-02 15:38:37,891 INFO    [15400:MainThread] dog_diving.app_gui: minimum accepted points: 0  (ladder off — fixed thresholds)
+2026-12-02 15:38:37,891 INFO    [15400:MainThread] dog_diving.app_gui: weights: yolo26s-pose_dogs_inflated_clahe_720p.pt
+2026-12-02 15:38:37,896 INFO    [15400:MainThread] dog_diving.app_gui: run started (worker thread)
+2026-12-02 15:38:42,427 INFO    [15400:MainThread] dog_diving.app_gui: model OK: yolo26s-pose_dogs_inflated_clahe_720p.pt layout=dog-2kpt kpt_shape=[2, 3] names={0: 'dog'}
+2026-12-02 15:38:46,878 INFO    [15400:MainThread] dog_diving.app_gui: pool translation: A_correspondences route, 6 track points, 2 note(s)
+2026-12-02 15:38:47,004 INFO    [15400:MainThread] dog_diving.app_gui: run complete — Review tab populated
+2026-12-02 15:38:54,707 INFO    [15400:MainThread] dog_diving.app_gui: closing window
+2026-12-02 15:38:54,921 INFO    [15400:MainThread] dog_diving: logging stopping pid=15400 uptime=41.6s
