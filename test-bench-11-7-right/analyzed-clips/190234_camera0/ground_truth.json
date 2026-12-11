@@ -1,0 +1,16 @@
+{
+  "schema": "test_bench.ground_truth/1",
+  "frame": 104,
+  "x_px": 401.21513691428555,
+  "y_px": 338.8038933942856,
+  "gt_in": 222.77947352932813,
+  "gt_in_source": "plane_homography",
+  "judge_in": null,
+  "judge_present": false,
+  "updated": "2026-12-07T22:29:39.305169+00:00",
+  "warnings": [
+    "the homography route and the ray/plane route disagree by 1.972e+01 ft (2.366e+02 in); the answer came from the homography. They are the same map, so a disagreement means the pose is not self-consistent \u2014 with an assumed lens it is not, and on the synthetic scene that costs the ray/plane route several inches while the homography barely moves.",
+    "the entry (X, Y)=(18.56, 26.49) ft falls outside the pool extent {'x_min': 0.0, 'x_max': 35.0, 'y_min': 0.0, 'y_max': 21.0} \u2014 arithmetically fine, physically impossible; check the calibration and the contact frame",
+    "GT pixel maps OUTSIDE the plane's extent"
+  ]
+}

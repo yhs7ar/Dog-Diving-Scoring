@@ -19,6 +19,7 @@ Convention (decided conservatively, recorded in the mission ROADMAP):
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -26,7 +27,35 @@ from dog_diving.report import _csv_cell  # reuse the step-4b-era RFC-4180 helper
 
 # The ledger's fixed column order.  ``route`` / ``frame`` are informative extras read from
 # the accepted measurement; they are empty when absent, never guessed.
-LEDGER_COLUMNS = ("dog", "display", "total_inches", "clip", "timestamp", "route", "frame")
+LEDGER_COLUMNS = ("dog", "display", "total_inches", "Division", "clip", "timestamp", "route", "frame")
+
+
+def score_division(total_inches: float | int | None) -> str:
+    """Return the dog diving division for ``total_inches`` (rounded half-up to nearest inch)."""
+    if total_inches is None:
+        return ""
+    try:
+        val = float(total_inches)
+    except (TypeError, ValueError):
+        return ""
+    if not math.isfinite(val):
+        return ""
+    inches = math.floor(val + 0.5)
+    if inches < 1:
+        return ""
+    if inches <= 119:
+        return "Novice"
+    if inches <= 179:
+        return "Junior"
+    if inches <= 239:
+        return "Senior"
+    if inches <= 275:
+        return "Master"
+    if inches <= 299:
+        return "Elite"
+    if inches <= 435:
+        return "Super Elite"
+    return "WORLD RECORD"
 
 
 def ledger_row(dog: str, pending: dict | None) -> dict[str, Any]:
@@ -38,10 +67,12 @@ def ledger_row(dog: str, pending: dict | None) -> dict[str, Any]:
     """
     pending = pending or {}
     meas = pending.get("measurement") or {}
+    total_in = pending.get("total_inches")
     return {
         "dog": dog,
         "display": pending.get("display"),
-        "total_inches": pending.get("total_inches"),
+        "total_inches": total_in,
+        "Division": pending.get("Division") or score_division(total_in),
         "clip": pending.get("clip"),
         "timestamp": pending.get("timestamp"),
         "route": meas.get("route"),

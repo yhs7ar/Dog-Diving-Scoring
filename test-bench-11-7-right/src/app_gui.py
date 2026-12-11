@@ -64,6 +64,25 @@ def _load_frame(clip_dir: Path, man: dict, frame_index: int):
     return frame if ok else None
 
 
+def _style_clip_dropdown(clip_box, app):
+    """Highlight clips without a numeric judge_score_in in the dropdown list."""
+    try:
+        popdown = clip_box.tk.call("ttk::combobox::PopdownWindow", clip_box)
+        lb = clip_box.nametowidget(f"{popdown}.f.l")
+        for idx, cid in enumerate(clip_box["values"]):
+            try:
+                man = manifest_mod.read_manifest(app.clip_dir(cid))
+                has_score = (man.get("labels") or {}).get("judge_score_in") is not None
+            except Exception:
+                has_score = True
+            if not has_score:
+                lb.itemconfigure(idx, background="#fff3cd", foreground="#7a4f01")
+            else:
+                lb.itemconfigure(idx, background="", foreground="")
+    except Exception:
+        pass
+
+
 class _FramePane(ttk.Frame):
     """A clip selector + frame scrubber + zoomable FrameView, shared by GT/Compare."""
     def __init__(self, parent, app):
@@ -74,7 +93,8 @@ class _FramePane(ttk.Frame):
         self.clip_bar = bar
         ttk.Label(bar, text="Clip:").pack(side="left")
         self.clip_var = tk.StringVar()
-        self.clip_box = ttk.Combobox(bar, textvariable=self.clip_var, width=42, state="readonly")
+        self.clip_box = ttk.Combobox(bar, textvariable=self.clip_var, width=42, state="readonly",
+                                     postcommand=lambda: _style_clip_dropdown(self.clip_box, self.app))
         self.clip_box.pack(side="left", padx=4)
         self.clip_box.bind("<<ComboboxSelected>>", lambda e: self._on_clip())
         self.frame_lbl = ttk.Label(bar, text="")
@@ -1532,7 +1552,8 @@ class CalibratePane(ttk.Frame):
         bar.pack(fill="x", padx=8, pady=4)
         ttk.Label(bar, text="Clip:").pack(side="left")
         self.clip_var = tk.StringVar()
-        self.clip_box = ttk.Combobox(bar, textvariable=self.clip_var, width=44, state="readonly")
+        self.clip_box = ttk.Combobox(bar, textvariable=self.clip_var, width=44, state="readonly",
+                                     postcommand=lambda: _style_clip_dropdown(self.clip_box, self.app))
         self.clip_box.pack(side="left", padx=4)
         ttk.Button(bar, text="Load for calibration", command=self._load).pack(side="left", padx=4)
         self.cal = CalibrateTab(self, on_plane_saved=self._on_plane_saved)
